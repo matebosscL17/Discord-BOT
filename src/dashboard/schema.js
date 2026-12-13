@@ -11,6 +11,8 @@ const sections = [
       { path: 'rulesChannelId', type: 'channel', kind: 'text', label: ['Szabályok csatorna (üdvözléshez)', 'Rules channel (for welcome)'] },
       { path: 'welcomeMessage', type: 'textarea', max: 1000, label: ['Üdvözlő szöveg ({user} = a tag)', 'Welcome text in Hungarian ({user} = member)'] },
       { path: 'welcomeMessageEn', type: 'textarea', max: 1000, label: ['Üdvözlő szöveg angolul', 'Welcome text in English'] },
+      { path: 'rolesChannelId', type: 'channel', kind: 'text', label: ['Rangválasztó csatorna (üdvözléshez)', 'Roles channel (for welcome)'] },
+      { path: 'welcomeImage', type: 'bool', label: ['Üdvözlő kép a tag nevével', 'Welcome image with the member name'] },
       { path: 'goodbyeMessage', type: 'bool', label: ['Búcsúüzenet kilépéskor', 'Goodbye message when someone leaves'] },
     ],
   },

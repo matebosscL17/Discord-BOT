@@ -5,6 +5,29 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.16.0',
+    cim: 'Új üdvözlés képpel, magyarul és angolul',
+    valtozasok: [
+      '+ Az új tagokat egy saját, lila-türkiz kép fogadja a nevükkel és azzal, hányadik tagok',
+      '+ Az üdvözlés magyarul és angolul is megjelenik, a szabályok és a rangválasztó csatorna linkjével',
+    ],
+    privatValtozasok: [
+      '+ A vezérlőpulton beállítható a rangválasztó csatorna, és ki-be kapcsolható az üdvözlő kép',
+      '! Frissítés után futtasd az "npm install" parancsot, mert a képhez új csomag kell',
+    ],
+    en: {
+      cim: 'New welcome with an image, in Hungarian and English',
+      valtozasok: [
+        '+ New members are greeted with a purple-cyan image showing their name and member number',
+        '+ The welcome is shown in both Hungarian and English, with links to the rules and roles channels',
+      ],
+      privatValtozasok: [
+        '+ The roles channel can be set on the dashboard, and the welcome image can be turned on or off',
+        '! After updating, run "npm install", because the image needs a new package',
+      ],
+    },
+  },
+  {
     verzio: '2.15.0',
     cim: 'Animált háttér a vezérlőpulton',
     privatValtozasok: [

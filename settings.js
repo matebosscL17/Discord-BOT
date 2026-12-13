@@ -244,8 +244,13 @@ module.exports = {
   rulesChannelId: '',
   // Búcsúüzenet az üdvözlő csatornában, amikor valaki kilép. Kikapcsolás: false
   goodbyeMessage: true,
-  welcomeMessage: 'Üdv a szerveren, {user}! Örülünk, hogy itt vagy. 🎉',
-  welcomeMessageEn: 'Welcome to the server, {user}! Glad to have you here. 🎉',
+  welcomeMessage: '**Szia {user}!** Örülünk, hogy itt vagy! 🎉',
+  welcomeMessageEn: '**Hey {user}!** Welcome, glad to have you here! 🎉',
+  // A rangválasztó csatorna (🪄︱roles). Ha megadod, az üdvözlés hivatkozik rá.
+  rolesChannelId: '',
+  // Generált üdvözlő kép a tag nevével (lila-türkiz neon). Kikapcsolás: false
+  welcomeImage: true,
+  welcomeColor: 0xa855f7,
 
   // ===== Most játszik panel =====
   // FONTOS: bekapcsolás előtt a Discord fejlesztői oldalán (Bot fül) kapcsold be a PRESENCE INTENT-et,
