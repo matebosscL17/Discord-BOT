@@ -5,12 +5,28 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.20.0',
+    cim: 'Az ideiglenes szobák új kinézetet kaptak',
+    valtozasok: [
+      '+ A szobakezelő panel a szerver neon stílusát kapta: lila keret, „Saját szoba” kép és ╭ ┊ ╰ jeles lista',
+      '+ Az új szobák neve: 🏠︱Név szobája',
+      '+ Zárt szobánál a panel pinkre vált, így elsőre látszik, hogy be van zárva',
+    ],
+    en: {
+      cim: 'Temporary rooms got a new look',
+      valtozasok: [
+        '+ The room control panel got the server neon style: purple border, a "Your own room" image and a ╭ ┊ ╰ list',
+        '+ New rooms are named: 🏠︱Name\'s room',
+        '+ When a room is locked the panel turns pink, so you can see it at a glance',
+      ],
+    },
+  },
+  {
     verzio: '2.19.1',
     cim: 'Javítva: Szoba létrehozása',
     valtozasok: [
       '* A „Szoba létrehozása” csatorna akkor is működik, ha át lett nevezve vagy újra lett csinálva',
-      '+ Az új szobák neve illik a szerver stílusához: 🔊︱Név szobája',
-    ],
+          ],
     privatValtozasok: [
       '+ Ha a bot nem tud szobát csinálni (pl. hiányzó jog miatt), a naplóba beírja, mi a baj',
       '+ Ha nem találja a létrehozó csatornát, a naplóban szól, hol kell beállítani',

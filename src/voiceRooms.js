@@ -1,16 +1,17 @@
 const {
-  ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder,
+  ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder,
   PermissionFlagsBits, UserSelectMenuBuilder,
 } = require('discord.js');
 const settings = require('../settings');
 const { findChannel, userError } = require('./channels');
 const { translator } = require('./i18n');
+const { roomBanner, canDraw } = require('./welcomeImage');
 
 const tr = translator({
   hu: {
     notSet: 'Az ideiglenes hangszobák nincsenek beállítva. Szólj egy adminnak!',
-    panelTitle: '🎛️ Szoba kezelése',
-    panelBody: '**Tulajdonos:** <@{owner}>\nHa a tulajdonos kilép, bárki átveheti a szobát.',
+    panelTitle: '✧ ˚ Szoba kezelése ˚ ✧',
+    panelBody: 'Ez a te saját szobád! Az alábbi gombokkal állíthatod be.\nHa a tulajdonos kilép, bárki átveheti a szobát.',
     rename: 'Átnevezés',
     limit: 'Létszám',
     unlock: 'Nyitás',
@@ -22,7 +23,7 @@ const tr = translator({
     hide: 'Elrejtés',
     show: 'Megjelenítés',
     owner: '👑 Tulajdonos',
-    access: '🔒 Belépés',
+    access: '🔐 Belépés',
     visibility: '👁️ Láthatóság',
     size: '👥 Létszám',
     open: 'Bárki beléphet',
@@ -34,8 +35,8 @@ const tr = translator({
   },
   en: {
     notSet: 'Temporary voice rooms are not set up. Ask an admin!',
-    panelTitle: '🎛️ Room controls',
-    panelBody: '**Owner:** <@{owner}>\nIf the owner leaves, anyone can claim the room.',
+    panelTitle: '✧ ˚ Room controls ˚ ✧',
+    panelBody: 'This is your own room! Set it up with the buttons below.\nIf the owner leaves, anyone can claim the room.',
     rename: 'Rename',
     limit: 'Limit',
     unlock: 'Unlock',
@@ -47,7 +48,7 @@ const tr = translator({
     hide: 'Hide',
     show: 'Show',
     owner: '👑 Owner',
-    access: '🔒 Access',
+    access: '🔐 Access',
     visibility: '👁️ Visibility',
     size: '👥 Limit',
     open: 'Anyone can join',
@@ -148,14 +149,17 @@ function roomState(channel) {
 
 function roomPanel(ownerId, { locked = false, hidden = false, limit = 0 } = {}) {
   const T = tr.server;
-  const embed = new EmbedBuilder().setColor(locked ? settings.warningColor : settings.color).setTitle(T('panelTitle'))
-    .setDescription(T('panelBody', { owner: ownerId }))
-    .addFields(
-      { name: T('owner'), value: `<@${ownerId}>`, inline: true },
-      { name: T('access'), value: T(locked ? 'closed' : 'open'), inline: true },
-      { name: T('visibility'), value: T(hidden ? 'hidden' : 'visible'), inline: true },
-      { name: T('size'), value: limit ? T('people', { n: limit }) : T('noLimit'), inline: true },
-    );
+  // Ugyanaz a fa-stílus, mint a csatornaneveknél (╭ ┊ ╰).
+  const embed = new EmbedBuilder().setColor(locked ? 0xdb2777 : 0xa855f7).setTitle(T('panelTitle'))
+    .setDescription([
+      T('panelBody', { owner: ownerId }),
+      '',
+      `╭${T('owner')}: <@${ownerId}>`,
+      `┊${T('access')}: **${T(locked ? 'closed' : 'open')}**`,
+      `┊${T('visibility')}: **${T(hidden ? 'hidden' : 'visible')}**`,
+      `╰${T('size')}: **${limit ? T('people', { n: limit }) : T('noLimit')}**`,
+    ].join('\n'));
+  if (canDraw()) embed.setImage('attachment://room.png');
   const button = (id, label, emoji, style = ButtonStyle.Secondary) => new ButtonBuilder()
     .setCustomId(`vc:${id}:${ownerId}`).setLabel(label).setEmoji({ name: emoji }).setStyle(style);
   const select = (id) => new ActionRowBuilder().addComponents(new UserSelectMenuBuilder()
@@ -198,7 +202,10 @@ async function createRoom(guild, {
   const room = await guild.channels.create({
     name, type: ChannelType.GuildVoice, parent: setup.categoryId, userLimit, permissionOverwrites: overwrites,
   });
-  await room.send(roomPanel(ownerId, { locked: isPrivate, hidden: isPrivate, limit: userLimit })).catch((error) => console.error('Nem sikerült a szoba panelje:', error.message));
+  const panel = roomPanel(ownerId, { locked: isPrivate, hidden: isPrivate, limit: userLimit });
+  const banner = await roomBanner();
+  if (banner) panel.files = [new AttachmentBuilder(banner, { name: 'room.png' })];
+  await room.send(panel).catch((error) => console.error('Nem sikerült a szoba panelje:', error.message));
   // Ha senki nem lép be, a szoba ne maradjon ott.
   setTimeout(() => deleteIfEmpty(room).catch(console.error), emptyTimeoutMinutes * 60000);
   return room;

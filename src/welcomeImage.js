@@ -41,7 +41,7 @@ function spaced(ctx, text, y, spacing) {
   ctx.letterSpacing = '0px';
 }
 
-async function welcomeImage(displayName, memberCount) {
+async function drawBanner(top, bigText, bottom) {
   if (!canvasLib) return null;
   const canvas = canvasLib.createCanvas(W, H);
   const ctx = canvas.getContext('2d');
@@ -81,10 +81,10 @@ async function welcomeImage(displayName, memberCount) {
 
   ctx.font = '26px "Welcome Bold"';
   ctx.fillStyle = '#c4b5fd';
-  spaced(ctx, 'ÜDVÖZÖLLEK · WELCOME', 108, 7);
+  spaced(ctx, top, 108, 7);
 
   // Név: hosszú névnél kisebb betű, hogy kiférjen
-  const name = cleanName(displayName);
+  const name = bigText;
   let size = 86;
   ctx.letterSpacing = '3px';
   ctx.font = `${size}px "Welcome Bold"`;
@@ -106,9 +106,24 @@ async function welcomeImage(displayName, memberCount) {
 
   ctx.font = '21px "Welcome Bold"';
   ctx.fillStyle = '#c4b5fd';
-  spaced(ctx, `#${huNumber(memberCount)}. TAG · ${enOrdinal(memberCount).toUpperCase()} MEMBER`, 238, 6);
+  spaced(ctx, bottom, 238, 6);
 
   return canvas.encode('png');
 }
 
-module.exports = { welcomeImage, huNumber, enOrdinal };
+// Üdvözlő kép: a tag neve és hányadik tag.
+function welcomeImage(displayName, memberCount) {
+  return drawBanner('ÜDVÖZÖLLEK · WELCOME', cleanName(displayName),
+    `#${huNumber(memberCount)}. TAG · ${enOrdinal(memberCount).toUpperCase()} MEMBER`);
+}
+
+// Ideiglenes szoba kezelőpanel képe (mindig ugyanaz, ezért egyszer készül el).
+let roomBannerCache = null;
+function roomBanner() {
+  roomBannerCache ??= drawBanner('IDEIGLENES VC · TEMPORARY VOICE', 'SAJÁT SZOBA', 'YOUR OWN ROOM').catch(() => null);
+  return roomBannerCache;
+}
+
+const canDraw = () => Boolean(canvasLib);
+
+module.exports = { welcomeImage, roomBanner, canDraw, huNumber, enOrdinal };
