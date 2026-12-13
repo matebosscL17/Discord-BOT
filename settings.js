@@ -244,8 +244,10 @@ module.exports = {
   rulesChannelId: '',
   // Búcsúüzenet az üdvözlő csatornában, amikor valaki kilép. Kikapcsolás: false
   goodbyeMessage: true,
+  // {user} = az új tag, {server} = a szerver neve
+  welcomeTitle: '✧ ˚ Üdv a {server}-ban! ˚ ✧',
   welcomeMessage: '**Szia {user}!** Örülünk, hogy itt vagy! 🎉',
-  welcomeMessageEn: '**Hey {user}!** Welcome, glad to have you here! 🎉',
+  welcomeMessageEn: '**Hey {user}!** Welcome to {server}! 🎉',
   // A rangválasztó csatorna (🪄︱roles). Ha megadod, az üdvözlés hivatkozik rá.
   rolesChannelId: '',
   // Generált üdvözlő kép a tag nevével (lila-türkiz neon). Kikapcsolás: false

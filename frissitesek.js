@@ -5,6 +5,29 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.17.1',
+    cim: 'Rendbe tett üdvözlő üzenet',
+    valtozasok: [
+      '+ Az üdvözlő üzenet címe: „Üdv a PENTHOUSE-ban!”, az angol rész pedig „Welcome to PENTHOUSE!”',
+      '- Az üdvözlésből kikerült a fiók kora és a csatlakozás ideje (a naplóban továbbra is látszik)',
+    ],
+    privatValtozasok: [
+      '+ A vezérlőpulton a teljes üdvözlést látod előnézetben, címmel, mindkét nyelvvel, linkekkel és a képpel, és gépelés közben frissül',
+      '+ Új beállítás: az üdvözlés címe ({server} = a szerver neve)',
+    ],
+    en: {
+      cim: 'Fixed welcome message',
+      valtozasok: [
+        '+ The welcome title is now "Üdv a PENTHOUSE-ban!", and the English part says "Welcome to PENTHOUSE!"',
+        '- Account age and join time were removed from the welcome (still shown in the log)',
+      ],
+      privatValtozasok: [
+        '+ The dashboard previews the whole welcome: title, both languages, links and the image, updating as you type',
+        '+ New setting: welcome title ({server} = server name)',
+      ],
+    },
+  },
+  {
     verzio: '2.17.0',
     cim: 'A vezérlőpult új, Penthouse neon kinézetet kapott',
     privatValtozasok: [

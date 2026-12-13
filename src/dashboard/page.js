@@ -79,7 +79,10 @@ textarea{min-height:88px;resize:vertical;line-height:1.45}
 select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
 input:focus,select:focus,textarea:focus{border-color:var(--neon);outline:none}
 
-.welcome-preview{display:block;width:100%;max-width:640px;border-radius:12px;border:1px solid var(--rail);box-shadow:0 0 24px rgba(168,85,247,.25)}
+.welcome-preview{display:block;width:100%;border-radius:6px;margin-top:10px}
+.preview .wembed{border-left-color:#a855f7;white-space:normal}.preview .wembed::after{content:"";display:table;clear:both}
+.preview .wtext{white-space:pre-wrap}.preview .wthumb{float:right;margin:0 0 8px 10px;width:52px;height:52px;border-radius:6px;background:linear-gradient(135deg,#7c3aed,#06b6d4)}
+.preview .wfoot{font-size:12px;color:#949ba4;margin-top:8px}
 .toggle{display:flex;align-items:center;gap:14px;cursor:pointer;font-weight:600}
 .toggle input{appearance:none;flex:none;width:46px;height:28px;border-radius:999px;background:var(--rail);position:relative;cursor:pointer;transition:background .15s;margin:0}
 .toggle input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--text);transition:transform .15s}
@@ -367,7 +370,7 @@ let LANG = (navigator.language || '').toLowerCase().startsWith('hu') ? 0 : 1;
 try { const saved = localStorage.getItem('lang'); if (saved === 'hu') LANG = 0; if (saved === 'en') LANG = 1; } catch (e) { /* nincs tárhely */ }
 
 const T = {
-  welcomePreview: ['Így néz ki az üdvözlő kép:', 'This is how the welcome image looks:'], welcomeSample: ['Bence', 'Bence'],
+  welcomeWhole: ['Így fog kinézni az üdvözlés (minta: Bence)', 'This is how the welcome will look (sample: Bence)'],
   welcomePreviewMissing: ['A kép előnézetéhez futtasd az „npm install” parancsot.', 'Run "npm install" to see the image preview.'],
   overview: ['Áttekintés', 'Overview'], overviewSub: ['Élőben a szerverről', 'Live from the server'],
   settings: ['Beállítások', 'Settings'], tools: ['Eszközök', 'Tools'],
@@ -501,19 +504,19 @@ function duration(ms) {
 }
 
 // ---- Discord-szerű előnézet: félkövér, dőlt, kód és említések, HTML nélkül ----
-function richText(text) {
+function richText(text, userName) {
   const out = [];
   const pattern = /(\*\*[^*]+\*\*|__[^_]+__|\*[^*\n]+\*|~~[^~]+~~|` + '`' + String.raw`[^` + '`' + String.raw`]+` + '`' + String.raw`|<@&\d+>|<#\d+>|<@!?\d+>|\{user\})/g;
   let last = 0; let m;
   while ((m = pattern.exec(text))) {
     if (m.index > last) out.push(text.slice(last, m.index));
     const x = m[0];
-    if (x.startsWith('**')) out.push(h('b', {}, x.slice(2, -2)));
-    else if (x.startsWith('__')) out.push(h('u', {}, x.slice(2, -2)));
-    else if (x.startsWith('~~')) out.push(h('s', {}, x.slice(2, -2)));
-    else if (x.startsWith('*')) out.push(h('i', {}, x.slice(1, -1)));
+    if (x.startsWith('**')) out.push(h('b', {}, richText(x.slice(2, -2), userName)));
+    else if (x.startsWith('__')) out.push(h('u', {}, richText(x.slice(2, -2), userName)));
+    else if (x.startsWith('~~')) out.push(h('s', {}, richText(x.slice(2, -2), userName)));
+    else if (x.startsWith('*')) out.push(h('i', {}, richText(x.slice(1, -1), userName)));
     else if (x.charCodeAt(0) === 96) out.push(h('code', {}, x.slice(1, -1)));
-    else if (x === '{user}') out.push(h('span', { class: 'mention' }, '@' + t('you')));
+    else if (x === '{user}') out.push(h('span', { class: 'mention' }, '@' + (userName || t('you'))));
     else if (x.startsWith('<@&')) { const role = META.guild.roles.find((r) => r.id === x.slice(3, -1)); out.push(h('span', { class: 'mention' }, '@' + (role ? role.name : '?'))); }
     else if (x.startsWith('<#')) { const ch = META.guild.channels.find((c) => c.id === x.slice(2, -1)); out.push(h('span', { class: 'mention' }, '#' + (ch ? ch.name : '?'))); }
     else out.push(h('span', { class: 'mention' }, '@' + t('you')));
@@ -535,6 +538,46 @@ function preview({ title, text, pingRoleId, color }) {
   };
   draw({ title, text, pingRoleId, color });
   return { el: h('div', {}, h('div', { class: 'preview-label' }, t('preview')), box), update: draw };
+}
+
+
+// ---- Üdvözlés előnézet: pontosan úgy, ahogy a bot elküldi ----
+const WELCOME_PATHS = ['welcomeTitle', 'welcomeMessage', 'welcomeMessageEn', 'rulesChannelId', 'rolesChannelId', 'welcomeImage'];
+const WELCOME_SAMPLE = 'Bence';
+const huNum = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const enOrd = (n) => n.toLocaleString('en-US') + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
+let welcomeBox = null;
+function welcomePreview() {
+  welcomeBox = h('div', {});
+  redrawWelcome();
+  return h('div', { style: 'margin-top:12px' }, h('div', { class: 'preview-label' }, t('welcomeWhole')), welcomeBox);
+}
+function redrawWelcome() {
+  if (!welcomeBox) return;
+  const count = META.guild.memberCount || 1247;
+  const server = META.guild.name || 'Server';
+  const fill = (text) => String(text || '').split('{server}').join(server);
+  const part = (lang, flag) => {
+    const lines = [flag + ' ' + fill(lang === 'hu' ? VALUES.welcomeMessage : VALUES.welcomeMessageEn),
+      lang === 'hu' ? 'Te vagy a **#' + huNum(count) + '.** tagunk.' : 'You are our **' + enOrd(count) + '** member.'];
+    if (VALUES.rulesChannelId) lines.push((lang === 'hu' ? '📜 Olvasd el a szabályokat: ' : '📜 Read the rules: ') + '<#' + VALUES.rulesChannelId + '>');
+    if (VALUES.rolesChannelId) lines.push((lang === 'hu' ? '🪄 Válassz rangot: ' : '🪄 Pick your roles: ') + '<#' + VALUES.rolesChannelId + '>');
+    return lines.join('\n');
+  };
+  const text = part('hu', '🇭🇺') + '\n\n' + part('en', '🌐');
+  const pfp = META.bot.avatar ? h('img', { class: 'pfp', src: META.bot.avatar, alt: '' }) : h('div', { class: 'pfp' });
+  welcomeBox.replaceChildren(h('div', { class: 'preview' }, pfp,
+    h('div', { style: 'min-width:0;flex:1' },
+      h('div', {}, h('span', { class: 'name' }, (META.bot.tag || 'Bot').split('#')[0]), h('span', { class: 'tag' }, 'BOT')),
+      h('div', { class: 'ping' }, h('span', { class: 'mention' }, '@' + WELCOME_SAMPLE)),
+      h('div', { class: 'embed wembed' },
+        h('div', { class: 'wthumb' }),
+        h('b', { class: 't' }, fill(VALUES.welcomeTitle || '✧ ˚ Üdv a {server}-ban! ˚ ✧')),
+        h('div', { class: 'wtext' }, richText(text, WELCOME_SAMPLE)),
+        VALUES.welcomeImage === false ? null : h('img', { class: 'welcome-preview', alt: '', src: '/api/welcome-preview?name=' + WELCOME_SAMPLE }),
+        h('div', { class: 'wfoot' }, server + ' · ' + huNum(count) + ' tag / members')))));
+  const img = welcomeBox.querySelector('img.welcome-preview');
+  if (img) img.addEventListener('error', () => img.replaceWith(h('p', { class: 'dim' }, t('welcomePreviewMissing'))));
 }
 
 // ---- Választók ----
@@ -562,7 +605,7 @@ function renderField(field) {
   const value = VALUES[path];
   const label = field.label[LANG];
   const id = 'f-' + path.replace(/\W/g, '-');
-  const set = (v) => setValue(path, v);
+  const set = (v) => { setValue(path, v); if (WELCOME_PATHS.includes(path)) redrawWelcome(); };
   const wrap = h('div', { class: 'field', id: 'field-' + id });
   fieldEls.set(path, wrap);
   const revert = h('button', { class: 'revert', type: 'button', hidden: true, onclick: () => { VALUES[path] = JSON.parse(JSON.stringify(ORIGINAL[path])); const fresh = renderField(field); wrap.replaceWith(fresh); setValue(path, VALUES[path]); } }, t('revert'));
@@ -572,18 +615,14 @@ function renderField(field) {
     case 'bool':
       body = h('div', { class: 'field-head', style: 'margin:0' }, h('label', { class: 'toggle' }, h('input', { type: 'checkbox', role: 'switch', checked: Boolean(value), onchange: (e) => set(e.target.checked) }), h('span', {}, label)), revert);
       wrap.append(body);
-      if (path === 'welcomeImage') {
-        const img = h('img', { class: 'welcome-preview', alt: t('welcomePreview'), src: '/api/welcome-preview?name=' + encodeURIComponent(t('welcomeSample')) });
-        img.addEventListener('error', () => img.replaceWith(h('p', { class: 'dim' }, t('welcomePreviewMissing'))));
-        wrap.append(h('p', { class: 'dim', style: 'margin:10px 0 6px;font-size:14px' }, t('welcomePreview')), img);
-      }
+      if (path === 'welcomeImage') wrap.append(welcomePreview());
       break;
     case 'text':
       wrap.append(head(id), h('input', { id, type: 'text', value: value ?? '', maxlength: field.max || 200, oninput: (e) => set(e.target.value) }));
       break;
     case 'textarea': {
-      const pv = path.startsWith('welcome') ? preview({ text: value || '' }) : null;
-      wrap.append(head(id), h('textarea', { id, maxlength: field.max || 1000, oninput: (e) => { set(e.target.value); if (pv) pv.update({ text: e.target.value }); } }, value ?? ''));
+      const pv = null;
+      wrap.append(head(id), h('textarea', { id, maxlength: field.max || 1000, oninput: (e) => set(e.target.value) }, value ?? ''));
       if (pv) wrap.append(h('div', { style: 'margin-top:10px' }, pv.el));
       break;
     }

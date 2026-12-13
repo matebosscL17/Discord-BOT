@@ -11,6 +11,7 @@ const tr = translator({
     title: '👋 Üdv, {name}!',
     memberCount: 'Te vagy a(z) {count}. tag',
     rules: '📜 Mielőtt belevágsz, olvasd el a szabályokat: <#{channel}>',
+    welcomeRules: '📜 Olvasd el a szabályokat: <#{channel}>',
     roles: '🪄 Válassz rangot: <#{channel}>',
     youAre: 'Te vagy a **#{count}.** tagunk.',
     accountAge: '📅 Fiók létrehozva',
@@ -24,6 +25,7 @@ const tr = translator({
     title: '👋 Welcome, {name}!',
     memberCount: 'You are member #{count}',
     rules: '📜 Before you jump in, please read the rules: <#{channel}>',
+    welcomeRules: '📜 Read the rules: <#{channel}>',
     roles: '🪄 Pick your roles: <#{channel}>',
     youAre: 'You are our **{count}** member.',
     accountAge: '📅 Account created',
@@ -55,27 +57,24 @@ async function onJoin(member) {
     const name = member.displayName ?? member.user.username;
     const mention = `<@${member.id}>`;
     // Magyar és angol rész egymás alatt, mindkettő a saját szabály- és rangcsatorna hivatkozásával.
+    const server = member.guild.name;
+    const fill = (text) => String(text ?? '').replaceAll('{user}', mention).replaceAll('{server}', server);
     const part = (lang, flag, vars) => {
       const T = tr.as(lang);
-      const lines = [`${flag} ${pick(settings, 'welcomeMessage', lang).replace('{user}', mention)}`, T('youAre', vars)];
-      if (settings.rulesChannelId) lines.push(T('rules', { channel: settings.rulesChannelId }));
+      const lines = [`${flag} ${fill(pick(settings, 'welcomeMessage', lang))}`, T('youAre', vars)];
+      if (settings.rulesChannelId) lines.push(T('welcomeRules', { channel: settings.rulesChannelId }));
       if (settings.rolesChannelId) lines.push(T('roles', { channel: settings.rolesChannelId }));
       return lines.join('\n');
     };
     const embed = new EmbedBuilder().setColor(settings.welcomeColor ?? settings.color)
-      .setAuthor({ name: member.guild.name, iconURL: member.guild.iconURL?.() ?? undefined })
-      .setTitle(`✧ ˚ ${tr.as('hu')('title', { name })} / ${tr.as('en')('title', { name }).replace('👋 ', '')} ˚ ✧`)
+      .setTitle(fill(settings.welcomeTitle || '✧ ˚ Üdv a {server}-ban! ˚ ✧').slice(0, 256))
       .setDescription([
         part('hu', '🇭🇺', { count: huNumber(count) }),
         '',
         part('en', '🌐', { count: enOrdinal(count) }),
       ].join('\n'))
       .setThumbnail(member.user.displayAvatarURL())
-      .addFields(
-        { name: tr.server('accountAge'), value: timestamp(member.user.createdTimestamp), inline: true },
-        { name: tr.server('joinedAt'), value: timestamp(member.joinedTimestamp ?? Date.now()), inline: true },
-      )
-      .setFooter({ text: `${member.guild.name} · ${huNumber(count)} tag / members` })
+      .setFooter({ text: `${server} · ${huNumber(count)} tag / members` })
       .setTimestamp();
 
     const files = [];

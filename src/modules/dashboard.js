@@ -143,6 +143,7 @@ async function guildData(client) {
   };
   return {
     name: guild.name,
+    memberCount: guild.memberCount ?? 0,
     icon: guild.iconURL?.({ size: 64 }) ?? null,
     channels: [...channels.values()].filter((channel) => channel && kinds[channel.type])
       .sort((a, b) => (a.rawPosition ?? a.position ?? 0) - (b.rawPosition ?? b.position ?? 0))
