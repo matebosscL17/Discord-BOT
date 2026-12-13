@@ -16,6 +16,7 @@ const nowPlaying = require('./nowplaying');
 const ticketStats = require('../ticketStats');
 const { readJson, writeJson } = require('../store');
 const { version } = require('../../package.json');
+const { welcomeImage } = require('../welcomeImage');
 
 // Webes vezérlőpult. Bekapcsolás: a .env fájlba (vagy a hosting panelre) írd be a DASHBOARD_PASSWORD sort.
 // Telefonon a böngészőben: http://localhost:3000  (a port a DASHBOARD_PORT-tal állítható)
@@ -42,7 +43,7 @@ const ICONS = Object.fromEntries(['icon-192.png', 'icon-512.png'].map((name) => 
 }));
 const MANIFEST = JSON.stringify({
   name: 'Bot vezérlőpult', short_name: 'Vezérlőpult', start_url: '/', display: 'standalone',
-  background_color: '#151730', theme_color: '#151730',
+  background_color: '#0b0b14', theme_color: '#0b0b14',
   icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }],
 });
 const DAY_MS = 24 * 3600000;
@@ -353,6 +354,11 @@ async function handleApi(req, res, client, path, url) {
       startupError,
       bot: { tag: client.user?.tag, ping: Math.round(client.ws?.ping ?? 0), uptime: client.uptime ?? 0 },
     });
+  }
+  if (req.method === 'GET' && path === '/api/welcome-preview') {
+    const guild = client.guilds.cache.get(config.guildId);
+    const png = await welcomeImage(url.searchParams.get('name')?.slice(0, 40) || 'Bence', guild?.memberCount || 1247).catch(() => null);
+    return png ? send(res, 200, png, 'image/png') : json(res, 503, { error: 'canvas' });
   }
   if (req.method === 'GET' && path === '/api/stats') return json(res, 200, await liveStats(client));
   if (req.method === 'GET' && path === '/api/logs') return json(res, 200, { lines: logs });

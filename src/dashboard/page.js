@@ -1,13 +1,13 @@
 // A vezérlőpult oldalai. Minden beírt adat textContent-tel kerül ki, így abból nem lehet kódot futtatni.
-// Téma: "Penthouse éjjel" – sötétkék éjszaka, a játékok tornyaiban felgyulladó ablakok.
+// Téma: "Penthouse neon" – lila-türkiz köd, rács és csillagok (mint az üdvözlő kép), neon ablakos város.
 const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
   + '<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Saira+Condensed:wght@500;600;700&display=swap" rel="stylesheet">';
 
 const STYLE = `
 :root{
-  --night:#151730;--floor:#1d2042;--pane:rgba(29,32,66,.9);--pane-strong:rgba(22,24,52,.93);--glass:#10122a;--rail:#343a6e;--rail-soft:#262a55;
-  --window:#f5b947;--window-glow:rgba(245,185,71,.45);--neon:#9d8cff;
-  --text:#eceaf7;--dim:#a3a1c6;--ok:#52c98e;--bad:#f06a78;
+  --night:#0b0b14;--floor:#17171f;--pane:rgba(23,23,31,.88);--pane-strong:rgba(17,17,25,.93);--glass:#0e0e16;--rail:#2e2a48;--rail-soft:#221f36;
+  --window:#a855f7;--window-glow:rgba(168,85,247,.45);--neon:#22d3ee;
+  --text:#ececf3;--dim:#a1a1b5;--ok:#52c98e;--bad:#f06a78;
   --display:"Saira Condensed",sans-serif-condensed,"Roboto Condensed","Arial Narrow",system-ui,sans-serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;
   color-scheme:dark;
@@ -26,7 +26,7 @@ p{margin:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* Váz */
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(15,17,40,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--rail-soft)}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(11,11,20,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--rail-soft)}
 .top .who{flex:1;min-width:0}
 .top .who b{display:block;font-family:var(--display);font-size:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .who span{font-size:13px;color:var(--dim)}
@@ -39,7 +39,7 @@ p{margin:0}
 
 .side{position:fixed;inset:0 auto 0 0;z-index:30;width:min(86vw,300px);background:var(--pane-strong);border-right:1px solid var(--rail-soft);display:flex;flex-direction:column;transform:translateX(-102%);transition:transform .22s ease}
 .side.open{transform:none}
-.scrim{position:fixed;inset:0;z-index:25;background:rgba(5,6,18,.6);opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim{position:fixed;inset:0;z-index:25;background:rgba(4,4,10,.6);opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.open{opacity:1;pointer-events:auto}
 .side .search{padding:16px 16px 8px}
 .side input[type=search]{width:100%;background:var(--floor);border:1px solid var(--rail);border-radius:10px;padding:10px 12px}
@@ -69,7 +69,7 @@ main{max-width:780px;margin:0 auto;padding:20px 16px 140px}
 .field:last-child{border-bottom:0}
 .field.changed::before{content:"";position:absolute;left:-16px;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--window)}
 .field.flash{animation:flash 1.4s ease}
-@keyframes flash{0%,40%{background:rgba(245,185,71,.14)}100%{background:transparent}}
+@keyframes flash{0%,40%{background:rgba(168,85,247,.14)}100%{background:transparent}}
 .field-head{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
 .field-head label,.field-head .label{flex:1;font-weight:600}
 .revert{background:none;border:0;color:var(--window);font-size:13px;cursor:pointer;padding:0}
@@ -79,6 +79,7 @@ textarea{min-height:88px;resize:vertical;line-height:1.45}
 select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
 input:focus,select:focus,textarea:focus{border-color:var(--neon);outline:none}
 
+.welcome-preview{display:block;width:100%;max-width:640px;border-radius:12px;border:1px solid var(--rail);box-shadow:0 0 24px rgba(168,85,247,.25)}
 .toggle{display:flex;align-items:center;gap:14px;cursor:pointer;font-weight:600}
 .toggle input{appearance:none;flex:none;width:46px;height:28px;border-radius:999px;background:var(--rail);position:relative;cursor:pointer;transition:background .15s;margin:0}
 .toggle input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--text);transition:transform .15s}
@@ -88,7 +89,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--neon);outline:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--rail);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:15px;user-select:none}
 .chip input{position:absolute;opacity:0;pointer-events:none}
-.chip.on{border-color:var(--window);background:rgba(245,185,71,.1)}
+.chip.on{border-color:var(--window);background:rgba(168,85,247,.1)}
 .chip:focus-within{outline:2px solid var(--window);outline-offset:2px}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
 
@@ -97,7 +98,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--neon);outline:none}
 .row>*:first-child{grid-column:1/-1}
 
 /* Gombok */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:var(--window);color:#241a05;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:var(--window);color:#ffffff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:700}
 .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--rail)}
 .btn.danger{background:transparent;color:var(--bad);border:1px solid rgba(240,106,120,.5)}
 .btn.small{min-height:36px;padding:6px 12px;font-size:14px}
@@ -114,9 +115,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--neon);outline:none}
 .toast.bad{background:var(--bad);color:#fff}
 @keyframes pop{from{transform:translateY(8px);opacity:0}}
 
-.note{border-radius:12px;padding:12px 14px;margin-bottom:14px;background:rgba(245,185,71,.1);border:1px solid rgba(245,185,71,.35);font-size:15px}
+.note{border-radius:12px;padding:12px 14px;margin-bottom:14px;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.35);font-size:15px}
 .note.bad{background:rgba(240,106,120,.1);border-color:rgba(240,106,120,.45)}
-.note.calm{background:rgba(157,140,255,.08);border-color:rgba(157,140,255,.3)}
+.note.calm{background:rgba(34,211,238,.08);border-color:rgba(34,211,238,.3)}
 
 /* Áttekintés */
 .skyline{position:relative;margin:0 0 18px;overflow:hidden}
@@ -125,9 +126,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--neon);outline:none}
 .skyline svg{display:block;width:100%;height:auto;margin-top:8px}
 .skyline .legend{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;padding:8px 0 14px;font-size:13px;color:var(--dim)}
 .skyline .legend b{display:block;font-family:var(--display);font-size:24px;color:var(--text);font-weight:600}.skyline .legend span{display:block;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.win{fill:#2a2f63}.win.lit{fill:var(--window);filter:drop-shadow(0 0 3px var(--window-glow))}
+.win{fill:#26223d}.win.lit{fill:var(--window);filter:drop-shadow(0 0 3px var(--window-glow))}
 .lit-in{animation:light .5s ease both}
-@keyframes light{from{fill:#2a2f63;filter:none}}
+@keyframes light{from{fill:#26223d;filter:none}}
 .numbers{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
 @media(min-width:640px){.numbers{grid-template-columns:repeat(4,1fr)}}
 .number{background:var(--pane);border:1px solid var(--rail-soft);border-radius:14px;padding:12px 14px}
@@ -146,7 +147,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--neon);outline:none}
 .item .head{display:flex;gap:10px;align-items:center}.item .head>*:first-child{flex:1}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .days label{text-align:center;border:1px solid var(--rail);border-radius:10px;padding:8px 6px;cursor:pointer;font-size:14px;user-select:none}
-.days label.on{background:var(--window);border-color:var(--window);color:#241a05;font-weight:700}
+.days label.on{background:var(--window);border-color:var(--window);color:#ffffff;font-weight:700}
 .days label:focus-within{outline:2px solid var(--window)}
 .days input{position:absolute;opacity:0;pointer-events:none}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -190,7 +191,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--neon);outline:none}
 .bars button{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;background:none;border:0;padding:0;cursor:pointer}
 .bars button i{display:block;width:100%;background:var(--window);border-radius:4px 4px 0 0;min-height:2px}
 .bars button.zero i{background:var(--rail)}
-.bars button:hover i,.bars button:focus-visible i{background:#ffd27a}
+.bars button:hover i,.bars button:focus-visible i{background:#d8b4fe}
 .trend{font-size:14px;color:var(--dim)}
 /* Tagkereső */
 .people{display:grid;gap:6px;margin-top:12px}
@@ -203,7 +204,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--neon);outline:none}
 .profile h3{font-size:26px}
 .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .badge{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--rail-soft)}
-.badge.bad{background:rgba(240,106,120,.18);color:#ffb3bb}.badge.warn{background:rgba(245,185,71,.16);color:var(--window)}
+.badge.bad{background:rgba(240,106,120,.18);color:#ffb3bb}.badge.warn{background:rgba(168,85,247,.16);color:var(--window)}
 .facts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
 .facts div{background:var(--glass);border-radius:12px;padding:10px 12px}.facts span{display:block;font-size:13px;color:var(--dim)}
 /* Bejelentés */
@@ -248,7 +249,7 @@ const BG_SCRIPT = String.raw`
           for (var col = 0; col < cols; col += 1) {
             var wx = x + 6 + col * ((w - 12) / cols);
             if (Math.random() < 0.55) {
-              g.fillStyle = 'rgba(60,66,130,0.55)'; g.fillRect(wx, row, 5, 6); g.fillStyle = color;
+              g.fillStyle = 'rgba(90,60,140,0.45)'; g.fillRect(wx, row, 5, 6); g.fillStyle = color;
               if (Math.random() < 0.09) windows.push({ x: wx, y: row, on: Math.random() < 0.5, next: performance.now() + rand(2000, 20000), warm: Math.random() < 0.8 });
             }
           }
@@ -265,26 +266,20 @@ const BG_SCRIPT = String.raw`
     canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     sky = document.createElement('canvas'); sky.width = W * DPR; sky.height = H * DPR;
     var g = sky.getContext('2d'); g.scale(DPR, DPR);
-    var grad = g.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, '#090b1f'); grad.addColorStop(0.55, '#151730'); grad.addColorStop(1, '#2a1f4a');
-    g.fillStyle = grad; g.fillRect(0, 0, W, H);
-    // Hold: világos kör, belőle kivágva egy eltolt kör, körülötte halvány fény.
-    var mx = W * 0.84, my = Math.min(H * 0.13, 110), mr = Math.max(14, Math.min(W, H) * 0.035);
-    var glow = g.createRadialGradient(mx, my, mr * 0.5, mx, my, mr * 5);
-    glow.addColorStop(0, 'rgba(255,236,190,0.16)'); glow.addColorStop(1, 'rgba(255,236,190,0)');
-    g.fillStyle = glow; g.fillRect(mx - mr * 5, my - mr * 5, mr * 10, mr * 10);
-    var moon = document.createElement('canvas'); moon.width = moon.height = Math.ceil(mr * 2 + 4);
-    var mg = moon.getContext('2d');
-    mg.fillStyle = '#f6ecd0'; mg.beginPath(); mg.arc(mr + 2, mr + 2, mr, 0, Math.PI * 2); mg.fill();
-    mg.globalCompositeOperation = 'destination-out';
-    mg.beginPath(); mg.arc(mr + 2 + mr * 0.45, mr + 2 - mr * 0.2, mr * 0.92, 0, Math.PI * 2); mg.fill();
-    g.drawImage(moon, mx - mr - 2, my - mr - 2);
+    g.fillStyle = '#0b0b14'; g.fillRect(0, 0, W, H);
+    // Rács, ami lefelé erősödik (mint az üdvözlő képen)
+    for (var gx = 0; gx <= W; gx += 40) {
+      var gl = g.createLinearGradient(0, 0, 0, H);
+      gl.addColorStop(0, 'rgba(255,255,255,0)'); gl.addColorStop(1, 'rgba(255,255,255,0.05)');
+      g.fillStyle = gl; g.fillRect(gx, 0, 1, H);
+    }
+    for (var gy = 0; gy <= H; gy += 40) { g.fillStyle = 'rgba(255,255,255,' + (0.05 * gy / H) + ')'; g.fillRect(0, gy, W, 1); }
     var count = Math.min(240, Math.round(W * H / 4500));
     stars = [];
     for (var i = 0; i < count; i += 1) stars.push({ x: rand(0, W), y: rand(0, H * 0.78), r: Math.random() < 0.12 ? rand(1.1, 1.7) : rand(0.4, 1), phase: rand(0, Math.PI * 2), speed: rand(0.0006, 0.0022), base: rand(0.35, 0.85) });
     windows = [];
-    far = layer('#1b1d3f', 0.10, 0.22, 26, 70, false);
-    near = layer('#0d0f26', 0.06, 0.16, 34, 90, true);
+    far = layer('#15121f', 0.10, 0.22, 26, 70, false);
+    near = layer('#09080f', 0.06, 0.16, 34, 90, true);
     draw(performance.now());
   }
 
@@ -292,19 +287,26 @@ const BG_SCRIPT = String.raw`
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.drawImage(sky, 0, 0, W, H);
     // Lassan úszó fényfátyol (sarki fény jelleggel) és a város fénye a látóhatáron.
-    var t = now * 0.00004;
-    var ax = W * (0.3 + 0.2 * Math.sin(t)), ay = H * (0.25 + 0.05 * Math.cos(t * 1.3));
-    var aurora = ctx.createRadialGradient(ax, ay, 0, ax, ay, Math.max(W, H) * 0.55);
-    aurora.addColorStop(0, 'rgba(157,140,255,0.13)'); aurora.addColorStop(1, 'rgba(157,140,255,0)');
-    ctx.fillStyle = aurora; ctx.fillRect(0, 0, W, H);
+    var t = now * 0.00004, R = Math.max(W, H);
+    var nebulae = [
+      [0.2 + 0.08 * Math.sin(t), 0.3 + 0.05 * Math.cos(t * 1.3), 0.6, '124,58,237', 0.55],
+      [0.85 + 0.06 * Math.cos(t * 0.9), 0.65 + 0.06 * Math.sin(t * 1.1), 0.55, '6,182,212', 0.42],
+      [0.6 + 0.1 * Math.sin(t * 0.7), 0.1 + 0.04 * Math.cos(t), 0.4, '219,39,119', 0.32],
+    ];
+    for (var n = 0; n < nebulae.length; n += 1) {
+      var nb = nebulae[n], nx = W * nb[0], ny = H * nb[1];
+      var neb = ctx.createRadialGradient(nx, ny, 0, nx, ny, R * nb[2]);
+      neb.addColorStop(0, 'rgba(' + nb[3] + ',' + nb[4] + ')'); neb.addColorStop(1, 'rgba(' + nb[3] + ',0)');
+      ctx.fillStyle = neb; ctx.fillRect(0, 0, W, H);
+    }
     var haze = ctx.createLinearGradient(0, H * 0.6, 0, H);
-    haze.addColorStop(0, 'rgba(245,185,71,0)'); haze.addColorStop(1, 'rgba(245,185,71,' + (0.10 + 0.03 * Math.sin(now * 0.0005)) + ')');
+    haze.addColorStop(0, 'rgba(34,211,238,0)'); haze.addColorStop(1, 'rgba(168,85,247,' + (0.12 + 0.03 * Math.sin(now * 0.0005)) + ')');
     ctx.fillStyle = haze; ctx.fillRect(0, H * 0.6, W, H * 0.4);
     // Csillagok
     for (var i = 0; i < stars.length; i += 1) {
       var st = stars[i];
       ctx.globalAlpha = still ? st.base : Math.max(0.1, st.base + Math.sin(st.phase + now * st.speed) * 0.35);
-      ctx.fillStyle = '#e6e3ff';
+      ctx.fillStyle = '#ffffff';
       ctx.fillRect(st.x, st.y, st.r, st.r);
     }
     ctx.globalAlpha = 1;
@@ -319,7 +321,7 @@ const BG_SCRIPT = String.raw`
         var sx = shooting.x + shooting.vx * shooting.life, sy = shooting.y + shooting.vy * shooting.life;
         var tail = ctx.createLinearGradient(sx, sy, sx - shooting.vx * 140, sy - shooting.vy * 140);
         var fade = Math.max(0, 1 - shooting.life / 900);
-        tail.addColorStop(0, 'rgba(255,240,210,' + fade + ')'); tail.addColorStop(1, 'rgba(255,240,210,0)');
+        tail.addColorStop(0, 'rgba(200,245,255,' + fade + ')'); tail.addColorStop(1, 'rgba(200,245,255,0)');
         ctx.strokeStyle = tail; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - shooting.vx * 140, sy - shooting.vy * 140); ctx.stroke();
         if (shooting.life > 900) shooting = null;
       }
@@ -331,7 +333,7 @@ const BG_SCRIPT = String.raw`
       var win = windows[j];
       if (!still && now > win.next) { win.on = !win.on; win.next = now + rand(4000, 30000); }
       if (!win.on) continue;
-      ctx.fillStyle = win.warm ? '#f5b947' : '#bfb6ff';
+      ctx.fillStyle = win.warm ? '#c084fc' : '#67e8f9';
       ctx.fillRect(win.x, win.y + scrollShift, 5, 6);
     }
   }
@@ -352,7 +354,7 @@ function loginPage(error) {
   const message = error === 'wrong' ? 'Hibás jelszó. Próbáld újra. / Wrong password.'
     : error === 'wait' ? 'Túl sok próbálkozás. Várj 5 percet. / Too many attempts, wait 5 minutes.' : '';
   return `<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#151730"><title>Vezérlőpult</title><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">${FONTS}<style>${STYLE}</style></head><body>
+<meta name="theme-color" content="#0b0b14"><title>Vezérlőpult</title><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">${FONTS}<style>${STYLE}</style></head><body>
 <div class="login"><form method="post" action="/login">
 <h1>Vezérlőpult</h1><p class="dim">Lépj be a .env fájlban megadott DASHBOARD_PASSWORD jelszóval.</p>
 <label class="sr" for="pw">Jelszó</label><input id="pw" type="password" name="password" placeholder="Jelszó / Password" autocomplete="current-password" required autofocus>
@@ -365,6 +367,8 @@ let LANG = (navigator.language || '').toLowerCase().startsWith('hu') ? 0 : 1;
 try { const saved = localStorage.getItem('lang'); if (saved === 'hu') LANG = 0; if (saved === 'en') LANG = 1; } catch (e) { /* nincs tárhely */ }
 
 const T = {
+  welcomePreview: ['Így néz ki az üdvözlő kép:', 'This is how the welcome image looks:'], welcomeSample: ['Bence', 'Bence'],
+  welcomePreviewMissing: ['A kép előnézetéhez futtasd az „npm install” parancsot.', 'Run "npm install" to see the image preview.'],
   overview: ['Áttekintés', 'Overview'], overviewSub: ['Élőben a szerverről', 'Live from the server'],
   settings: ['Beállítások', 'Settings'], tools: ['Eszközök', 'Tools'],
   commands: ['Egyedi parancsok', 'Custom commands'], commandsSub: ['/info válaszok', '/info replies'],
@@ -568,6 +572,11 @@ function renderField(field) {
     case 'bool':
       body = h('div', { class: 'field-head', style: 'margin:0' }, h('label', { class: 'toggle' }, h('input', { type: 'checkbox', role: 'switch', checked: Boolean(value), onchange: (e) => set(e.target.checked) }), h('span', {}, label)), revert);
       wrap.append(body);
+      if (path === 'welcomeImage') {
+        const img = h('img', { class: 'welcome-preview', alt: t('welcomePreview'), src: '/api/welcome-preview?name=' + encodeURIComponent(t('welcomeSample')) });
+        img.addEventListener('error', () => img.replaceWith(h('p', { class: 'dim' }, t('welcomePreviewMissing'))));
+        wrap.append(h('p', { class: 'dim', style: 'margin:10px 0 6px;font-size:14px' }, t('welcomePreview')), img);
+      }
       break;
     case 'text':
       wrap.append(head(id), h('input', { id, type: 'text', value: value ?? '', maxlength: field.max || 200, oninput: (e) => set(e.target.value) }));
@@ -643,7 +652,7 @@ function skyline(stats) {
   games.forEach((game, g) => {
     const height = TOWER_HEIGHTS[g % TOWER_HEIGHTS.length];
     const w = Math.min(54, slot - 14); const x = g * slot + (slot - w) / 2; const y = ground - height;
-    svg.append(s('rect', { x, y, width: w, height, rx: 3, fill: '#1d2042' }));
+    svg.append(s('rect', { x, y, width: w, height, rx: 3, fill: '#17171f' }));
     const cols = 3; const rows = Math.floor((height - 16) / 14);
     const windows = [];
     for (let r = 0; r < rows; r += 1) for (let c = 0; c < cols; c += 1) windows.push(s('rect', { x: x + 7 + c * ((w - 14 - 8) / 2), y: y + 10 + r * 14, width: 8, height: 7, rx: 1, class: 'win' }));
@@ -653,11 +662,11 @@ function skyline(stats) {
     picks.forEach((i) => { windows[i].classList.add('lit', 'lit-in'); windows[i].style.animationDelay = (order++ * 90) + 'ms'; });
     windows.forEach((win) => svg.append(win));
     if (g === 1) {
-      svg.append(s('rect', { x: x + w / 2 - 14, y: y - 12, width: 28, height: 12, rx: 2, fill: '#1d2042' }));
+      svg.append(s('rect', { x: x + w / 2 - 14, y: y - 12, width: 28, height: 12, rx: 2, fill: '#17171f' }));
       svg.append(s('rect', { x: x + w / 2 - 9, y: y - 9, width: 18, height: 6, rx: 1, class: 'win' + (stats.bot.online ? ' lit' : '') }));
     }
   });
-  svg.append(s('rect', { x: 0, y: ground - 2, width, height: 2, fill: '#343a6e' }));
+  svg.append(s('rect', { x: 0, y: ground - 2, width, height: 2, fill: '#2e2a48' }));
   return svg;
 }
 
@@ -720,9 +729,9 @@ function memberTrend(history) {
   const y = (v) => pad + (1 - (v - min) / (max - min)) * (H - pad * 2);
   const line = points.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.members).toFixed(1)).join(' ');
   const svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'none', role: 'img', 'aria-label': t('memberChart') });
-  svg.append(s('line', { x1: 0, x2: W, y1: H, y2: H, stroke: '#343a6e', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke' }));
-  svg.append(s('path', { d: line, fill: 'none', stroke: '#f5b947', 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke', 'stroke-linejoin': 'round' }));
-  const cross = s('line', { y1: 0, y2: H, stroke: '#a3a1c6', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke', opacity: 0 });
+  svg.append(s('line', { x1: 0, x2: W, y1: H, y2: H, stroke: '#2e2a48', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke' }));
+  svg.append(s('path', { d: line, fill: 'none', stroke: '#a855f7', 'stroke-width': 2, 'vector-effect': 'non-scaling-stroke', 'stroke-linejoin': 'round' }));
+  const cross = s('line', { y1: 0, y2: H, stroke: '#a1a1b5', 'stroke-width': 1, 'vector-effect': 'non-scaling-stroke', opacity: 0 });
   svg.append(cross);
   const knob = h('div', { class: 'knob', hidden: true });
   const tip = h('div', { class: 'tip', hidden: true });
@@ -1101,7 +1110,7 @@ Promise.all([api('/api/meta'), api('/api/stats').catch(() => null)]).then(([meta
 
 function appPage() {
   return `<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#151730"><title>Vezérlőpult</title><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">${FONTS}<style>${STYLE}</style></head><body><main><p class="dim">…</p></main><script>${BG_SCRIPT}</script><script>${SCRIPT}</script></body></html>`;
+<meta name="theme-color" content="#0b0b14"><title>Vezérlőpult</title><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">${FONTS}<style>${STYLE}</style></head><body><main><p class="dim">…</p></main><script>${BG_SCRIPT}</script><script>${SCRIPT}</script></body></html>`;
 }
 
 module.exports = { loginPage, appPage };

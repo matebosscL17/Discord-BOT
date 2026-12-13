@@ -5,6 +5,25 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.17.0',
+    cim: 'A vezérlőpult új, Penthouse neon kinézetet kapott',
+    privatValtozasok: [
+      '+ Új lila-türkiz neon színek a vezérlőpulton, ugyanúgy, mint a szerveren és az üdvözlő képen',
+      '+ Új animált háttér: úszó lila, türkiz és pink köd, rács, pislákoló csillagok és neon ablakos város',
+      '+ Az Általános oldalon élőben látod, hogyan néz ki az üdvözlő kép',
+      '+ Új „PH” ikon, ha a vezérlőpult a telefon kezdőképernyőjén van',
+    ],
+    en: {
+      cim: 'The dashboard got a new Penthouse neon look',
+      privatValtozasok: [
+        '+ New purple-cyan neon colors on the dashboard, matching the server and the welcome image',
+        '+ New animated background: drifting purple, cyan and pink haze, a grid, twinkling stars and a neon-lit city',
+        '+ The General page shows a live preview of the welcome image',
+        '+ New "PH" icon when the dashboard is on your phone home screen',
+      ],
+    },
+  },
+  {
     verzio: '2.16.0',
     cim: 'Új üdvözlés képpel, magyarul és angolul',
     valtozasok: [
