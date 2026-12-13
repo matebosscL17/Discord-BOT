@@ -256,6 +256,11 @@ module.exports = {
   welcomeImage: true,
   welcomeColor: 0xa855f7,
 
+  // ===== Játékos részek =====
+  // Csapatkereső (/lfg), Most játszik panel és játékrangok. false = kikapcsolva (a kód megmarad).
+  // Visszakapcsolás: true, vagy a vezérlőpulton az Általános oldalon, utána újraindítás.
+  gameFeatures: false,
+
   // ===== Most játszik panel =====
   // FONTOS: bekapcsolás előtt a Discord fejlesztői oldalán (Bot fül) kapcsold be a PRESENCE INTENT-et,
   // különben a bot nem indul el. A vezérlőpulton is be- és kikapcsolható.

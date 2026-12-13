@@ -440,6 +440,7 @@ const T = {
   caseNames: [{ kick: 'Kirúgás', ban: 'Kitiltás', unban: 'Feloldás', mute: 'Némítás', autoMute: 'Auto némítás', unmute: 'Némítás vége', warn: 'Figyelmeztetés' },
     { kick: 'Kick', ban: 'Ban', unban: 'Unban', mute: 'Timeout', autoMute: 'Auto timeout', unmute: 'Timeout removed', warn: 'Warning' }],
 };
+const NO_GAME_SUB = { tickets: ['Ticket, figyelmeztetés', 'Tickets, warnings'], extras: ['Számláló csatornák', 'Counter channels'] };
 const SECTION_SUB = {
   general: ['Nyelv, napló, üdvözlés', 'Language, log, welcome'], channels: ['Hová posztol a bot', 'Where the bot posts'],
   tickets: ['Ticket, csapatkereső, figyelmeztetés', 'Tickets, group finder, warnings'], invites: ['Követés és jutalmak', 'Tracking and rewards'],
@@ -721,13 +722,13 @@ function overview() {
     h('h1', {}, st.guild ? st.guild.name : META.guild.name),
     h('p', { class: 'status' }, h('span', { class: 'light' + (st.bot.online ? ' on' : '') }), (st.bot.online ? t('botOn') : t('botOff')) + '. ',
       st.bot.online ? t('statusLine', { ping: st.bot.ping, uptime: duration(st.bot.uptime), mem: st.bot.memoryMb }) : ''),
-    skyline(st),
-    h('div', { class: 'legend' }, st.games.slice(0, 5).map((g) => h('div', {}, h('b', {}, String(g.players)), h('span', { 'aria-hidden': 'true' }, g.emoji), h('span', {}, g.label)))));
+    META.gameFeatures ? skyline(st) : null,
+    META.gameFeatures ? h('div', { class: 'legend' }, st.games.slice(0, 5).map((g) => h('div', {}, h('b', {}, String(g.players)), h('span', { 'aria-hidden': 'true' }, g.emoji), h('span', {}, g.label)))) : null);
   const parts = [sky];
   if (META.startupError) parts.push(h('div', { class: 'note bad' }, t('rescue')));
   if (!META.pm2) parts.push(h('div', { class: 'note' }, t('noPm2')));
   if (st.lockdown) parts.push(h('div', { class: 'note bad' }, t('lockdown')));
-  if (!st.presenceOn) parts.push(h('div', { class: 'note calm' }, h('p', {}, t('presenceOff')), h('div', { class: 'actions' }, h('button', { class: 'btn ghost small', onclick: () => go('extras') }, t('openNowPlaying')))));
+  if (!META.gameFeatures) { /* játékos részek kikapcsolva */ } else if (!st.presenceOn) parts.push(h('div', { class: 'note calm' }, h('p', {}, t('presenceOff')), h('div', { class: 'actions' }, h('button', { class: 'btn ghost small', onclick: () => go('extras') }, t('openNowPlaying')))));
   else parts.push(h('p', { class: 'dim', style: 'margin-bottom:14px' }, playing ? t('playingNow', { n: playing }) : t('nobodyPlays')));
 
   const num = (value, label) => h('div', { class: 'number' }, h('b', {}, value === null || value === undefined ? '–' : String(value)), h('span', {}, label));
@@ -1013,7 +1014,7 @@ function logsView() {
 function views() {
   return [
     { id: 'overview', group: 0, icon: '🌃', label: t('overview'), sub: t('overviewSub'), render: overview },
-    ...META.sections.map((sec) => ({ id: sec.id, group: 1, icon: sec.label[LANG].split(' ')[0], label: sec.label[LANG].split(' ').slice(1).join(' '), sub: (SECTION_SUB[sec.id] || ['', ''])[LANG], render: () => h('div', { class: 'panel' }, sec.fields.map(renderField)) })),
+    ...META.sections.map((sec) => ({ id: sec.id, group: 1, icon: sec.label[LANG].split(' ')[0], label: sec.label[LANG].split(' ').slice(1).join(' '), sub: ((!META.gameFeatures && NO_GAME_SUB[sec.id]) || SECTION_SUB[sec.id] || ['', ''])[LANG], render: () => h('div', { class: 'panel' }, sec.fields.map(renderField)) })),
     { id: 'commands', group: 2, icon: '⌨️', label: t('commands'), sub: t('commandsSub'), render: commandsView },
     { id: 'schedules', group: 2, icon: '⏰', label: t('schedules'), sub: t('schedulesSub'), render: schedulesView },
     { id: 'announce', group: 2, icon: '📣', label: t('announce'), sub: t('announceSub'), render: announceView },

@@ -15,6 +15,7 @@ const sections = [
       { path: 'welcomeMessage', type: 'textarea', max: 1000, label: ['Üdvözlő szöveg magyarul ({user} = a tag)', 'Welcome text in Hungarian ({user} = member)'] },
       { path: 'welcomeMessageEn', type: 'textarea', max: 1000, label: ['Üdvözlő szöveg angolul', 'Welcome text in English'] },
       { path: 'welcomeImage', type: 'bool', label: ['Üdvözlő kép a tag nevével', 'Welcome image with the member name'] },
+      { path: 'gameFeatures', type: 'bool', label: ['Játékos részek (csapatkereső, Most játszik, játékrangok)', 'Game features (group finder, now playing, game roles)'] },
       { path: 'goodbyeMessage', type: 'bool', label: ['Búcsúüzenet kilépéskor', 'Goodbye message when someone leaves'] },
     ],
   },

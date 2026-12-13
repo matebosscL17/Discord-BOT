@@ -9,7 +9,10 @@ const { errorMessage } = require('./src/utils');
 // Ha egy modul hibás, a többi akkor is elindul.
 const modulesDir = path.join(__dirname, 'src', 'modules');
 const modules = [];
-for (const file of fs.readdirSync(modulesDir).filter((name) => name.endsWith('.js')).sort()) {
+// A játékos részek (csapatkereső, Most játszik, játékrangok) a settings.js gameFeatures kapcsolójával kapcsolhatók ki.
+const GAME_MODULES = ['lfg.js', 'nowplaying.js', 'roles.js'];
+const skipped = settings.gameFeatures === false ? GAME_MODULES : [];
+for (const file of fs.readdirSync(modulesDir).filter((name) => name.endsWith('.js') && !skipped.includes(name)).sort()) {
   try {
     modules.push({ file, ...require(path.join(modulesDir, file)) });
   } catch (error) {

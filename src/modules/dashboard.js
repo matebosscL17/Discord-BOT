@@ -344,11 +344,24 @@ function resolveRoleNames(values, roles) {
   return values;
 }
 
+// Kikapcsolt játékos részeknél a hozzájuk tartozó beállítások nem látszanak a vezérlőpulton.
+const GAME_PATHS = ['lfgExpiryHours', 'lfgMaxReserves', 'nowPlaying.enabled', 'nowPlaying.channelId'];
+const NO_GAME_LABELS = { tickets: ['🎫 Ticket és figyelmeztetések', '🎫 Tickets and warnings'], extras: ['📊 Számlálók', '📊 Counters'] };
+function visibleSections() {
+  if (settings.gameFeatures !== false) return schema.sections;
+  return schema.sections.map((section) => ({
+    ...section,
+    label: NO_GAME_LABELS[section.id] ?? section.label,
+    fields: section.fields.filter((field) => !GAME_PATHS.includes(field.path)),
+  })).filter((section) => section.fields.length);
+}
+
 async function handleApi(req, res, client, path, url) {
   if (req.method === 'GET' && path === '/api/meta') {
     const guild = await guildData(client);
     return json(res, 200, {
-      sections: schema.sections,
+      sections: visibleSections(),
+      gameFeatures: settings.gameFeatures !== false,
       values: resolveRoleNames(currentValues(), guild.roles),
       guild,
       commands: customCommands.load(),

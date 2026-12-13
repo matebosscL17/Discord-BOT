@@ -5,6 +5,27 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.19.0',
+    cim: 'Játékos részek szünetelnek',
+    valtozasok: [
+      '- A csapatkereső (/lfg), a Most játszik panel és a játékrangok egyelőre szünetelnek, mert valami újon dolgozunk',
+    ],
+    privatValtozasok: [
+      '+ Új kapcsoló a vezérlőpulton (Általános): „Játékos részek”, ezzel bármikor visszakapcsolhatók, a kód megmaradt',
+      '! A kikapcsolt részek beállításai és a játéktornyok nem látszanak a vezérlőpulton',
+    ],
+    en: {
+      cim: 'Game features paused',
+      valtozasok: [
+        '- The group finder (/lfg), the Now playing panel and game roles are paused for now, because we are working on something new',
+      ],
+      privatValtozasok: [
+        '+ New switch on the dashboard (General): "Game features", turn them back on any time, the code is kept',
+        '! Settings for the paused parts and the game towers are hidden on the dashboard',
+      ],
+    },
+  },
+  {
     verzio: '2.18.0',
     cim: 'Üdvözlő csatorna a vezérlőpulton',
     privatValtozasok: [
