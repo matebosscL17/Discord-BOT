@@ -131,7 +131,10 @@ function tooManyAttempts(ip) {
 // A jelenlegi értékek: a futó beállítások, rajta a még újraindítás előtt mentett módosításokkal.
 function currentValues() {
   const merged = overrides.merge(settings, overrides.readOverrides());
-  return Object.fromEntries(schema.fields.map((field) => [field.path, overrides.getValue(merged, field.path)]));
+  const values = Object.fromEntries(schema.fields.map((field) => [field.path, overrides.getValue(merged, field.path)]));
+  // Ha a csatorna még csak a .env-ben van megadva, azt mutatja kiválasztottként.
+  if (!values.welcomeChannelId && config.welcomeChannelId) values.welcomeChannelId = config.welcomeChannelId;
+  return values;
 }
 
 async function guildData(client) {

@@ -1,6 +1,6 @@
 {
   "name": "discord-bot",
-  "version": "2.17.1",
+  "version": "2.18.0",
   "description": "Moduláris Discord bot: ticket, changelog, játékrangok, moderáció, üdvözlés",
   "main": "index.js",
   "scripts": {

@@ -5,6 +5,23 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.18.0',
+    cim: 'Üdvözlő csatorna a vezérlőpulton',
+    privatValtozasok: [
+      '+ A vezérlőpulton (Általános oldal) kiválaszthatod, melyik csatornába küldje a bot az üdvözlő és búcsú üzeneteket',
+      '+ Az előnézet fölött látod, melyik csatornába megy az üdvözlés, és figyelmeztet, ha nincs kiválasztva',
+      '! Csatornaváltás után mentsd el, majd indítsd újra a botot a vezérlőpulton',
+    ],
+    en: {
+      cim: 'Welcome channel on the dashboard',
+      privatValtozasok: [
+        '+ On the dashboard (General page) you can choose which channel gets the welcome and goodbye messages',
+        '+ Above the preview you can see where the welcome goes, with a warning if no channel is selected',
+        '! After changing the channel, save and restart the bot from the dashboard',
+      ],
+    },
+  },
+  {
     verzio: '2.17.1',
     cim: 'Rendbe tett üdvözlő üzenet',
     valtozasok: [

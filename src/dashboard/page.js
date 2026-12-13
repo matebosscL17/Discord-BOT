@@ -370,6 +370,7 @@ let LANG = (navigator.language || '').toLowerCase().startsWith('hu') ? 0 : 1;
 try { const saved = localStorage.getItem('lang'); if (saved === 'hu') LANG = 0; if (saved === 'en') LANG = 1; } catch (e) { /* nincs tárhely */ }
 
 const T = {
+  welcomeWhere: ['Ide küldi:', 'Sends to:'], welcomeNoChannel: ['⚠️ Nincs kiválasztva üdvözlő csatorna, így a bot nem küld üdvözlést (kivéve, ha a .env-ben meg van adva).', '⚠️ No welcome channel selected, so the bot sends no welcome (unless set in .env).'],
   welcomeWhole: ['Így fog kinézni az üdvözlés (minta: Bence)', 'This is how the welcome will look (sample: Bence)'],
   welcomePreviewMissing: ['A kép előnézetéhez futtasd az „npm install” parancsot.', 'Run "npm install" to see the image preview.'],
   overview: ['Áttekintés', 'Overview'], overviewSub: ['Élőben a szerverről', 'Live from the server'],
@@ -542,7 +543,7 @@ function preview({ title, text, pingRoleId, color }) {
 
 
 // ---- Üdvözlés előnézet: pontosan úgy, ahogy a bot elküldi ----
-const WELCOME_PATHS = ['welcomeTitle', 'welcomeMessage', 'welcomeMessageEn', 'rulesChannelId', 'rolesChannelId', 'welcomeImage'];
+const WELCOME_PATHS = ['welcomeChannelId', 'welcomeTitle', 'welcomeMessage', 'welcomeMessageEn', 'rulesChannelId', 'rolesChannelId', 'welcomeImage'];
 const WELCOME_SAMPLE = 'Bence';
 const huNum = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const enOrd = (n) => n.toLocaleString('en-US') + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
@@ -566,7 +567,10 @@ function redrawWelcome() {
   };
   const text = part('hu', '🇭🇺') + '\n\n' + part('en', '🌐');
   const pfp = META.bot.avatar ? h('img', { class: 'pfp', src: META.bot.avatar, alt: '' }) : h('div', { class: 'pfp' });
-  welcomeBox.replaceChildren(h('div', { class: 'preview' }, pfp,
+  const target = META.guild.channels.find((c) => c.id === VALUES.welcomeChannelId);
+  const where = target ? h('div', { class: 'preview-label' }, t('welcomeWhere'), ' ', h('b', {}, '#' + target.name))
+    : h('div', { class: 'preview-label', style: 'color:var(--bad)' }, t('welcomeNoChannel'));
+  welcomeBox.replaceChildren(where, h('div', { class: 'preview' }, pfp,
     h('div', { style: 'min-width:0;flex:1' },
       h('div', {}, h('span', { class: 'name' }, (META.bot.tag || 'Bot').split('#')[0]), h('span', { class: 'tag' }, 'BOT')),
       h('div', { class: 'ping' }, h('span', { class: 'mention' }, '@' + WELCOME_SAMPLE)),

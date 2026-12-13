@@ -15,7 +15,8 @@ const config = {
   ticketCategoryId: env('TICKET_CATEGORY_ID'),
   logChannelId: env('LOG_CHANNEL_ID') ?? settings.logChannelId,
   changelogPingRoleId: env('CHANGELOG_PING_ROLE_ID'),
-  welcomeChannelId: env('WELCOME_CHANNEL_ID'),
+  // A vezérlőpulton választott csatorna az erősebb, ha nincs, a .env-ben megadott.
+  welcomeChannelId: settings.welcomeChannelId || env('WELCOME_CHANNEL_ID'),
   autoRoleId: env('AUTO_ROLE_ID'),
   transcriptEnabled: env('ENABLE_TRANSCRIPT')?.toLowerCase() === 'true',
 };

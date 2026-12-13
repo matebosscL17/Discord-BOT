@@ -8,6 +8,7 @@ const sections = [
       { path: 'language', type: 'select', options: [['hu', 'Magyar'], ['en', 'English']], label: ['Közös üzenetek nyelve', 'Language of shared messages'] },
       { path: 'status', type: 'text', max: 100, label: ['A bot állapota („Nézi: …”)', 'Bot status ("Watching …")'] },
       { path: 'logChannelId', type: 'channel', kind: 'text', label: ['Napló csatorna', 'Log channel'] },
+      { path: 'welcomeChannelId', type: 'channel', kind: 'text', label: ['Üdvözlő csatorna (ide küldi az üdvözlést)', 'Welcome channel (where welcomes are sent)'] },
       { path: 'rulesChannelId', type: 'channel', kind: 'text', label: ['Szabályok csatorna (üdvözléshez)', 'Rules channel (for welcome)'] },
       { path: 'rolesChannelId', type: 'channel', kind: 'text', label: ['Rangválasztó csatorna (üdvözléshez)', 'Roles channel (for welcome)'] },
       { path: 'welcomeTitle', type: 'text', max: 200, label: ['Üdvözlés címe ({server} = a szerver neve)', 'Welcome title ({server} = server name)'] },

@@ -244,6 +244,8 @@ module.exports = {
   rulesChannelId: '',
   // Búcsúüzenet az üdvözlő csatornában, amikor valaki kilép. Kikapcsolás: false
   goodbyeMessage: true,
+  // Ide küldi a bot az üdvözlő (és búcsú) üzeneteket. Ha üres, a .env WELCOME_CHANNEL_ID-ja számít.
+  welcomeChannelId: '',
   // {user} = az új tag, {server} = a szerver neve
   welcomeTitle: '✧ ˚ Üdv a {server}-ban! ˚ ✧',
   welcomeMessage: '**Szia {user}!** Örülünk, hogy itt vagy! 🎉',
