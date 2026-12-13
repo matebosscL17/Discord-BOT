@@ -13,10 +13,12 @@ async function fetchChannel(guild, id) {
 async function findChannel(guild, key, {
   id, name, oldNames = [], type,
 }) {
-  if (id) return fetchChannel(guild, id);
+  // Ha a megadott azonosítójú csatorna már nem létezik (pl. újra lett csinálva), név alapján keres tovább.
+  const byId = await fetchChannel(guild, id);
+  if (byId && (!type || byId.type === type)) return byId;
 
   const remembered = await fetchChannel(guild, getId(key));
-  if (remembered) return remembered;
+  if (remembered && (!type || remembered.type === type)) return remembered;
 
   const wanted = [name, ...oldNames].filter(Boolean).map(normalize);
   const channels = await guild.channels.fetch();

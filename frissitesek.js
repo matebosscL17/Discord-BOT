@@ -5,6 +5,29 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.19.1',
+    cim: 'Javítva: Szoba létrehozása',
+    valtozasok: [
+      '* A „Szoba létrehozása” csatorna akkor is működik, ha át lett nevezve vagy újra lett csinálva',
+      '+ Az új szobák neve illik a szerver stílusához: 🔊︱Név szobája',
+    ],
+    privatValtozasok: [
+      '+ Ha a bot nem tud szobát csinálni (pl. hiányzó jog miatt), a naplóba beírja, mi a baj',
+      '+ Ha nem találja a létrehozó csatornát, a naplóban szól, hol kell beállítani',
+    ],
+    en: {
+      cim: 'Fixed: Create a room',
+      valtozasok: [
+        '* The "Create a room" channel works even after it was renamed or recreated',
+        '+ New rooms are named to match the server style: 🔊︱Name\'s room',
+      ],
+      privatValtozasok: [
+        '+ If the bot cannot create a room (e.g. missing permission), it writes the reason to the log',
+        '+ If it cannot find the create channel, the log tells you where to set it',
+      ],
+    },
+  },
+  {
     verzio: '2.19.0',
     cim: 'Játékos részek szünetelnek',
     valtozasok: [

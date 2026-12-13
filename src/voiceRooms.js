@@ -79,18 +79,26 @@ let warned = false;
 
 // A bot nem hoz létre semmit: a kategóriát és a létrehozó csatornát te készíted el.
 async function findSetup(guild) {
-  const category = await findChannel(guild, 'tempVoiceCategory', {
-    id: categoryId, name: categoryName, oldNames: categoryOldNames, type: ChannelType.GuildCategory,
-  });
   const hub = await findChannel(guild, 'tempVoiceHub', {
-    id: hubId, name: hubName, type: ChannelType.GuildVoice,
+    id: hubId, name: hubName, oldNames: ['Szoba létrehozása', 'Create a room'], type: ChannelType.GuildVoice,
   });
+  // A kategória az, amelyikben a létrehozó csatorna van – így átnevezés után is megtalálja.
+  const category = (hub?.parent?.type === ChannelType.GuildCategory ? hub.parent : null)
+    ?? await findChannel(guild, 'tempVoiceCategory', {
+      id: categoryId, name: categoryName, oldNames: [...(categoryOldNames ?? []), 'Ideiglenes VC'], type: ChannelType.GuildCategory,
+    });
   if (category && hub) {
     warned = false;
     return { categoryId: category.id, hubId: hub.id };
   }
   if (!warned) {
     warned = true;
+    require('./utils').sendLog(guild, {
+      title: '⚠️ Az ideiglenes szobák nem működnek',
+      description: `Nem találom ${category ? '' : 'az ideiglenes szobák kategóriáját'}${!category && !hub ? ' és ' : ''}${hub ? '' : 'a „Szoba létrehozása” hangcsatornát'}.\n`
+        + 'Állítsd be a vezérlőpulton: **Csatornák és rangok → Szoba létrehozása hangcsatorna**.',
+      color: 0xef4444,
+    }).catch(() => {});
     console.warn(`Hangszobák kikapcsolva: nem találom ${category ? '' : `a(z) "${categoryName}" kategóriát`}`
       + `${!category && !hub ? ' és ' : ''}${hub ? '' : `a(z) "${hubName}" hangcsatornát`}. `
       + 'Hozd létre, vagy add meg az azonosítóját a settings.js fájlban.');

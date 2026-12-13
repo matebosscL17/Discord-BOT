@@ -6,7 +6,7 @@ const config = require('../config');
 const {
   createRoom, deleteIfEmpty, ensureSetup, isTempRoom, panelFor,
 } = require('../voiceRooms');
-const { ephemeral } = require('../utils');
+const { ephemeral, sendLog } = require('../utils');
 const { translator } = require('../i18n');
 
 const tr = translator({
@@ -27,7 +27,7 @@ const tr = translator({
     cannotKick: 'Őt nem rúghatod ki.',
     kicked: '🚫 {name} kirúgva a szobából.',
     allowed: '✅ {name} beléphet a szobába.',
-    roomName: '🔊 • {name} szobája',
+    roomName: '🔊︱{name} szobája',
     transferred: '👑 A szoba új tulajdonosa: <@{user}>',
     cannotTransfer: 'Neki nem adhatod át a szobát.',
   },
@@ -48,7 +48,7 @@ const tr = translator({
     cannotKick: 'You cannot kick them.',
     kicked: '🚫 {name} was kicked from the room.',
     allowed: '✅ {name} can now join the room.',
-    roomName: "🔊 • {name}'s room",
+    roomName: "🔊︱{name}'s room",
     transferred: '👑 The new owner of this room is <@{user}>',
     cannotTransfer: 'You cannot transfer the room to them.',
   },
@@ -200,10 +200,24 @@ async function createPersonalRoom(member, state) {
   }
   cooldowns.set(member.id, Date.now());
 
-  const room = await createRoom(member.guild, {
-    name: tr.server('roomName', { name: member.displayName }).slice(0, 100),
-    ownerId: member.id,
-  });
+  let room;
+  try {
+    room = await createRoom(member.guild, {
+      name: tr.server('roomName', { name: member.displayName }).slice(0, 100),
+      ownerId: member.id,
+    });
+  } catch (error) {
+    // Pl. hiányzó jogosultság: a naplóba is beírja, hogy látszódjon, mi a baj.
+    console.error('Nem sikerült szobát létrehozni:', error.message);
+    await sendLog(member.guild, {
+      title: '⚠️ Nem sikerült ideiglenes szobát létrehozni',
+      description: `${member} belépett a létrehozó csatornába, de hiba történt: **${error.message}**\n`
+        + 'Ellenőrizd, hogy a botnak van-e **Csatornák kezelése**, **Tagok áthelyezése** és **Jogosultságok kezelése** joga az IDEIGLENES VC kategóriában.',
+      color: 0xef4444,
+    });
+    cooldowns.delete(member.id);
+    return;
+  }
   // Ha közben kilépett a hangcsatornából, a mozgatás hibát ad, és a szoba törlődik.
   await state.setChannel(room).catch(() => deleteIfEmpty(room));
 }
