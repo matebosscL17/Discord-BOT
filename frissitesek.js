@@ -5,6 +5,33 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.21.0',
+    cim: 'Admin / moderátor jelentkezés',
+    valtozasok: [
+      '+ Mostantól jelentkezhetsz a csapatba moderátornak vagy adminnak: kattints a gombra a jelentkezés panelen, és töltsd ki az űrlapot',
+      '+ Az eredményről privát üzenetet kapsz, az elfogadott jelentkezőket a bot az eredmények csatornában is kihirdeti',
+    ],
+    privatValtozasok: [
+      '+ A kitöltött lapok a beállított zárt csatornába mennek (pl. #tgf-lapok), ott Elfogadás / Elutasítás gombbal bírálhatók el',
+      '+ A lapokat csak a tulajok látják, plusz azok a rangok, amiket a tulajok megadnak: /lapok-latja és /lapok-nem-latja, vagy a vezérlőpulton',
+      '+ Új menüpont a vezérlőpulton: 📋 Jelentkezések (csatornák, rangok, újrajelentkezési idő)',
+      '+ A panelt a /jelentkezes-panel paranccsal lehet kirakni',
+    ],
+    en: {
+      cim: 'Admin / moderator applications',
+      valtozasok: [
+        '+ You can now apply to join the team as a moderator or admin: click the button on the application panel and fill in the form',
+        '+ You get a DM about the result, and accepted applicants are announced in the results channel',
+      ],
+      privatValtozasok: [
+        '+ Filled-in forms go to the chosen private channel (e.g. #tgf-lapok), where they can be accepted or rejected with buttons',
+        '+ Only the owners can see the forms, plus the roles the owners add: /applications-viewer-add and /applications-viewer-remove, or on the dashboard',
+        '+ New dashboard page: 📋 Applications (channels, roles, re-apply wait time)',
+        '+ Post the panel with /application-panel',
+      ],
+    },
+  },
+  {
     verzio: '2.20.1',
     cim: 'Kétnyelvű partner panel',
     valtozasok: [

@@ -37,6 +37,24 @@ module.exports = {
     minMembers: 0,
   },
 
+  // ===== Admin / moderátor jelentkezés =====
+  applications: {
+    enabled: true,
+    // Ide mennek a kitöltött lapok (pl. #tgf-lapok). A bot zárttá teszi: csak a tulajok
+    // és a viewerRoleIds rangok látják.
+    channelId: '',
+    // Ide írja ki az elfogadott jelentkezőket (pl. #Tgf-results). Ha üres, nem ír ki semmit.
+    resultsChannelId: '',
+    // Ezek a rangok is láthatják és elbírálhatják a lapokat (a tulajok mindig).
+    // Discordon: /lapok-latja és /lapok-nem-latja
+    viewerRoleIds: [],
+    // Elfogadáskor ezt a rangot kapja a jelentkező (nem kötelező)
+    moderatorRoleId: '',
+    adminRoleId: '',
+    // Elutasítás után ennyi nap múlva jelentkezhet újra (0 = azonnal)
+    cooldownDays: 7,
+  },
+
   // ===== Bump-emlékeztető (DISBOARD) =====
   bump: {
     enabled: true,

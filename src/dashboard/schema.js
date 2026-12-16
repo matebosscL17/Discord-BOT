@@ -38,6 +38,19 @@ const sections = [
     ],
   },
   {
+    id: 'applications',
+    label: ['📋 Jelentkezések', '📋 Applications'],
+    fields: [
+      { path: 'applications.enabled', type: 'bool', label: ['Admin / moderátor jelentkezés bekapcsolva', 'Admin / moderator applications on'] },
+      { path: 'applications.channelId', type: 'channel', kind: 'text', label: ['Lapok csatorna (ide mennek a jelentkezések)', 'Applications channel (where forms go)'] },
+      { path: 'applications.viewerRoleIds', type: 'roles', label: ['Ezek a rangok is látják és elbírálhatják a lapokat (a tulajok mindig)', 'These roles can also see and review applications (owners always can)'] },
+      { path: 'applications.resultsChannelId', type: 'channel', kind: 'text', label: ['Eredmények csatorna (elfogadott jelentkezők)', 'Results channel (accepted applicants)'] },
+      { path: 'applications.moderatorRoleId', type: 'role', label: ['Elfogadott moderátor kapja ezt a rangot', 'Accepted moderators get this role'] },
+      { path: 'applications.adminRoleId', type: 'role', label: ['Elfogadott admin kapja ezt a rangot', 'Accepted admins get this role'] },
+      { path: 'applications.cooldownDays', type: 'number', min: 0, max: 365, label: ['Elutasítás után ennyi nap múlva jelentkezhet újra', 'Days before re-applying after a rejection'] },
+    ],
+  },
+  {
     id: 'tickets',
     label: ['🎫 Ticket és csapatkereső', '🎫 Tickets and group finder'],
     fields: [

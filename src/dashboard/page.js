@@ -442,6 +442,7 @@ const T = {
 };
 const NO_GAME_SUB = { tickets: ['Ticket, figyelmeztetés', 'Tickets, warnings'], extras: ['Számláló csatornák', 'Counter channels'] };
 const SECTION_SUB = {
+  applications: ['Admin / moderátor lapok', 'Admin / moderator forms'],
   general: ['Nyelv, napló, üdvözlés', 'Language, log, welcome'], channels: ['Hová posztol a bot', 'Where the bot posts'],
   tickets: ['Ticket, csapatkereső, figyelmeztetés', 'Tickets, group finder, warnings'], invites: ['Követés és jutalmak', 'Tracking and rewards'],
   security: ['Raid, spam, anti-nuke', 'Raid, spam, anti-nuke'], extras: ['Játszók és számlálók', 'Players and counters'],
