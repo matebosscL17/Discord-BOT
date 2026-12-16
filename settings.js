@@ -42,7 +42,7 @@ module.exports = {
     enabled: true,
     // Ide mennek a kitöltött lapok (pl. #tgf-lapok). A bot zárttá teszi: csak a tulajok
     // és a viewerRoleIds rangok látják.
-    channelId: '',
+    channelId: '1582859720350371840', // #tgf-lapok
     // Ide írja ki az elfogadott jelentkezőket (pl. #Tgf-results). Ha üres, nem ír ki semmit.
     resultsChannelId: '',
     // Ezek a rangok is láthatják és elbírálhatják a lapokat (a tulajok mindig).

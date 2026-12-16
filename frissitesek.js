@@ -5,6 +5,19 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.21.1',
+    cim: 'Jelentkezési lapok csatorna beállítva',
+    privatValtozasok: [
+      '+ A jelentkezési lapok alapból a #tgf-lapok csatornába mennek',
+    ],
+    en: {
+      cim: 'Applications channel set',
+      privatValtozasok: [
+        '+ Application forms now go to the #tgf-lapok channel by default',
+      ],
+    },
+  },
+  {
     verzio: '2.21.0',
     cim: 'Admin / moderátor jelentkezés',
     valtozasok: [
