@@ -5,6 +5,33 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.22.0',
+    cim: 'Jelentkezés: TGF csatorna elfogadás után',
+    valtozasok: [
+      '+ Ha elfogadják a lapodat, nyílik neked egy saját TGF csatorna, ahol a csapat beszél veled',
+      '+ A rangot csak a sikeres TGF után kapod meg, erről privát üzenetet is kapsz',
+    ],
+    privatValtozasok: [
+      '+ A lap elfogadása már nem ad rangot: a bot nyit egy ticket-szerű 🎤•tgf-név csatornát a jelentkezőnek és a lapokat látó rangoknak',
+      '+ A TGF csatornában: „Sikeres TGF – rang megadása” vagy „Sikertelen TGF” (indokkal), utána a csatorna 10 mp múlva törlődik',
+      '+ A #tgf-lapok kártyáján látszik, hol tart a jelentkezés (TGF folyamatban / sikeres / sikertelen)',
+      '+ A vezérlőpulton megadható, melyik kategóriába nyíljanak a TGF csatornák',
+    ],
+    en: {
+      cim: 'Applications: TGF channel after acceptance',
+      valtozasok: [
+        '+ If your application is accepted, you get your own TGF channel where the team talks to you',
+        '+ You only get the role after a passed TGF, and you get a DM about it',
+      ],
+      privatValtozasok: [
+        '+ Accepting an application no longer gives the role: the bot opens a ticket-like 🎤•tgf-name channel for the applicant and the reviewer roles',
+        '+ In the TGF channel: "TGF passed – give role" or "TGF failed" (with a reason), then the channel is deleted after 10 seconds',
+        '+ The card in #tgf-lapok shows where the application is (TGF in progress / passed / failed)',
+        '+ The dashboard lets you choose the category for TGF channels',
+      ],
+    },
+  },
+  {
     verzio: '2.21.1',
     cim: 'Jelentkezési lapok csatorna beállítva',
     privatValtozasok: [

@@ -2,14 +2,20 @@
 // A tagok a panel gombjával jelentkeznek, a lapok a beállított (zárt) csatornába mennek.
 // A lapokat csak a tulajok és az általuk megadott rangok láthatják és bírálhatják el.
 const {
-  ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, Events, MessageFlags, ModalBuilder,
+  ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, Events, MessageFlags, ModalBuilder,
   PermissionFlagsBits, SlashCommandBuilder, TextInputBuilder, TextInputStyle,
 } = require('discord.js');
 const settings = require('../../settings');
+const config = require('../config');
 const overrides = require('../overrides');
 const { ephemeral, sendLog } = require('../utils');
 const { readJson, writeJson } = require('../store');
 const { langOf, named, translator } = require('../i18n');
+
+const ACCESS = [
+  PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory,
+  PermissionFlagsBits.AttachFiles, PermissionFlagsBits.EmbedLinks,
+];
 
 const tr = translator({
   hu: {
@@ -41,7 +47,25 @@ const tr = translator({
     gone: 'Ez a jelentkezés már nem található.',
     decidedAccepted: '✅ Elfogadta: {user}',
     decidedRejected: '❌ Elutasította: {user}',
-    dmAccepted: '🎉 Gratulálunk! A(z) **{guild}** szerveren elfogadták a **{position}** jelentkezésed!',
+    dmAccepted: '🎉 A(z) **{guild}** szerveren elfogadták a **{position}** lapodat! Következik a TGF ebben a csatornában: <#{channel}>',
+    dmPassed: '🎉 Gratulálunk! Sikeres volt a TGF, mostantól **{position}** vagy a(z) **{guild}** szerveren!',
+    dmFailed: 'Sajnos nem sikerült a TGF a(z) **{guild}** szerveren (**{position}**).',
+    tgfTitle: '🎤 TGF: {position}',
+    tgfBody: '🇭🇺 Gratulálunk <@{user}>, elfogadták a lapodat! 🎉\nItt fog veled beszélni a csapat (TGF). Légy türelmes, hamarosan jelentkeznek.\n\n🌐 Congrats <@{user}>, your application was accepted! 🎉\nThe team will talk to you here (TGF). Please be patient, they will be with you soon.',
+    tgfStaffHint: 'A TGF után a csapat a lenti gombokkal zárja le. / After the TGF, the team closes it with the buttons below.',
+    tgfPass: 'Sikeres TGF – rang megadása',
+    tgfFail: 'Sikertelen TGF',
+    tgfFailTitle: 'Sikertelen TGF',
+    tgfDone: '{result} Ez a csatorna 10 másodperc múlva törlődik. / This channel will be deleted in 10 seconds.',
+    tgfPassed: '✅ Sikeres TGF! <@{user}> megkapta a rangot. / Passed! <@{user}> got the role.',
+    tgfFailedMsg: '❌ Sikertelen TGF. / The TGF was not passed.',
+    tgfOpened: '🎤 TGF csatorna: <#{channel}>',
+    tgfNoChannel: '⚠️ Nem tudtam létrehozni a TGF csatornát. Kell a botnak a **Csatornák kezelése** jog.',
+    statusTgf: '🎤 TGF folyamatban: <#{channel}>',
+    statusPassed: '🎉 Sikeres TGF ({user})',
+    statusFailed: '❌ Sikertelen TGF ({user})',
+    logTgfPassed: '📋 Sikeres TGF: {position}',
+    logTgfFailed: '📋 Sikertelen TGF: {position}',
     dmRejected: 'A(z) **{guild}** szerveren sajnos elutasították a **{position}** jelentkezésed.',
     dmReason: 'Indok: {reason}',
     resultTitle: '🎉 Új csapattag! / New team member!',
@@ -85,7 +109,25 @@ const tr = translator({
     gone: 'This application can no longer be found.',
     decidedAccepted: '✅ Accepted by {user}',
     decidedRejected: '❌ Rejected by {user}',
-    dmAccepted: '🎉 Congratulations! Your **{position}** application on **{guild}** was accepted!',
+    dmAccepted: '🎉 Your **{position}** application on **{guild}** was accepted! Next is the TGF in this channel: <#{channel}>',
+    dmPassed: '🎉 Congratulations! You passed the TGF, you are now a **{position}** on **{guild}**!',
+    dmFailed: 'Unfortunately you did not pass the TGF on **{guild}** (**{position}**).',
+    tgfTitle: '🎤 TGF: {position}',
+    tgfBody: '🇭🇺 Gratulálunk <@{user}>, elfogadták a lapodat! 🎉\nItt fog veled beszélni a csapat (TGF). Légy türelmes, hamarosan jelentkeznek.\n\n🌐 Congrats <@{user}>, your application was accepted! 🎉\nThe team will talk to you here (TGF). Please be patient, they will be with you soon.',
+    tgfStaffHint: 'A TGF után a csapat a lenti gombokkal zárja le. / After the TGF, the team closes it with the buttons below.',
+    tgfPass: 'TGF passed – give role',
+    tgfFail: 'TGF failed',
+    tgfFailTitle: 'TGF failed',
+    tgfDone: '{result} Ez a csatorna 10 másodperc múlva törlődik. / This channel will be deleted in 10 seconds.',
+    tgfPassed: '✅ Sikeres TGF! <@{user}> megkapta a rangot. / Passed! <@{user}> got the role.',
+    tgfFailedMsg: '❌ Sikertelen TGF. / The TGF was not passed.',
+    tgfOpened: '🎤 TGF channel: <#{channel}>',
+    tgfNoChannel: '⚠️ I could not create the TGF channel. The bot needs the **Manage Channels** permission.',
+    statusTgf: '🎤 TGF in progress: <#{channel}>',
+    statusPassed: '🎉 TGF passed ({user})',
+    statusFailed: '❌ TGF failed ({user})',
+    logTgfPassed: '📋 TGF passed: {position}',
+    logTgfFailed: '📋 TGF failed: {position}',
     dmRejected: 'Unfortunately your **{position}** application on **{guild}** was rejected.',
     dmReason: 'Reason: {reason}',
     resultTitle: '🎉 Új csapattag! / New team member!',
@@ -109,7 +151,7 @@ const POSITIONS = {
   admin: { emoji: '👑', roleKey: 'adminRoleId' },
 };
 const FILE = 'applications';
-const load = () => readJson(FILE, { pending: {}, lastRejected: {}, managedRoles: [] });
+const load = () => ({ tgf: {}, ...readJson(FILE, { pending: {}, lastRejected: {}, managedRoles: [] }) });
 const save = (data) => writeJson(FILE, data);
 const viewerRoles = () => (Array.isArray(cfg().viewerRoleIds) ? cfg().viewerRoleIds : []);
 
@@ -172,7 +214,7 @@ async function showForm(interaction, [position]) {
   if (!enabled()) return void (await interaction.reply(ephemeral(t('disabled'))));
   if (!POSITIONS[position]) return;
   const data = load();
-  if (Object.values(data.pending).some((app) => app.userId === interaction.user.id)) {
+  if ([...Object.values(data.pending), ...Object.values(data.tgf)].some((app) => app.userId === interaction.user.id)) {
     return void (await interaction.reply(ephemeral(t('pending'))));
   }
   const waitUntil = (data.lastRejected[interaction.user.id] ?? 0) + (Number(cfg().cooldownDays) || 0) * 86400000;
@@ -205,7 +247,7 @@ async function submitForm(interaction, [position]) {
   const t = tr.user(interaction);
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const data = load();
-  if (Object.values(data.pending).some((app) => app.userId === interaction.user.id)) {
+  if ([...Object.values(data.pending), ...Object.values(data.tgf)].some((app) => app.userId === interaction.user.id)) {
     return void (await interaction.editReply(t('pending')));
   }
   const channel = cfg().channelId ? await interaction.guild.channels.fetch(cfg().channelId).catch(() => null) : null;
@@ -228,9 +270,12 @@ async function submitForm(interaction, [position]) {
     )
     .setFooter({ text: `ID: ${id}` })
     .setTimestamp();
-  await channel.send({ embeds: [embed], components: [reviewButtons(id)], allowedMentions: { parse: [] } });
+  const review = await channel.send({ embeds: [embed], components: [reviewButtons(id)], allowedMentions: { parse: [] } });
 
-  data.pending[id] = { userId: interaction.user.id, position, lang: langOf(interaction.locale), at: Date.now() };
+  data.pending[id] = {
+    userId: interaction.user.id, position, lang: langOf(interaction.locale), at: Date.now(),
+    reviewChannelId: channel.id, reviewMessageId: review.id, answers,
+  };
   save(data);
   await interaction.editReply(t('sent'));
   await sendLog(interaction.guild, {
@@ -245,28 +290,112 @@ async function closeReview(interaction, text, color) {
   await interaction.message.edit({ embeds: [embed], components: [] }).catch(() => {});
 }
 
+// Lap elfogadása: még nincs rang, hanem nyílik egy TGF csatorna (mint egy ticket).
 async function accept(interaction, [id]) {
   const t = tr.user(interaction);
   if (!canReview(interaction.member)) return void (await interaction.reply(ephemeral(t('viewersOnly'))));
   const data = load();
   const app = data.pending[id];
   if (!app) return void (await interaction.reply(ephemeral(t('gone'))));
-  await interaction.deferUpdate();
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
+  const T = tr.server;
+  const { guild } = interaction;
+  const member = await guild.members.fetch(app.userId).catch(() => null);
+  const staffRoles = [...new Set([...(settings.ownerRoleIds ?? []), ...viewerRoles()])].filter((roleId) => guild.roles.cache.has(roleId));
+  const reviewChannel = await guild.channels.fetch(app.reviewChannelId ?? cfg().channelId).catch(() => null);
+  const parent = cfg().tgfCategoryId || reviewChannel?.parentId || config.ticketCategoryId || null;
+  const slug = (member?.user.username ?? 'tag').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20) || 'tag';
+  const room = await guild.channels.create({
+    name: `🎤•tgf-${slug}`,
+    type: ChannelType.GuildText,
+    parent,
+    topic: `TGF • ${T(app.position)} • <@${app.userId}>`,
+    permissionOverwrites: [
+      { id: guild.roles.everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
+      ...(member ? [{ id: app.userId, allow: ACCESS }] : []),
+      ...staffRoles.map((roleId) => ({ id: roleId, allow: ACCESS })),
+      { id: interaction.user.id, allow: ACCESS },
+      { id: interaction.client.user.id, allow: [...ACCESS, PermissionFlagsBits.ManageChannels] },
+    ],
+  }).catch((error) => {
+    console.error('Jelentkezések: nem sikerült a TGF csatorna:', error.message);
+    return null;
+  });
+  if (!room) return void (await interaction.editReply(t('tgfNoChannel')));
+
+  const pos = `${POSITIONS[app.position].emoji} ${tr.as('hu')(app.position)} / ${tr.as('en')(app.position)}`;
+  const embed = new EmbedBuilder().setColor(0xa855f7)
+    .setTitle(T('tgfTitle', { position: pos }))
+    .setDescription(T('tgfBody', { user: app.userId }))
+    .setThumbnail(member?.user.displayAvatarURL() ?? null)
+    .addFields(...['age', 'active', 'experience', 'why', 'situation']
+      .filter((key) => app.answers?.[key])
+      .map((key) => ({ name: `╰ ${T(key)}`, value: app.answers[key].slice(0, 1024) })))
+    .setFooter({ text: T('tgfStaffHint') });
+  const row = new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId(`app:tgf-pass:${id}`).setLabel(T('tgfPass')).setEmoji({ name: '✅' }).setStyle(ButtonStyle.Success),
+    new ButtonBuilder().setCustomId(`app:tgf-fail:${id}`).setLabel(T('tgfFail')).setEmoji({ name: '❌' }).setStyle(ButtonStyle.Danger),
+  );
+  await room.send({
+    content: [`<@${app.userId}>`, ...staffRoles.map((roleId) => `<@&${roleId}>`)].join(' '),
+    embeds: [embed], components: [row],
+    allowedMentions: { users: [app.userId], roles: staffRoles },
+  });
+
   delete data.pending[id];
+  data.tgf[id] = { ...app, tgfChannelId: room.id, acceptedBy: interaction.user.id };
+  save(data);
+
+  await closeReview(interaction, T('decidedAccepted', { user: interaction.user.username }).concat(' • ', T('statusTgf', { channel: room.id }).replace(/<#\d+>/, `#${room.name}`)), 0x22d3ee);
+  const U = tr.as(app.lang);
+  await interaction.client.users.send(app.userId, U('dmAccepted', { guild: guild.name, position: U(app.position), channel: room.id })).catch(() => {});
+  await interaction.editReply(t('tgfOpened', { channel: room.id }));
+  await sendLog(guild, {
+    title: T('logAccepted', { position: T(app.position) }),
+    description: `${T('logBody', { user: app.userId, staff: interaction.user.id })}\n${T('statusTgf', { channel: room.id })}`,
+    color: 0x22d3ee,
+  });
+}
+
+// A lap kártyájának frissítése a tgf-lapok csatornában (honnan tudja a csapat, mi lett a vége).
+async function markReview(guild, app, text, color) {
+  const channel = app.reviewChannelId ? await guild.channels.fetch(app.reviewChannelId).catch(() => null) : null;
+  const message = channel ? await channel.messages.fetch(app.reviewMessageId).catch(() => null) : null;
+  if (!message?.embeds[0]) return;
+  const embed = EmbedBuilder.from(message.embeds[0]).setColor(color).setFooter({ text });
+  await message.edit({ embeds: [embed], components: [] }).catch(() => {});
+}
+
+async function endTgf(interaction, text) {
+  await interaction.message.edit({ components: [] }).catch(() => {});
+  await interaction.channel.send({ content: tr.server('tgfDone', { result: text }), allowedMentions: { parse: [] } }).catch(() => {});
+  const channel = interaction.channel;
+  setTimeout(() => channel.delete('TGF vége').catch(() => {}), 10000);
+}
+
+async function tgfPass(interaction, [id]) {
+  const t = tr.user(interaction);
+  if (!canReview(interaction.member)) return void (await interaction.reply(ephemeral(t('viewersOnly'))));
+  const data = load();
+  const app = data.tgf[id];
+  if (!app) return void (await interaction.reply(ephemeral(t('gone'))));
+  await interaction.deferUpdate();
+  delete data.tgf[id];
   delete data.lastRejected[app.userId];
   save(data);
 
   const T = tr.server;
+  const { guild } = interaction;
   const roleId = cfg()[POSITIONS[app.position].roleKey];
-  const member = await interaction.guild.members.fetch(app.userId).catch(() => null);
-  if (roleId && member) await member.roles.add(roleId, `${T(app.position)} jelentkezés elfogadva`).catch(() => {});
+  const member = await guild.members.fetch(app.userId).catch(() => null);
+  if (roleId && member) await member.roles.add(roleId, `${T(app.position)}: sikeres TGF`).catch((error) => console.error('Jelentkezések: rang hiba:', error.message));
 
-  await closeReview(interaction, T('decidedAccepted', { user: interaction.user.username }), settings.successColor ?? 0x22c55e);
+  await markReview(guild, app, T('statusPassed', { user: interaction.user.username }), settings.successColor ?? 0x22c55e);
   const U = tr.as(app.lang);
-  await interaction.client.users.send(app.userId, U('dmAccepted', { guild: interaction.guild.name, position: U(app.position) })).catch(() => {});
-
+  await interaction.client.users.send(app.userId, U('dmPassed', { guild: guild.name, position: U(app.position) })).catch(() => {});
   if (cfg().resultsChannelId) {
-    const results = await interaction.guild.channels.fetch(cfg().resultsChannelId).catch(() => null);
+    const results = await guild.channels.fetch(cfg().resultsChannelId).catch(() => null);
     await results?.send({
       embeds: [new EmbedBuilder().setColor(0xa855f7).setTitle(T('resultTitle'))
         .setDescription(T('resultBody', { user: `<@${app.userId}>`, position: tr.as('hu')(app.position), positionEn: tr.as('en')(app.position) }))
@@ -274,11 +403,48 @@ async function accept(interaction, [id]) {
       allowedMentions: { users: [app.userId] },
     }).catch(() => {});
   }
-  await sendLog(interaction.guild, {
-    title: T('logAccepted', { position: T(app.position) }),
+  await sendLog(guild, {
+    title: T('logTgfPassed', { position: T(app.position) }),
     description: T('logBody', { user: app.userId, staff: interaction.user.id }),
     color: settings.successColor,
   });
+  await endTgf(interaction, T('tgfPassed', { user: app.userId }));
+}
+
+async function showTgfFail(interaction, [id]) {
+  const t = tr.user(interaction);
+  if (!canReview(interaction.member)) return void (await interaction.reply(ephemeral(t('viewersOnly'))));
+  await interaction.showModal(new ModalBuilder().setCustomId(`app:tgf-fail-modal:${id}`).setTitle(t('tgfFailTitle'))
+    .addComponents(new ActionRowBuilder().addComponents(
+      new TextInputBuilder().setCustomId('reason').setLabel(t('rejectReason')).setStyle(TextInputStyle.Paragraph)
+        .setRequired(false).setMaxLength(500),
+    )));
+}
+
+async function tgfFail(interaction, [id]) {
+  const t = tr.user(interaction);
+  if (!canReview(interaction.member)) return void (await interaction.reply(ephemeral(t('viewersOnly'))));
+  const data = load();
+  const app = data.tgf[id];
+  if (!app) return void (await interaction.reply(ephemeral(t('gone'))));
+  await interaction.deferUpdate();
+  const reason = readField(interaction, 'reason');
+  delete data.tgf[id];
+  data.lastRejected[app.userId] = Date.now();
+  save(data);
+
+  const T = tr.server;
+  await markReview(interaction.guild, app, T('statusFailed', { user: interaction.user.username }) + (reason ? ` • ${reason}` : ''), settings.errorColor ?? 0xef4444);
+  const U = tr.as(app.lang);
+  const lines = [U('dmFailed', { guild: interaction.guild.name, position: U(app.position) })];
+  if (reason) lines.push(U('dmReason', { reason }));
+  await interaction.client.users.send(app.userId, lines.join('\n')).catch(() => {});
+  await sendLog(interaction.guild, {
+    title: T('logTgfFailed', { position: T(app.position) }),
+    description: T('logBody', { user: app.userId, staff: interaction.user.id }) + (reason ? `\n${reason}` : ''),
+    color: settings.errorColor,
+  });
+  await endTgf(interaction, T('tgfFailedMsg'));
 }
 
 async function showReject(interaction, [id]) {
@@ -359,6 +525,9 @@ module.exports = {
     'app:accept': accept,
     'app:reject': showReject,
     'app:reject-modal': reject,
+    'app:tgf-pass': tgfPass,
+    'app:tgf-fail': showTgfFail,
+    'app:tgf-fail-modal': tgfFail,
   },
   events: {
     [Events.ClientReady]: async (client) => {

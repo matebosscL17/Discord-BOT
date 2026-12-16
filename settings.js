@@ -48,7 +48,9 @@ module.exports = {
     // Ezek a rangok is láthatják és elbírálhatják a lapokat (a tulajok mindig).
     // Discordon: /lapok-latja és /lapok-nem-latja
     viewerRoleIds: [],
-    // Elfogadáskor ezt a rangot kapja a jelentkező (nem kötelező)
+    // Ebbe a kategóriába nyílnak a TGF csatornák. Ha üres: a lapok csatorna kategóriájába.
+    tgfCategoryId: '',
+    // Sikeres TGF után ezt a rangot kapja a jelentkező (nem kötelező)
     moderatorRoleId: '',
     adminRoleId: '',
     // Elutasítás után ennyi nap múlva jelentkezhet újra (0 = azonnal)
