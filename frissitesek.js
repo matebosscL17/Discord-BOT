@@ -5,6 +5,19 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.20.1',
+    cim: 'Kétnyelvű partner panel',
+    valtozasok: [
+      '+ A partnerség panel magyarul és angolul is kiírja a szöveget, és a gomb is kétnyelvű lett',
+    ],
+    en: {
+      cim: 'Bilingual partner panel',
+      valtozasok: [
+        '+ The partnership panel now shows its text in both Hungarian and English, and the button is bilingual too',
+      ],
+    },
+  },
+  {
     verzio: '2.20.0',
     cim: 'Az ideiglenes szobák új kinézetet kaptak',
     valtozasok: [

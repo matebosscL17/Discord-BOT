@@ -133,10 +133,14 @@ function readField(interaction, id) {
 async function postPanel(interaction) {
   const t = tr.user(interaction);
   if (!enabled()) return void (await interaction.reply(ephemeral(t('disabled'))));
-  // A panel a kirakó admin nyelvén jelenik meg.
-  const embed = new EmbedBuilder().setColor(settings.color).setTitle(t('panelTitle')).setDescription(t('panelBody'));
+  // A panel magyarul és angolul is kiírja a szöveget, egymás alatt.
+  const hu = tr.as('hu');
+  const en = tr.as('en');
+  const embed = new EmbedBuilder().setColor(settings.color)
+    .setTitle(`${hu('panelTitle')} / ${en('panelTitle').replace('🤝 ', '')}`)
+    .setDescription(`🇭🇺 ${hu('panelBody')}\n\n🌐 ${en('panelBody')}`);
   const row = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId('partner:request').setLabel(t('request')).setEmoji({ name: '🤝' }).setStyle(ButtonStyle.Primary),
+    new ButtonBuilder().setCustomId('partner:request').setLabel(`${hu('request')} / ${en('request')}`).setEmoji({ name: '🤝' }).setStyle(ButtonStyle.Primary),
   );
   await interaction.channel.send({ embeds: [embed], components: [row] });
   await interaction.reply(ephemeral(t('panelPosted')));
