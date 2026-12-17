@@ -117,7 +117,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--neon);outline:none}
 .toasts{position:fixed;left:0;right:0;bottom:calc(150px + env(safe-area-inset-bottom));z-index:40;display:grid;justify-items:center;gap:8px;pointer-events:none;padding:0 16px}
 .toast{background:var(--text);color:var(--night);font-weight:600;border-radius:12px;padding:10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:pop .2s ease}
 .toast.bad{background:var(--bad);color:#fff}
-@keyframes pop{from{transform:translateY(8px);opacity:0}}
 
 .note{border-radius:12px;padding:12px 14px;margin-bottom:14px;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.35);font-size:15px}
 .note.bad{background:rgba(240,106,120,.1);border-color:rgba(240,106,120,.45)}
@@ -274,6 +273,51 @@ main>*{animation:rise .35s ease both}
 .skyline svg{max-width:640px}.skyline .legend{max-width:640px}
 @media(min-width:960px){.skyline{display:grid;grid-template-columns:minmax(0,1fr)}.numbers{margin-top:4px}}
 @media (prefers-reduced-motion:reduce){main>*,.btn,.side nav button{animation:none!important;transition:none!important}}
+
+/* ===== Buborék (iOS üveg) stílus + animációk mindenhol ===== */
+:root{--bub:rgba(255,255,255,.075);--bub-strong:rgba(255,255,255,.11);--bub-edge:rgba(255,255,255,.16);--bub-r:28px;--spring:cubic-bezier(.34,1.56,.64,1)}
+.panel,.number,.item,.person,.login form,.note,.lan,.preview{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.045));backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--bub-edge);border-radius:var(--bub-r);box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.04)}
+.panel::after,.number::after,.item::after,.note::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,0) 38%);pointer-events:none}
+.preview{background:rgba(49,51,56,.85)}
+.panel,.number,.item,.person,.list li,.btn,.chip,.side nav button,.lan-url,.lan-qr{transition:transform .35s var(--spring),box-shadow .3s ease,background .3s ease,border-color .3s ease}
+@media(hover:hover){.panel:hover,.number:hover,.item:hover,.person:hover{transform:translateY(-3px) scale(1.008);box-shadow:0 24px 50px rgba(0,0,0,.4),0 0 0 1px rgba(168,85,247,.25),inset 0 1px 0 rgba(255,255,255,.25)}
+.list li:hover{transform:translateX(4px);background:rgba(255,255,255,.08)}.side nav button:hover{transform:translateX(3px)}.chip:hover{transform:scale(1.05)}.lan-qr:hover{transform:scale(1.04) rotate(-1deg)}}
+.btn:active,.chip:active,.side nav button:active,.panel:active,.number:active,.list li:active{transform:scale(.97)}
+.btn,.btn.ghost,.btn.small{border-radius:999px}
+.btn.ghost{background:var(--bub);border:1px solid var(--bub-edge);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+input[type=text],input[type=number],input[type=time],input[type=password],input[type=search],select,textarea{border-radius:20px;background:rgba(255,255,255,.06);border:1px solid var(--bub-edge)}
+textarea{border-radius:22px}
+.list li{border-radius:18px;background:rgba(255,255,255,.05)}
+.side nav button{border-radius:22px}
+.side nav button.on{background:linear-gradient(90deg,rgba(168,85,247,.35),rgba(34,211,238,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 22px rgba(124,58,237,.3)}
+.top{border-radius:0 0 26px 26px}
+.menu-btn{border-radius:16px;background:var(--bub);border-color:var(--bub-edge)}
+.lan-url{border-radius:18px}
+.toast{border-radius:999px;background:rgba(255,255,255,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);animation:toastIn .5s var(--spring)}
+@keyframes toastIn{from{opacity:0;transform:translateY(20px) scale(.9)}}
+.bar{border-radius:26px 26px 0 0}
+.chip,.badge,.seg,.days label{border-radius:999px}
+.toggle input::after{transition:transform .35s var(--spring)}
+.light.on{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(168,85,247,0)}0%,100%{box-shadow:0 0 0 0 rgba(168,85,247,.55)}}
+.skyline h1{background-size:200% 100%;animation:shine 6s ease-in-out infinite}
+@keyframes shine{50%{background-position:100% 0}}
+.number i{animation:bob 3.5s ease-in-out infinite}.number:nth-child(2) i{animation-delay:.4s}.number:nth-child(3) i{animation-delay:.8s}.number:nth-child(4) i{animation-delay:1.2s}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.side.open nav button{animation:slideIn .45s var(--spring) both}
+.side.open nav button:nth-child(n){animation-delay:calc(var(--i,0) * 35ms)}
+@keyframes slideIn{from{opacity:0;transform:translateX(-16px)}}
+main.enter>*,main.enter .panel,main.enter .number,main.enter .field,main.enter .list li,main.enter .item,main.enter .lan,main.enter .person{animation:pop .6s var(--spring) both;animation-delay:calc(var(--i,0) * 45ms)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}}
+main.enter .bars button i{transform-origin:bottom;animation:grow .7s var(--spring) both;animation-delay:calc(var(--i,0) * 30ms)}
+@keyframes grow{from{transform:scaleY(0)}}
+main.enter .chart path{stroke-dasharray:3000;stroke-dashoffset:3000;animation:draw 1.6s ease forwards .2s}
+@keyframes draw{to{stroke-dashoffset:0}}
+main.enter .skyline svg rect{animation:rise2 .7s var(--spring) both}
+@keyframes rise2{from{transform:translateY(30px);opacity:0}}
+.field.changed{animation:wiggle .45s var(--spring)}
+@keyframes wiggle{30%{transform:translateX(3px)}60%{transform:translateX(-2px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 `;
 
@@ -550,6 +594,31 @@ function api(path, body) {
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error('api'), { data });
     return data;
+  });
+}
+
+// Belépő animáció oldalváltáskor: egymás után úsznak be az elemek, a számok felpörögnek.
+function animateIn(main) {
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  main.classList.remove('enter');
+  void main.offsetWidth;
+  main.classList.add('enter');
+  const groups = ['.panel', '.number', '.field', '.list li', '.item', '.person', '.bars button i', '.skyline svg rect'];
+  groups.forEach((sel) => main.querySelectorAll(sel).forEach((el, i) => el.style.setProperty('--i', Math.min(i, 24))));
+  [...main.children].forEach((el, i) => el.style.setProperty('--i', i));
+  document.querySelectorAll('.side nav button').forEach((el, i) => el.style.setProperty('--i', i));
+  setTimeout(() => main.classList.remove('enter'), 2200);
+  if (reduce) return;
+  main.querySelectorAll('.number b').forEach((el) => {
+    const text = el.textContent.trim();
+    if (!/^\d+$/.test(text)) return;
+    const end = Number(text); const start = performance.now(); const dur = 900;
+    const step = (now) => {
+      const p = Math.min(1, (now - start) / dur);
+      el.textContent = String(Math.round(end * (1 - (1 - p) ** 3)));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   });
 }
 
@@ -1187,6 +1256,7 @@ function go(id, focusPath) {
   fieldEls.clear();
   window.onbeforeunload = () => (changed().length ? true : undefined);
   shell.main.replaceChildren(...[view.id === 'overview' ? null : h('header', { class: 'page-head' }, h('h2', {}, view.icon + ' ' + view.label), h('p', {}, view.sub)), view.render()].filter(Boolean));
+  animateIn(shell.main);
   shell.nav.querySelectorAll('button[data-id]').forEach((b) => { b.classList.toggle('on', b.dataset.id === view.id); if (b.dataset.id === view.id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   closeMenu();
   if (view.id === 'overview') timers.add(setInterval(refreshStats, 20000));

@@ -5,6 +5,27 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.27.0',
+    cim: 'Buborékos vezérlőpult, animációkkal mindenhol',
+    privatValtozasok: [
+      '+ iOS-szerű buborék stílus: áttetsző, homályosított, nagyon kerek panelek fényes felső éllel, kapszula alakú gombok és mezők',
+      '+ Animáció mindenhol: oldalváltáskor egymás után beugranak a panelek és a mezők, a számok felpörögnek, az oszlopok kinőnek, a grafikon vonala kirajzolódik, a város tornyai felemelkednek',
+      '+ Rugós mozgás: a kártyák rámutatáskor kiemelkednek, megnyomásra benyomódnak, a kapcsolók ugranak, a menü elemei beúsznak',
+      '+ A „bot fut” lámpa pulzál, a PENTHOUSE felirat csillog, a szám-csempék ikonjai lebegnek',
+      '! Ha a telefonon be van kapcsolva a csökkentett mozgás, az animációk kikapcsolnak',
+    ],
+    en: {
+      cim: 'Bubbly dashboard, with animation everywhere',
+      privatValtozasok: [
+        '+ iOS-like bubble style: translucent, blurred, very rounded panels with a bright top edge, pill-shaped buttons and fields',
+        '+ Animation everywhere: panels and fields pop in one after another, numbers count up, bars grow, the chart line draws itself, the city towers rise',
+        '+ Springy motion: cards lift on hover and press in when tapped, switches bounce, menu items slide in',
+        '+ The "bot running" light pulses, the PENTHOUSE title shimmers, the tile icons float',
+        '! If reduced motion is on in the device settings, animations turn off',
+      ],
+    },
+  },
+  {
     verzio: '2.26.1',
     cim: 'QR kód az áttekintőn is',
     privatValtozasok: [
