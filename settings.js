@@ -57,6 +57,44 @@ module.exports = {
     cooldownDays: 7,
   },
 
+  // ===== Emeletek (szintrendszer) =====
+  // XP chatelésért (percenként egyszer) és VC-ben töltött időért (ha legalább ketten vagytok).
+  levels: {
+    enabled: true,
+    // Ide írja ki a szintlépéseket. Ha üres: oda, ahol a tag éppen írt.
+    channelId: '',
+    // Kiírja-e a szintlépéseket (false = csendben lépnek szintet)
+    announce: true,
+    // Ettől a szinttől „PENTHOUSE” a neve (alatta: Lobby, 1. emelet, 2. emelet...)
+    penthouseLevel: 50,
+    // Rangok szintenként, pl. [{ count: 10, roleId: '...' }] = 10. szinten jár. A vezérlőpulton állítható.
+    rewards: [],
+    // true = minden elért rangot megtart, false = csak a legmagasabbat
+    stackRoles: true,
+    // Ezekben a csatornákban nem jár XP (pl. bot-parancsok, spam)
+    ignoredChannelIds: [],
+  },
+
+  // ===== Csapat-statisztika (/csapat-stat) =====
+  team: {
+    // Kik számítanak csapattagnak. Ha üres: a ticket support rang és a moderátor/admin rang.
+    staffRoleIds: [],
+  },
+
+  // ===== AFK (/afk) =====
+  afk: { enabled: true },
+
+  // ===== Születésnapok (/szulinap) =====
+  birthdays: {
+    enabled: true,
+    // Ide köszönti fel a születésnaposokat. Ha üres, csak a rangot kapják meg.
+    channelId: '',
+    // Ezt a rangot kapják aznapra (nem kötelező)
+    roleId: '',
+    // Hány órakor köszöntsön (budapesti idő)
+    hour: 8,
+  },
+
   // ===== Bump-emlékeztető (DISBOARD) =====
   bump: {
     enabled: true,

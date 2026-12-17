@@ -5,6 +5,37 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.23.0',
+    cim: 'Emeletek, AFK, születésnapok és csapat-statisztika',
+    valtozasok: [
+      '+ Emeletek: chatelésért és VC-ben töltött időért XP jár, így léptek feljebb Lobbyból egészen a PENTHOUSE-ig',
+      '+ Szintlépéskor a bot neon képpel gratulál, és a beállított szinteken új rangot kaptok',
+      '+ /rang: neon kártya a szintedről, XP csíkkal és helyezéssel · /top: a 10 legmagasabb emeleten lakó',
+      '+ /afk: ha valaki megpingel, a bot szól, hogy nem vagy itt. Ha írsz, automatikusan visszajössz',
+      '+ /szulinap beallit: add meg a születésnapod, és aznap felköszöntünk neon képpel és egy napos ranggal',
+      '+ /szulinap lista: közelgő születésnapok',
+    ],
+    privatValtozasok: [
+      '+ /csapat-stat (csak tulajok): ki mennyi ticketet zárt le és vett át, hány figyelmeztetést adott, mennyit írt és volt VC-ben',
+      '+ Új menüpont a vezérlőpulton: 🏙️ Emeletek és csapat (szintlépés csatorna, rangok szintenként, csapat rangok, AFK, születésnap)',
+    ],
+    en: {
+      cim: 'Floors, AFK, birthdays and team stats',
+      valtozasok: [
+        '+ Floors: you get XP for chatting and time in voice, climbing from the Lobby all the way up to the PENTHOUSE',
+        '+ On level-up the bot congratulates you with a neon image, and you get new roles at the chosen levels',
+        '+ /rank: a neon card with your level, XP bar and rank · /leaderboard: the top 10',
+        '+ /afk: if someone pings you, the bot tells them you are away. When you write, you are back automatically',
+        '+ /birthday set: save your birthday, and we celebrate you on the day with a neon image and a role for the day',
+        '+ /birthday list: upcoming birthdays',
+      ],
+      privatValtozasok: [
+        '+ /team-stats (owners only): tickets closed and claimed, warnings given, messages and voice time per team member',
+        '+ New dashboard page: 🏙️ Floors and team (level-up channel, roles per level, team roles, AFK, birthdays)',
+      ],
+    },
+  },
+  {
     verzio: '2.22.0',
     cim: 'Jelentkezés: TGF csatorna elfogadás után',
     valtozasok: [

@@ -126,4 +126,102 @@ function roomBanner() {
 
 const canDraw = () => Boolean(canvasLib);
 
-module.exports = { welcomeImage, roomBanner, canDraw, huNumber, enOrdinal };
+// Szintlépés kép: ugyanaz a neon stílus, mint az üdvözlésnél.
+function levelUpImage(displayName, floorHu, floorEn) {
+  return drawBanner('SZINTLÉPÉS · LEVEL UP', cleanName(displayName), `${floorHu} · ${floorEn}`.toLocaleUpperCase('hu-HU'));
+}
+
+// Születésnapi kép.
+function birthdayImage(displayName) {
+  return drawBanner('BOLDOG SZÜLETÉSNAPOT · HAPPY BIRTHDAY', cleanName(displayName), 'MA TE VAGY A SZTÁR · TODAY IS YOUR DAY');
+}
+
+// Rang kártya: avatar, név, emelet, szint, XP csík, helyezés.
+async function rankCard({ displayName, avatarUrl, floor, level, xp, need, rank, messages, voiceMinutes }) {
+  if (!canvasLib) return null;
+  const canvas = canvasLib.createCanvas(W, H);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#0b0b14';
+  ctx.fillRect(0, 0, W, H);
+  glow(ctx, W * 0.15, H * 0.4, 420, 'rgba(124,58,237,0.9)');
+  glow(ctx, W * 0.9, H * 0.8, 420, 'rgba(6,182,212,0.75)');
+  glow(ctx, W * 0.6, 0, 300, 'rgba(219,39,119,0.6)');
+  for (let x = 0; x <= W; x += 40) { ctx.fillStyle = 'rgba(255,255,255,0.04)'; ctx.fillRect(x, 0, 1, H); }
+  for (let y = 0; y <= H; y += 40) { ctx.fillStyle = 'rgba(255,255,255,0.04)'; ctx.fillRect(0, y, W, 1); }
+
+  // Avatar neon körrel
+  const cx = 150, cy = 160, r = 92;
+  ctx.save();
+  ctx.shadowColor = 'rgba(168,85,247,0.9)';
+  ctx.shadowBlur = 26;
+  ctx.lineWidth = 6;
+  const ring = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+  ring.addColorStop(0, '#a855f7');
+  ring.addColorStop(1, '#22d3ee');
+  ctx.strokeStyle = ring;
+  ctx.beginPath(); ctx.arc(cx, cy, r + 6, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+  let avatar = null;
+  if (avatarUrl) avatar = await canvasLib.loadImage(avatarUrl).catch(() => null);
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+  if (avatar) ctx.drawImage(avatar, cx - r, cy - r, r * 2, r * 2);
+  else { ctx.fillStyle = '#2e2a48'; ctx.fillRect(cx - r, cy - r, r * 2, r * 2); }
+  ctx.restore();
+
+  const left = 290;
+  ctx.textAlign = 'left';
+  ctx.font = '20px "Welcome Bold"';
+  ctx.fillStyle = '#c4b5fd';
+  ctx.letterSpacing = '5px';
+  ctx.fillText(String(floor).toLocaleUpperCase('hu-HU'), left, 92);
+  ctx.letterSpacing = '1px';
+  let size = 56;
+  const name = cleanName(displayName);
+  ctx.font = `${size}px "Welcome Bold"`;
+  while (ctx.measureText(name).width > 420 && size > 28) { size -= 2; ctx.font = `${size}px "Welcome Bold"`; }
+  ctx.shadowColor = 'rgba(168,85,247,0.9)';
+  ctx.shadowBlur = 18;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(name, left, 152);
+  ctx.shadowBlur = 0;
+
+  // Szint és helyezés jobb oldalt
+  ctx.textAlign = 'right';
+  ctx.font = '18px "Welcome Bold"';
+  ctx.fillStyle = '#a1a1b5';
+  ctx.letterSpacing = '4px';
+  ctx.fillText('SZINT · LEVEL', W - 50, 74);
+  ctx.fillText(`#${rank} HELY · RANK`, W - 50, 152);
+  ctx.letterSpacing = '0px';
+  ctx.font = '52px "Welcome Bold"';
+  const lv = ctx.createLinearGradient(W - 200, 0, W - 50, 0);
+  lv.addColorStop(0, '#e9d5ff'); lv.addColorStop(1, '#67e8f9');
+  ctx.fillStyle = lv;
+  ctx.fillText(String(level), W - 50, 124);
+
+  // XP csík
+  const barX = left, barY = 196, barW = W - left - 50, barH = 26;
+  ctx.fillStyle = 'rgba(255,255,255,0.08)';
+  ctx.beginPath(); ctx.roundRect(barX, barY, barW, barH, 13); ctx.fill();
+  const part = Math.max(0.02, Math.min(1, need ? xp / need : 1));
+  const fill = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+  fill.addColorStop(0, '#a855f7'); fill.addColorStop(1, '#22d3ee');
+  ctx.save();
+  ctx.shadowColor = 'rgba(34,211,238,0.8)';
+  ctx.shadowBlur = 14;
+  ctx.fillStyle = fill;
+  ctx.beginPath(); ctx.roundRect(barX, barY, barW * part, barH, 13); ctx.fill();
+  ctx.restore();
+
+  ctx.font = '18px "Welcome Bold"';
+  ctx.fillStyle = '#e9d5ff';
+  ctx.textAlign = 'left';
+  ctx.fillText(`${huNumber(xp)} / ${huNumber(need)} XP`, barX, barY + 56);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#a1a1b5';
+  ctx.fillText(`${huNumber(messages)} ÜZENET · ${huNumber(Math.round(voiceMinutes / 60))} ÓRA VC`, barX + barW, barY + 56);
+  return canvas.encode('png');
+}
+
+module.exports = { welcomeImage, roomBanner, canDraw, levelUpImage, birthdayImage, rankCard, huNumber, enOrdinal };

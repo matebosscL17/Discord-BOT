@@ -38,6 +38,24 @@ const sections = [
     ],
   },
   {
+    id: 'levels',
+    label: ['🏙️ Emeletek és csapat', '🏙️ Floors and team'],
+    fields: [
+      { path: 'levels.enabled', type: 'bool', label: ['Emeletek (szintrendszer) bekapcsolva', 'Floors (levels) on'] },
+      { path: 'levels.channelId', type: 'channel', kind: 'text', label: ['Szintlépések csatorna (üres = ahol írt)', 'Level-up channel (empty = where they wrote)'] },
+      { path: 'levels.announce', type: 'bool', label: ['Szintlépések kiírása neon képpel', 'Announce level-ups with a neon image'] },
+      { path: 'levels.rewards', type: 'rewards', unit: 'level', label: ['Rangok szintenként', 'Roles per level'] },
+      { path: 'levels.stackRoles', type: 'bool', label: ['Minden elért rangot megtart (ki = csak a legmagasabbat)', 'Keep every reached role (off = only the highest)'] },
+      { path: 'levels.penthouseLevel', type: 'number', min: 2, max: 500, label: ['Ettől a szinttől PENTHOUSE', 'PENTHOUSE from this level'] },
+      { path: 'team.staffRoleIds', type: 'roles', label: ['Csapat rangok a /csapat-stat-hoz (üres = support, moderátor, admin)', 'Team roles for /team-stats (empty = support, moderator, admin)'] },
+      { path: 'afk.enabled', type: 'bool', label: ['AFK (/afk) bekapcsolva', 'AFK (/afk) on'] },
+      { path: 'birthdays.enabled', type: 'bool', label: ['Születésnapok (/szulinap) bekapcsolva', 'Birthdays (/birthday) on'] },
+      { path: 'birthdays.channelId', type: 'channel', kind: 'text', label: ['Születésnapi köszöntés csatorna', 'Birthday greeting channel'] },
+      { path: 'birthdays.roleId', type: 'role', label: ['Születésnapos rang (aznapra)', 'Birthday role (for the day)'] },
+      { path: 'birthdays.hour', type: 'number', min: 0, max: 23, label: ['Hány órakor köszöntsön', 'Greeting hour'] },
+    ],
+  },
+  {
     id: 'applications',
     label: ['📋 Jelentkezések', '📋 Applications'],
     fields: [

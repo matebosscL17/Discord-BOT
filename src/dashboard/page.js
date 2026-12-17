@@ -420,6 +420,7 @@ const T = {
   noPm2: ['A bot nem PM2-vel fut, ezért leállás után nem indul el magától. Indítsd el a Termuxban: npm run pm2', 'The bot is not running under PM2, so it will not start again by itself. Start it in Termux: npm run pm2'],
   invalid: ['Ezeket nem sikerült menteni: ', 'These could not be saved: '], error: ['Nem sikerült. Nézd meg, fut-e a bot, és próbáld újra.', 'That did not work. Check that the bot is running and try again.'],
   listHint: ['Soronként egy.', 'One per line.'],
+  levelHint: ['Válaszd ki a rangot, és add meg, hányadik szinten jár (pl. 10 = 10. emelet).', 'Pick the role and the level that gives it (e.g. 10 = floor 10).'], levelCount: ['Szint', 'Level'],
   rewardHint: ['Válaszd ki a rangot, és add meg, hány meghívás kell hozzá.', 'Pick the role and how many invites it needs.'], rewardCount: ['Meghívás', 'Invites'],
   counterHint: ['Hozd létre a csatornát Discordon (hangcsatorna ajánlott), a bot csak átnevezi. Helyettesítők: {members} {humans} {bots} {online} {boosts} {playing}', 'Create the channel in Discord (a voice channel works best), the bot only renames it. Placeholders: {members} {humans} {bots} {online} {boosts} {playing}'],
   counterTpl: ['Név, pl. 👥 Tagok: {members}', 'Name, e.g. 👥 Members: {members}'],
@@ -442,6 +443,7 @@ const T = {
 };
 const NO_GAME_SUB = { tickets: ['Ticket, figyelmeztetés', 'Tickets, warnings'], extras: ['Számláló csatornák', 'Counter channels'] };
 const SECTION_SUB = {
+  levels: ['Szintek, csapat, AFK, szülinap', 'Levels, team, AFK, birthdays'],
   applications: ['Admin / moderátor lapok', 'Admin / moderator forms'],
   general: ['Nyelv, napló, üdvözlés', 'Language, log, welcome'], channels: ['Hová posztol a bot', 'Where the bot posts'],
   tickets: ['Ticket, csapatkereső, figyelmeztetés', 'Tickets, group finder, warnings'], invites: ['Követés és jutalmak', 'Tracking and rewards'],
@@ -664,17 +666,18 @@ function renderField(field) {
     case 'rewards':
     case 'counters': {
       const isReward = field.type === 'rewards';
+      const perLevel = field.unit === 'level';
       const rows = h('div', { class: 'rows' });
       const draw = () => rows.replaceChildren(...(VALUES[path] || []).map((item, index) => {
         const update = (patch) => { const list = VALUES[path].map((x) => ({ ...x })); list[index] = { ...list[index], ...patch }; set(list); };
         const remove = h('button', { class: 'btn ghost small', type: 'button', onclick: () => { const list = [...VALUES[path]]; list.splice(index, 1); set(list); draw(); } }, t('remove'));
         return isReward
-          ? h('div', { class: 'row' }, roleSelect(item.roleId, (v) => update({ roleId: v })), h('input', { type: 'number', min: 1, inputmode: 'numeric', value: item.count, 'aria-label': t('rewardCount'), oninput: (e) => update({ count: Number(e.target.value) }) }), remove)
+          ? h('div', { class: 'row' }, roleSelect(item.roleId, (v) => update({ roleId: v })), h('input', { type: 'number', min: 1, inputmode: 'numeric', value: item.count, 'aria-label': t(perLevel ? 'levelCount' : 'rewardCount'), placeholder: t(perLevel ? 'levelCount' : 'rewardCount'), oninput: (e) => update({ count: Number(e.target.value) }) }), remove)
           : h('div', { class: 'row' }, channelSelect('any', item.channelId, (v) => update({ channelId: v })), h('input', { type: 'text', maxlength: 100, value: item.template, placeholder: t('counterTpl'), 'aria-label': t('counterTpl'), oninput: (e) => update({ template: e.target.value }) }), remove);
       }));
       draw();
-      wrap.append(head(), rows, h('div', { class: 'actions' }, h('button', { class: 'btn ghost small', type: 'button', onclick: () => { set([...(VALUES[path] || []), isReward ? { count: 5, roleId: '' } : { channelId: '', template: '👥 {members}' }]); draw(); } }, '+ ' + t('add'))),
-        h('p', { class: 'hint' }, t(isReward ? 'rewardHint' : 'counterHint')));
+      wrap.append(head(), rows, h('div', { class: 'actions' }, h('button', { class: 'btn ghost small', type: 'button', onclick: () => { set([...(VALUES[path] || []), isReward ? { count: perLevel ? 10 : 5, roleId: '' } : { channelId: '', template: '👥 {members}' }]); draw(); } }, '+ ' + t('add'))),
+        h('p', { class: 'hint' }, t(perLevel ? 'levelHint' : (isReward ? 'rewardHint' : 'counterHint'))));
       break;
     }
     default:
