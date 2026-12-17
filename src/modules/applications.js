@@ -60,6 +60,9 @@ const tr = translator({
     tgfPassed: '✅ Sikeres TGF! <@{user}> megkapta a rangot. / Passed! <@{user}> got the role.',
     tgfFailedMsg: '❌ Sikertelen TGF. / The TGF was not passed.',
     tgfOpened: '🎤 TGF csatorna: <#{channel}>',
+    tgfDeleteFailed: '⚠️ Nem tudtam törölni ezt a csatornát: {reason}\nAdj jogot a botnak, és nyomd meg a gombot, vagy töröld kézzel.',
+    tgfDeleteRetry: 'Törlés újra',
+    tgfDeleteNoPerm: 'a botnak nincs **Csatornák kezelése** joga ebben a kategóriában',
     tgfNoChannel: '⚠️ Nem tudtam létrehozni a TGF csatornát. Kell a botnak a **Csatornák kezelése** jog.',
     statusTgf: '🎤 TGF folyamatban: <#{channel}>',
     statusPassed: '🎉 Sikeres TGF ({user})',
@@ -122,6 +125,9 @@ const tr = translator({
     tgfPassed: '✅ Sikeres TGF! <@{user}> megkapta a rangot. / Passed! <@{user}> got the role.',
     tgfFailedMsg: '❌ Sikertelen TGF. / The TGF was not passed.',
     tgfOpened: '🎤 TGF channel: <#{channel}>',
+    tgfDeleteFailed: '⚠️ I could not delete this channel: {reason}\nGive the bot the permission and press the button, or delete it by hand.',
+    tgfDeleteRetry: 'Delete again',
+    tgfDeleteNoPerm: 'the bot has no **Manage Channels** permission in this category',
     tgfNoChannel: '⚠️ I could not create the TGF channel. The bot needs the **Manage Channels** permission.',
     statusTgf: '🎤 TGF in progress: <#{channel}>',
     statusPassed: '🎉 TGF passed ({user})',
@@ -369,9 +375,61 @@ async function markReview(guild, app, text, color) {
 
 async function endTgf(interaction, text) {
   await interaction.message.edit({ components: [] }).catch(() => {});
-  await interaction.channel.send({ content: tr.server('tgfDone', { result: text }), allowedMentions: { parse: [] } }).catch(() => {});
-  const channel = interaction.channel;
-  setTimeout(() => channel.delete('TGF vége').catch(() => {}), 10000);
+  await interaction.channel?.send({ content: tr.server('tgfDone', { result: text }), allowedMentions: { parse: [] } }).catch(() => {});
+  // A törlést elmenti, így akkor is megtörténik, ha közben a bot újraindul (pl. a telefon elaltatja).
+  const data = load();
+  data.pendingDeletes = [...(data.pendingDeletes ?? []).filter((item) => item.channelId !== interaction.channelId),
+    { channelId: interaction.channelId, at: Date.now() + 10000, tries: 0 }];
+  save(data);
+  setTimeout(() => runPendingDeletes(interaction.client).catch((error) => console.error('TGF törlés hiba:', error)), 10500);
+}
+
+let deleting = false;
+async function runPendingDeletes(client) {
+  if (deleting) return;
+  deleting = true;
+  try {
+    const guild = client.guilds.cache.get(config.guildId);
+    const data = load();
+    const due = (data.pendingDeletes ?? []).filter((item) => item.at <= Date.now());
+    if (!guild || !due.length) return;
+    for (const item of due) {
+      const done = await deleteTgfChannel(guild, item.channelId, item.tries >= 2);
+      const fresh = load();
+      fresh.pendingDeletes = (fresh.pendingDeletes ?? []).filter((entry) => entry.channelId !== item.channelId);
+      if (!done && item.tries < 2) fresh.pendingDeletes.push({ ...item, at: Date.now() + 5000, tries: item.tries + 1 });
+      save(fresh);
+    }
+  } finally {
+    deleting = false;
+  }
+}
+
+// A TGF csatorna törlése. Ha az utolsó próba is elbukik, kiírja a csatornába és a naplóba, mi a baj.
+async function deleteTgfChannel(guild, channelId, lastTry) {
+  try {
+    await guild.channels.delete(channelId, 'TGF vége');
+    return true;
+  } catch (error) {
+    if (error?.code === 10003) return true; // már nincs meg (pl. valaki kézzel törölte)
+    console.error('TGF csatorna törlése nem sikerült:', error?.message ?? error);
+    if (!lastTry) return false;
+    const reason = error?.code === 50013 ? tr.server('tgfDeleteNoPerm') : (error?.message ?? '?');
+    const channel = await guild.channels.fetch(channelId).catch(() => null);
+    await channel?.send({
+      content: tr.server('tgfDeleteFailed', { reason }),
+      components: [new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('app:tgf-delete').setLabel(tr.server('tgfDeleteRetry')).setEmoji({ name: '🗑️' }).setStyle(ButtonStyle.Danger))],
+    }).catch(() => {});
+    await sendLog(guild, { title: '⚠️ TGF csatorna törlése nem sikerült', description: `<#${channelId}>\n${reason}`, color: 0xef4444 });
+    return true;
+  }
+}
+
+async function retryDelete(interaction) {
+  const t = tr.user(interaction);
+  if (!canReview(interaction.member)) return void (await interaction.reply(ephemeral(t('viewersOnly'))));
+  await interaction.deferUpdate();
+  await deleteTgfChannel(interaction.guild, interaction.channelId, true);
 }
 
 async function tgfPass(interaction, [id]) {
@@ -528,12 +586,16 @@ module.exports = {
     'app:tgf-pass': tgfPass,
     'app:tgf-fail': showTgfFail,
     'app:tgf-fail-modal': tgfFail,
+    'app:tgf-delete': retryDelete,
   },
   events: {
     [Events.ClientReady]: async (client) => {
       const guild = client.guilds.cache.get(require('../config').guildId);
       if (guild && enabled()) await syncChannel(guild);
+      // Újraindulás után befejezi a félbemaradt TGF csatorna-törléseket, és fél percenként ellenőriz.
+      await runPendingDeletes(client).catch(console.error);
+      setInterval(() => runPendingDeletes(client).catch(console.error), 30000).unref?.();
     },
   },
-  _internal: { syncChannel, canReview, isOwner },
+  _internal: { syncChannel, canReview, isOwner, runPendingDeletes },
 };

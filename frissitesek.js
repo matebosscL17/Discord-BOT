@@ -5,6 +5,21 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.27.1',
+    cim: 'Javítva: a TGF csatorna törlése',
+    privatValtozasok: [
+      '* A TGF csatorna most akkor is törlődik, ha a bot közben újraindul vagy a telefon elaltatja: a törlést elmenti, és induláskor befejezi',
+      '+ Ha nem sikerül törölni, háromszor újrapróbálja, utána a csatornába és a naplóba is kiírja az okát, és ad egy „Törlés újra” gombot',
+    ],
+    en: {
+      cim: 'Fixed: deleting the TGF channel',
+      privatValtozasok: [
+        '* The TGF channel is now deleted even if the bot restarts or the phone puts it to sleep: the deletion is saved and finished on startup',
+        '+ If deleting fails, it retries three times, then writes the reason to the channel and the log, with a "Delete again" button',
+      ],
+    },
+  },
+  {
     verzio: '2.27.0',
     cim: 'Buborékos vezérlőpult, animációkkal mindenhol',
     privatValtozasok: [
