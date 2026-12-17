@@ -5,6 +5,21 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.26.1',
+    cim: 'QR kód az áttekintőn is',
+    privatValtozasok: [
+      '+ Az áttekintő „Megnyitás másik eszközön” kártyáján is ott a QR kód: a másik telefon kamerájával beolvasva rögtön megnyílik a vezérlőpult',
+      '+ Ha a QR kódhoz kellő csomag hiányzik, a kártya kiírja, mit kell futtatni',
+    ],
+    en: {
+      cim: 'QR code on the overview too',
+      privatValtozasok: [
+        '+ The "Open on another device" card on the overview now has the QR code too: scan it with the other phone camera to open the dashboard',
+        '+ If the package for the QR code is missing, the card says what to run',
+      ],
+    },
+  },
+  {
     verzio: '2.26.0',
     cim: 'Modernebb vezérlőpult',
     privatValtozasok: [

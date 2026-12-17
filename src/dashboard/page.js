@@ -83,7 +83,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--neon);outline:none}
 .preview .wembed{border-left-color:#a855f7;white-space:normal}.preview .wembed::after{content:"";display:table;clear:both}
 .preview .wtext{white-space:pre-wrap}.preview .wthumb{float:right;margin:0 0 8px 10px;width:52px;height:52px;border-radius:6px;background:linear-gradient(135deg,#7c3aed,#06b6d4)}
 .preview .wfoot{font-size:12px;color:#949ba4;margin-top:8px}
-.lan{margin-bottom:14px}.lan-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.lan-url{font-size:17px;color:#d8b4fe;background:rgba(168,85,247,.12);padding:8px 12px;border-radius:10px;overflow-wrap:anywhere}.lan-qr{display:block;margin-top:8px;border-radius:10px;background:#fff;padding:6px}
+.lan{margin-bottom:14px}.lan-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.lan-url{font-size:17px;color:#d8b4fe;background:rgba(168,85,247,.12);padding:8px 12px;border-radius:10px;overflow-wrap:anywhere}.lan-qr{display:block;margin-top:8px;border-radius:14px;background:#fff;padding:8px;box-shadow:0 0 24px rgba(168,85,247,.35)}
 .toggle{display:flex;align-items:center;gap:14px;cursor:pointer;font-weight:600}
 .toggle input{appearance:none;flex:none;width:46px;height:28px;border-radius:999px;background:var(--rail);position:relative;cursor:pointer;transition:background .15s;margin:0}
 .toggle input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--text);transition:transform .15s}
@@ -469,7 +469,8 @@ const T = {
   bumpTotal: ['Összesen {n} bump', '{n} bumps in total'], bumpLast: ['legutóbb: {name}', 'last: {name}'],
   lanTitle: ['📱 Megnyitás másik eszközön', '📱 Open on another device'],
   lanHint: ['Nyisd meg ezt a címet egy gépen vagy telefonon, ami ugyanarra a Wi-Fi-re csatlakozik, mint a bot telefonja. Ugyanez a jelszó kell.', 'Open this address on a computer or phone on the same Wi-Fi as the bot phone. Use the same password.'],
-  lanQr: ['Vagy olvasd be a QR kódot a másik telefonnal.', 'Or scan the QR code with the other phone.'],
+  lanQr: ['Vagy olvasd be a QR kódot a másik telefon kamerájával.', 'Or scan the QR code with the other phone camera.'],
+  lanQrMissing: ['A QR kódhoz futtasd a Termuxban: npm install, majd indítsd újra a botot.', 'For the QR code run npm install in Termux, then restart the bot.'],
   lanNoIp: ['Nem találom a telefon címét. A telefon Wi-Fi beállításaiban, a hálózat adatainál nézd meg az IP-címet, és írd be így: http://IP-cím:{port}', 'I cannot find the phone address. Check the IP in the phone Wi-Fi settings (network details), and open: http://IP:{port}'],
   lanOff: ['Most csak ezen a telefonon nyitható meg. Kapcsold be lent: „Más eszközről is elérhető”, ments, és indítsd újra a botot.', 'Right now it only opens on this phone. Turn on "Reachable from other devices", save and restart the bot.'],
   lanOffOverview: ['Más eszközről most nem nyitható meg. Bekapcsolás: Általános oldal.', 'Not reachable from other devices right now. Turn it on: General page.'],
@@ -816,10 +817,11 @@ function lanCard(overviewMode) {
     });
     box.append(h('div', { class: 'lan-row' }, h('code', { class: 'lan-url' }, url), btn));
   });
-  if (overviewMode) return box;
-  const qr = h('img', { class: 'lan-qr', alt: 'QR', src: '/api/lan-qr?i=0', width: 160, height: 160 });
-  qr.addEventListener('error', () => qr.remove());
-  box.append(h('p', { class: 'hint', style: 'margin-top:10px' }, t('lanQr')), qr);
+  // QR kód: a másik telefonnal beolvasva rögtön megnyílik a vezérlőpult. Ha a qrcode csomag hiányzik, szól.
+  const qrHint = h('p', { class: 'hint', style: 'margin-top:12px' }, t('lanQr'));
+  const qr = h('img', { class: 'lan-qr', alt: 'QR: ' + lan.urls[0], src: '/api/lan-qr?i=0', width: 180, height: 180 });
+  qr.addEventListener('error', () => { qr.remove(); qrHint.textContent = t('lanQrMissing'); });
+  box.append(qrHint, qr);
   if (lan.fromEnv) box.append(h('p', { class: 'hint' }, t('lanEnv')));
   return box;
 }
