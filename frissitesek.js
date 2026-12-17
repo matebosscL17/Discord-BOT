@@ -5,6 +5,23 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.24.0',
+    cim: 'A vezérlőpult áttekintője az új funkciókhoz igazítva',
+    privatValtozasok: [
+      '+ Az áttekintő oldal városa most az emeletek top 5 lakóját mutatja: minél magasabb a szint, annál magasabb a torony és több ablak ég',
+      '+ Új panelek az áttekintőn: 🏙️ Emeletek (top 5), 📋 Jelentkezések (váró lapok, folyamatban lévő TGF-ek), 🎂 Születésnapok, 🛡️ Csapat (7 nap, inaktívak, ki AFK)',
+      '+ Kiírja, hány tag lakik az emeleteken, és hányan vannak most VC-ben',
+    ],
+    en: {
+      cim: 'Dashboard overview updated for the new features',
+      privatValtozasok: [
+        '+ The overview city now shows the top 5 on the floors: the higher the level, the taller the tower and the more windows light up',
+        '+ New overview panels: 🏙️ Floors (top 5), 📋 Applications (waiting forms, TGFs in progress), 🎂 Birthdays, 🛡️ Team (7 days, inactive, who is AFK)',
+        '+ Shows how many members live on the floors and how many are in voice right now',
+      ],
+    },
+  },
+  {
     verzio: '2.23.0',
     cim: 'Emeletek, AFK, születésnapok és csapat-statisztika',
     valtozasok: [

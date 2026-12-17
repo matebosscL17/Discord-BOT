@@ -410,6 +410,13 @@ const T = {
   mod: ['Moderáció', 'Moderation'], modWeek: ['{n} eset az elmúlt 7 napban', '{n} cases in the last 7 days'], noCases: ['Még nincs moderációs eset.', 'No moderation cases yet.'],
   bump: ['Bump', 'Bump'], bumpNow: ['Most lehet bumpolni', 'You can bump now'], bumpIn: ['Következő bump {t} múlva', 'Next bump in {t}'],
   bumpTotal: ['Összesen {n} bump', '{n} bumps in total'], bumpLast: ['legutóbb: {name}', 'last: {name}'],
+  floorsTitle: ['🏙️ Emeletek', '🏙️ Floors'], floorsEmpty: ['Még senki nem lépett szintet.', 'Nobody has levelled up yet.'], floorsLine: ['{n} tag lakik az emeleteken · 🎙️ {v} ember van most VC-ben', '{n} members live on the floors · 🎙️ {v} people in voice now'],
+  floorsOff: ['A szintrendszer ki van kapcsolva.', 'The level system is off.'],
+  appsTitle: ['📋 Jelentkezések', '📋 Applications'], appsPending: ['{n} lap vár elbírálásra', '{n} forms waiting for review'], appsNone: ['Nincs elbírálásra váró lap.', 'No forms waiting.'], appsTgf: ['🎤 TGF folyamatban:', '🎤 TGF in progress:'],
+  posNames: [{ moderator: 'Moderátor', admin: 'Admin' }, { moderator: 'Moderator', admin: 'Admin' }],
+  bdTitle: ['🎂 Születésnapok', '🎂 Birthdays'], bdEmpty: ['Még senki nem adta meg (/szulinap beallit).', 'Nobody has set one yet (/birthday set).'], bdToday: ['ma! 🎉', 'today! 🎉'], bdIn: ['{n} nap múlva', 'in {n} days'],
+  staffTitle: ['🛡️ Csapat · 7 nap', '🛡️ Team · 7 days'], staffNone: ['Még nincs csapat-aktivitás.', 'No team activity yet.'], staffInactive: ['💤 {n} inaktív csapattag a {t}-ból', '💤 {n} of {t} team members inactive'],
+  afkNow: ['💤 AFK most: {names}', '💤 AFK now: {names}'],
   invites: ['Legtöbb meghívás', 'Top inviters'], noInvites: ['Még senki nem hívott meg senkit.', 'Nobody has invited anyone yet.'],
   lockdown: ['A szerver zárolva van: a csatornákban csak a megbízhatók írhatnak. Feloldás Discordon: /security.', 'The server is locked down: only trusted members can write. Unlock in Discord with /security.'],
   rescue: ['A bot most nem tudott belépni a Discordba, mert egy intent nincs bekapcsolva a fejlesztői oldal Bot fülén (például PRESENCE INTENT a Most játszik panelhez). Kapcsold be ott, vagy kapcsold ki itt a funkciót, aztán mentsd újraindítással.', 'The bot could not log in to Discord because an intent is off in the developer portal Bot tab (for example PRESENCE INTENT for the now playing panel). Turn it on there, or turn the feature off here, then save and restart.'],
@@ -698,7 +705,7 @@ function skyline(stats) {
   const slot = width / Math.max(games.length, 1);
   let order = 0;
   games.forEach((game, g) => {
-    const height = TOWER_HEIGHTS[g % TOWER_HEIGHTS.length];
+    const height = game.height || TOWER_HEIGHTS[g % TOWER_HEIGHTS.length];
     const w = Math.min(54, slot - 14); const x = g * slot + (slot - w) / 2; const y = ground - height;
     svg.append(s('rect', { x, y, width: w, height, rx: 3, fill: '#17171f' }));
     const cols = 3; const rows = Math.floor((height - 16) / 14);
@@ -718,6 +725,46 @@ function skyline(stats) {
   return svg;
 }
 
+// Kikapcsolt játékoknál a város tornyai az emeletek top 5 lakója: minél magasabb a szint, annál több ablak ég.
+const MEDALS = ['🥇', '🥈', '🥉', '4.', '5.'];
+function floorsSkyline(st) {
+  const top = (st.floors && st.floors.top) || [];
+  // A torony magassága a szinttel nő: a legmagasabb szintű lakó tornya a legmagasabb.
+  const maxLevel = Math.max(1, ...top.map((f) => f.level));
+  const games = top.length ? top.map((f, i) => ({ label: f.name, emoji: MEDALS[i], players: Math.max(1, f.level * 2), height: Math.round(62 + 88 * (f.level / maxLevel)) }))
+    : [0, 1, 2, 3, 4].map(() => ({ label: '', emoji: '', players: 0 }));
+  return skyline({ games, bot: st.bot });
+}
+function floorsLegend(st) {
+  const top = (st.floors && st.floors.top) || [];
+  if (!top.length) return h('div', { class: 'legend' }, h('div', {}, h('span', { class: 'dim' }, t('floorsEmpty'))));
+  return h('div', { class: 'legend' }, top.map((f, i) => h('div', {}, h('b', {}, 'LVL ' + f.level), h('span', { 'aria-hidden': 'true' }, MEDALS[i]), h('span', {}, f.name))));
+}
+function penthousePanels(st) {
+  const fl = st.floors;
+  const floorsPanel = h('div', { class: 'panel pad' }, h('h3', {}, t('floorsTitle')),
+    !fl.enabled ? h('p', { class: 'hint' }, t('floorsOff'))
+      : fl.top.length ? h('ul', { class: 'list' }, fl.top.map((f, i) => h('li', {}, MEDALS[i], f.name + ' · ' + f.floor[LANG], h('span', { class: 'dim' }, f.xp.toLocaleString('hu-HU') + ' XP'))))
+        : h('p', { class: 'hint' }, t('floorsEmpty')));
+  const ap = st.applications;
+  const pos = T.posNames[LANG];
+  const appsPanel = h('div', { class: 'panel pad' }, h('h3', {}, t('appsTitle')),
+    h('p', { class: 'big' }, ap.pending ? t('appsPending', { n: ap.pending }) : t('appsNone')),
+    ap.tgf.length ? [h('p', { class: 'hint' }, t('appsTgf')), h('ul', { class: 'list' }, ap.tgf.map((x) => h('li', {}, '🎤', x.name + ' · ' + (pos[x.position] || x.position), h('span', { class: 'dim' }, duration(Date.now() - x.at)))))] : null);
+  const bd = st.birthdays;
+  const months = LANG ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] : ['jan.', 'febr.', 'márc.', 'ápr.', 'máj.', 'jún.', 'júl.', 'aug.', 'szept.', 'okt.', 'nov.', 'dec.'];
+  const bdPanel = h('div', { class: 'panel pad' }, h('h3', {}, t('bdTitle')),
+    bd.upcoming.length ? h('ul', { class: 'list' }, bd.upcoming.map((b) => h('li', {}, '🎂', b.name + ' · ' + months[b.m - 1] + ' ' + b.d + (LANG ? '' : '.'), h('span', { class: 'dim' }, b.left === 0 ? t('bdToday') : t('bdIn', { n: b.left })))))
+      : h('p', { class: 'hint' }, t('bdEmpty')));
+  const sf = st.staff;
+  const staffPanel = h('div', { class: 'panel pad' }, h('h3', {}, t('staffTitle')),
+    sf.top.length ? h('ul', { class: 'list' }, sf.top.map((x, i) => h('li', {}, MEDALS[i], x.name, h('span', { class: 'dim' }, '🎫 ' + x.closed + ' · 🙋 ' + x.claimed + ' · ⚠️ ' + x.warns))))
+      : h('p', { class: 'hint' }, t('staffNone')),
+    sf.total ? h('p', { class: 'hint' }, t('staffInactive', { n: sf.inactive, t: sf.total })) : null,
+    st.afk.length ? h('p', { class: 'hint' }, t('afkNow', { names: st.afk.map((a) => a.name).join(', ') })) : null);
+  return [floorsPanel, appsPanel, bdPanel, staffPanel];
+}
+
 function overview() {
   const st = STATS;
   if (!st) return h('p', { class: 'dim' }, '…');
@@ -726,13 +773,13 @@ function overview() {
     h('h1', {}, st.guild ? st.guild.name : META.guild.name),
     h('p', { class: 'status' }, h('span', { class: 'light' + (st.bot.online ? ' on' : '') }), (st.bot.online ? t('botOn') : t('botOff')) + '. ',
       st.bot.online ? t('statusLine', { ping: st.bot.ping, uptime: duration(st.bot.uptime), mem: st.bot.memoryMb }) : ''),
-    META.gameFeatures ? skyline(st) : null,
-    META.gameFeatures ? h('div', { class: 'legend' }, st.games.slice(0, 5).map((g) => h('div', {}, h('b', {}, String(g.players)), h('span', { 'aria-hidden': 'true' }, g.emoji), h('span', {}, g.label)))) : null);
+    META.gameFeatures ? skyline(st) : floorsSkyline(st),
+    META.gameFeatures ? h('div', { class: 'legend' }, st.games.slice(0, 5).map((g) => h('div', {}, h('b', {}, String(g.players)), h('span', { 'aria-hidden': 'true' }, g.emoji), h('span', {}, g.label)))) : floorsLegend(st));
   const parts = [sky];
   if (META.startupError) parts.push(h('div', { class: 'note bad' }, t('rescue')));
   if (!META.pm2) parts.push(h('div', { class: 'note' }, t('noPm2')));
   if (st.lockdown) parts.push(h('div', { class: 'note bad' }, t('lockdown')));
-  if (!META.gameFeatures) { /* játékos részek kikapcsolva */ } else if (!st.presenceOn) parts.push(h('div', { class: 'note calm' }, h('p', {}, t('presenceOff')), h('div', { class: 'actions' }, h('button', { class: 'btn ghost small', onclick: () => go('extras') }, t('openNowPlaying')))));
+  if (!META.gameFeatures) { if (st.floors) parts.push(h('p', { class: 'dim', style: 'margin-bottom:14px' }, st.floors.enabled ? t('floorsLine', { n: st.floors.ranked, v: st.floors.inVoice }) : t('floorsOff'))); } else if (!st.presenceOn) parts.push(h('div', { class: 'note calm' }, h('p', {}, t('presenceOff')), h('div', { class: 'actions' }, h('button', { class: 'btn ghost small', onclick: () => go('extras') }, t('openNowPlaying')))));
   else parts.push(h('p', { class: 'dim', style: 'margin-bottom:14px' }, playing ? t('playingNow', { n: playing }) : t('nobodyPlays')));
 
   const num = (value, label) => h('div', { class: 'number' }, h('b', {}, value === null || value === undefined ? '–' : String(value)), h('span', {}, label));
@@ -755,6 +802,7 @@ function overview() {
     st.invites.length ? h('ul', { class: 'list' }, st.invites.map((x, i) => h('li', {}, medals[i], x.name, h('span', { class: 'dim' }, String(x.count)))))
       : h('p', { class: 'hint' }, t('noInvites')));
   parts.push(h('div', { class: 'duo', style: 'margin-bottom:14px' }, memberTrend(st.history), ticketTrend(st.ticketDays)));
+  if (st.floors) parts.push(h('div', { class: 'duo', style: 'margin-bottom:14px' }, ...penthousePanels(st)));
   parts.push(h('div', { class: 'duo' }, ticketPanel, bumpPanel, modPanel, invitePanel));
   return h('div', {}, parts);
 }

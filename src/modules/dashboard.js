@@ -13,6 +13,9 @@ const { loginPage, appPage } = require('../dashboard/page');
 const customCommands = require('./customcommands');
 const schedules = require('./schedules');
 const nowPlaying = require('./nowplaying');
+const levels = require('./levels');
+const team = require('./team');
+const birthdays = require('./birthdays');
 const ticketStats = require('../ticketStats');
 const { readJson, writeJson } = require('../store');
 const { version } = require('../../package.json');
@@ -219,6 +222,58 @@ async function liveStats(client) {
     history: Object.entries(history).sort(([a], [b]) => a.localeCompare(b)).slice(-30)
       .map(([date, item]) => ({ date, members: item.members, online: item.online ?? null })),
     ticketDays,
+    ...penthouseStats(guild, nameOf),
+  };
+}
+
+// Az új funkciók összefoglalója az áttekintő oldalra: emeletek, jelentkezések, születésnapok, csapat, AFK.
+function penthouseStats(guild, nameOf) {
+  const { levelOf, floorName, data: levelData } = levels._internal;
+  const ranked = Object.entries(levelData().users).filter(([, entry]) => entry.xp > 0).sort((a, b) => b[1].xp - a[1].xp);
+  const floors = ranked.slice(0, 5).map(([id, entry]) => {
+    const level = levelOf(entry.xp).level;
+    return { name: nameOf(id) ?? id, level, floor: [floorName(level, 'hu'), floorName(level, 'en')], xp: entry.xp };
+  });
+  let inVoice = 0;
+  for (const channel of guild?.channels?.cache?.values?.() ?? []) {
+    if (channel.isVoiceBased?.()) inVoice += [...(channel.members?.values?.() ?? [])].filter((member) => !member.user?.bot).length;
+  }
+
+  const apps = readJson('applications', { pending: {}, tgf: {} });
+  const applications = {
+    enabled: settings.applications?.enabled !== false,
+    pending: Object.keys(apps.pending ?? {}).length,
+    tgf: Object.values(apps.tgf ?? {}).map((app) => ({ name: nameOf(app.userId) ?? app.userId, position: app.position, at: app.at })),
+  };
+
+  const bd = readJson('birthdays', { users: {} });
+  const upcoming = Object.entries(bd.users ?? {})
+    .map(([id, b]) => ({ name: nameOf(id) ?? id, m: b.m, d: b.d, left: birthdays._internal.daysUntil(b.m, b.d) }))
+    .sort((a, b) => a.left - b.left).slice(0, 4);
+
+  let staff = { top: [], inactive: 0, total: 0 };
+  try {
+    const roles = team._internal.staffRoleIds();
+    const members = [...(guild?.members?.cache?.values?.() ?? [])].filter((member) => !member.user?.bot && roles.some((id) => member.roles?.cache?.has(id)));
+    const stats = team._internal.collect(7);
+    const rows = members.map((member) => ({ member, s: stats[member.id] })).filter((row) => row.s);
+    staff = {
+      total: members.length,
+      inactive: members.filter((member) => !stats[member.id] || team._internal.score(stats[member.id]) === 0).length,
+      top: rows.sort((a, b) => team._internal.score(b.s) - team._internal.score(a.s)).slice(0, 3)
+        .map(({ member, s }) => ({ name: member.displayName, closed: s.closed, claimed: s.claimed, warns: s.warns, messages: s.messages })),
+    };
+  } catch (error) {
+    console.error('Vezérlőpult: csapat-statisztika hiba:', error.message);
+  }
+
+  const afk = Object.entries(readJson('afk', { users: {} }).users ?? {}).map(([id, entry]) => ({ name: nameOf(id) ?? id, since: entry.since }));
+  return {
+    floors: { enabled: settings.levels?.enabled !== false, top: floors, ranked: ranked.length, inVoice },
+    applications,
+    birthdays: { enabled: settings.birthdays?.enabled !== false, upcoming },
+    staff,
+    afk,
   };
 }
 
