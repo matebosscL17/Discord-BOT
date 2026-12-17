@@ -5,6 +5,25 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.26.0',
+    cim: 'Modernebb vezérlőpult',
+    privatValtozasok: [
+      '+ Új, modern kinézet: üveghatású panelek, új betűtípus (Plus Jakarta Sans), színátmenetes gombok, kapcsolók és számok',
+      '+ Az áttekintőn napszaknak megfelelő köszönés, a szám-csempéken ikonok és színes fények',
+      '+ Szebb menü: kiemelt ikonok, a kiválasztott oldal lila-türkiz színátmenettel',
+      '+ Finom beúszó animáció oldalváltáskor (kikapcsol, ha a telefonon csökkentett mozgás van beállítva)',
+    ],
+    en: {
+      cim: 'More modern dashboard',
+      privatValtozasok: [
+        '+ New modern look: glass panels, a new font (Plus Jakarta Sans), gradient buttons, switches and numbers',
+        '+ Greeting by time of day on the overview, icons and colour glows on the number tiles',
+        '+ Nicer menu: highlighted icons, the current page in a purple-cyan gradient',
+        '+ Soft fade-in when switching pages (off if reduced motion is set on the device)',
+      ],
+    },
+  },
+  {
     verzio: '2.25.0',
     cim: 'Vezérlőpult másik eszközről is',
     privatValtozasok: [

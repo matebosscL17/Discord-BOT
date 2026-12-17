@@ -1,14 +1,14 @@
 // A vezérlőpult oldalai. Minden beírt adat textContent-tel kerül ki, így abból nem lehet kódot futtatni.
 // Téma: "Penthouse neon" – lila-türkiz köd, rács és csillagok (mint az üdvözlő kép), neon ablakos város.
 const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-  + '<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Saira+Condensed:wght@500;600;700&display=swap" rel="stylesheet">';
+  + '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">';
 
 const STYLE = `
 :root{
   --night:#0b0b14;--floor:#17171f;--pane:rgba(23,23,31,.88);--pane-strong:rgba(17,17,25,.93);--glass:#0e0e16;--rail:#2e2a48;--rail-soft:#221f36;
   --window:#a855f7;--window-glow:rgba(168,85,247,.45);--neon:#22d3ee;
   --text:#ececf3;--dim:#a1a1b5;--ok:#52c98e;--bad:#f06a78;
-  --display:"Saira Condensed",sans-serif-condensed,"Roboto Condensed","Arial Narrow",system-ui,sans-serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;
   color-scheme:dark;
 }
@@ -219,6 +219,62 @@ input:focus,select:focus,textarea:focus{border-color:var(--neon);outline:none}
 .swatches label:focus-within{outline:2px solid var(--window);outline-offset:2px}
 .file-btn{position:relative;overflow:hidden}.file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ===== Modern réteg: üveghatású panelek, színátmenetes gombok és számok ===== */
+:root{--glass-bg:linear-gradient(180deg,rgba(32,29,56,.66),rgba(17,16,30,.7));--edge:rgba(255,255,255,.07);--grad:linear-gradient(135deg,#a855f7,#6d28d9);--grad-text:linear-gradient(90deg,#f5f3ff,#d8b4fe 45%,#67e8f9);--radius:20px}
+body{letter-spacing:-.005em}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em}
+.page-head h2{font-size:clamp(28px,5vw,36px)}
+.page-head p{font-size:15px}
+.top{background:rgba(11,11,20,.55);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border-bottom:1px solid var(--edge)}
+.top .who b{font-weight:800;letter-spacing:-.01em}
+.avatar{border-radius:14px;box-shadow:0 0 0 2px rgba(168,85,247,.5),0 0 18px rgba(168,85,247,.35)}
+.panel,.number,.item,.person,.login form{background:var(--glass-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--edge);border-radius:var(--radius);box-shadow:0 12px 32px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.05)}
+.panel.pad{padding:20px}
+.panel h3{font-size:18px;display:flex;align-items:center;gap:8px}
+.number{position:relative;overflow:hidden;padding:16px 18px}
+.number::before{content:"";position:absolute;inset:-40% auto auto -30%;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(168,85,247,.35),transparent 70%);pointer-events:none}
+.number:nth-child(2)::before{background:radial-gradient(circle,rgba(34,211,238,.3),transparent 70%)}
+.number:nth-child(3)::before{background:radial-gradient(circle,rgba(236,72,153,.3),transparent 70%)}
+.number i{font-style:normal;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid var(--edge);margin-bottom:10px;font-size:17px}
+.number b{font-size:32px;font-weight:800;background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.big{font-weight:800;font-size:28px;letter-spacing:-.02em}
+.hello{color:var(--dim);font-weight:600;font-size:15px;margin-bottom:4px}
+.skyline h1{font-weight:800;letter-spacing:-.03em;background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(168,85,247,.35))}
+.list li{padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.04)}
+.side{background:rgba(13,12,24,.78);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-right:1px solid var(--edge)}
+.side input[type=search]{border-radius:14px;background:rgba(255,255,255,.05);border-color:var(--edge)}
+.side nav button{border-radius:14px;padding:10px 12px;transition:background .15s}
+.side nav button .ico{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.05)}
+.side nav button.on{background:linear-gradient(90deg,rgba(168,85,247,.3),rgba(34,211,238,.06));box-shadow:inset 0 0 0 1px rgba(168,85,247,.4)}
+.side nav button.on .ico{background:var(--grad);box-shadow:0 4px 14px rgba(168,85,247,.45)}
+.btn{background:var(--grad);border-radius:14px;box-shadow:0 8px 22px rgba(124,58,237,.35),inset 0 1px 0 rgba(255,255,255,.2);transition:transform .15s,box-shadow .15s}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 28px rgba(124,58,237,.45),inset 0 1px 0 rgba(255,255,255,.2)}
+.btn.ghost{background:rgba(255,255,255,.04);border:1px solid var(--edge);box-shadow:none}
+.btn.danger{box-shadow:none}
+input[type=text],input[type=number],input[type=time],input[type=password],select,textarea{background:rgba(6,6,14,.55);border:1px solid var(--edge);border-radius:14px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:rgba(34,211,238,.7);box-shadow:0 0 0 4px rgba(34,211,238,.15)}
+.toggle input{background:rgba(255,255,255,.1)}
+.toggle input:checked{background:linear-gradient(90deg,#a855f7,#22d3ee);box-shadow:0 0 14px rgba(168,85,247,.45)}
+.toggle input:checked::after{background:#fff}
+.chip{border-color:var(--edge);background:rgba(255,255,255,.03)}
+.chip.on{background:linear-gradient(90deg,rgba(168,85,247,.25),rgba(34,211,238,.1));border-color:rgba(168,85,247,.55)}
+.field{border-bottom-color:rgba(255,255,255,.05)}
+.field.changed::before{background:linear-gradient(180deg,#a855f7,#22d3ee)}
+.bar{background:rgba(13,12,24,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--edge)}
+.toast{border-radius:14px}
+.note{border-radius:16px;backdrop-filter:blur(10px)}
+.bars button i{background:linear-gradient(180deg,#c084fc,#7c3aed);border-radius:6px 6px 2px 2px}
+.row,.facts div{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.05);border-radius:14px}
+.days label{border-color:var(--edge);border-radius:12px}.days label.on{background:var(--grad);border-color:transparent}
+.seg{border-color:var(--edge);border-radius:12px}.seg button.on{background:var(--grad);color:#fff}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(168,85,247,.35);border-radius:10px;border:2px solid transparent;background-clip:padding-box}
+main>*{animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@media(min-width:1200px){main{max-width:1000px}}
+.skyline svg{max-width:640px}.skyline .legend{max-width:640px}
+@media(min-width:960px){.skyline{display:grid;grid-template-columns:minmax(0,1fr)}.numbers{margin-top:4px}}
+@media (prefers-reduced-motion:reduce){main>*,.btn,.side nav button{animation:none!important;transition:none!important}}
+
 `;
 
 // Animált háttér: csillagos ég, hold, hullócsillag és egy város, ahol lassan fel-le kapcsolnak az ablakok.
@@ -735,6 +791,13 @@ function skyline(stats) {
   return svg;
 }
 
+function greeting() {
+  const hour = new Date().getHours();
+  const hu = hour < 10 ? 'Jó reggelt' : hour < 18 ? 'Szép napot' : 'Jó estét';
+  const en = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  return (LANG ? en : hu) + ' 👋';
+}
+
 // Másik eszközről: a telefon helyi címe, másolás gombbal és QR kóddal.
 function lanCard(overviewMode) {
   const lan = META.lan || { on: false, urls: [] };
@@ -806,6 +869,7 @@ function overview() {
   if (!st) return h('p', { class: 'dim' }, '…');
   const playing = st.games.reduce((sum, g) => sum + g.players, 0);
   const sky = h('section', { class: 'skyline' },
+    h('p', { class: 'hello' }, greeting()),
     h('h1', {}, st.guild ? st.guild.name : META.guild.name),
     h('p', { class: 'status' }, h('span', { class: 'light' + (st.bot.online ? ' on' : '') }), (st.bot.online ? t('botOn') : t('botOff')) + '. ',
       st.bot.online ? t('statusLine', { ping: st.bot.ping, uptime: duration(st.bot.uptime), mem: st.bot.memoryMb }) : ''),
@@ -818,9 +882,9 @@ function overview() {
   if (!META.gameFeatures) { if (st.floors) parts.push(h('p', { class: 'dim', style: 'margin-bottom:14px' }, st.floors.enabled ? t('floorsLine', { n: st.floors.ranked, v: st.floors.inVoice }) : t('floorsOff'))); } else if (!st.presenceOn) parts.push(h('div', { class: 'note calm' }, h('p', {}, t('presenceOff')), h('div', { class: 'actions' }, h('button', { class: 'btn ghost small', onclick: () => go('extras') }, t('openNowPlaying')))));
   else parts.push(h('p', { class: 'dim', style: 'margin-bottom:14px' }, playing ? t('playingNow', { n: playing }) : t('nobodyPlays')));
 
-  const num = (value, label) => h('div', { class: 'number' }, h('b', {}, value === null || value === undefined ? '–' : String(value)), h('span', {}, label));
+  const num = (value, label, icon) => h('div', { class: 'number' }, h('i', { 'aria-hidden': 'true' }, icon), h('b', {}, value === null || value === undefined ? '–' : String(value)), h('span', {}, label));
   parts.push(lanCard(true));
-  parts.push(h('div', { class: 'numbers' }, num(st.guild && st.guild.members, t('members')), num(st.guild && st.guild.online, t('online')), num(st.guild && st.guild.boosts, t('boosts')), num(st.version, t('version'))));
+  parts.push(h('div', { class: 'numbers' }, num(st.guild && st.guild.members, t('members'), '👥'), num(st.guild && st.guild.online, t('online'), '🟢'), num(st.guild && st.guild.boosts, t('boosts'), '💎'), num(st.version, t('version'), '🏷️')));
 
   const tk = st.tickets;
   const ticketPanel = h('div', { class: 'panel pad' }, h('h3', {}, t('tickets')),
