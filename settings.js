@@ -314,6 +314,11 @@ module.exports = {
   welcomeImage: true,
   welcomeColor: 0xa855f7,
 
+  // ===== Vezérlőpult =====
+  // true = a vezérlőpult más eszközről is megnyitható ugyanazon a Wi-Fi-n (pl. http://192.168.1.20:3000).
+  // false = csak azon a telefonon, amin a bot fut. Változtatás után újraindítás kell.
+  dashboardLan: true,
+
   // ===== Játékos részek =====
   // Csapatkereső (/lfg), Most játszik panel és játékrangok. false = kikapcsolva (a kód megmarad).
   // Visszakapcsolás: true, vagy a vezérlőpulton az Általános oldalon, utána újraindítás.

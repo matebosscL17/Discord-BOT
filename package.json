@@ -1,6 +1,6 @@
 {
   "name": "discord-bot",
-  "version": "2.24.0",
+  "version": "2.25.0",
   "description": "Moduláris Discord bot: ticket, changelog, játékrangok, moderáció, üdvözlés",
   "main": "index.js",
   "scripts": {
@@ -9,5 +9,5 @@
     "update": "git pull && npm install && pm2 reload ecosystem.config.js --update-env && pm2 save"
   },
   "engines": { "node": ">=20.12" },
-  "dependencies": { "@napi-rs/canvas": "^0.1.65", "discord.js": "^14.18.0" }
+  "dependencies": { "@napi-rs/canvas": "^0.1.65", "discord.js": "^14.18.0", "qrcode": "^1.5.4" }
 }

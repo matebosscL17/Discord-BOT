@@ -5,6 +5,27 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.25.0',
+    cim: 'Vezérlőpult másik eszközről is',
+    privatValtozasok: [
+      '+ A vezérlőpult most már másik gépről vagy telefonról is megnyitható, ha ugyanazon a Wi-Fi-n van, mint a bot telefonja (ugyanazzal a jelszóval)',
+      '+ Az áttekintőn és az Általános oldalon kiírja a címet (pl. http://192.168.1.37:3000), másolás gombbal, az Általános oldalon QR kóddal is',
+      '+ Új parancs: /vezerlopult (csak tulajok) – privátban megmutatja a vezérlőpult linkjét',
+      '+ Az Általános oldalon ki-be kapcsolható: „Más eszközről is elérhető a vezérlőpult”',
+      '! Frissítés után futtasd az „npm install” parancsot (új csomag a QR kódhoz)',
+    ],
+    en: {
+      cim: 'Dashboard from other devices too',
+      privatValtozasok: [
+        '+ The dashboard can now be opened from another computer or phone on the same Wi-Fi as the bot phone (with the same password)',
+        '+ The overview and the General page show the address (e.g. http://192.168.1.37:3000) with a copy button, and a QR code on the General page',
+        '+ New command: /dashboard (owners only) – privately shows the dashboard link',
+        '+ It can be turned on or off on the General page: "Dashboard reachable from other devices"',
+        '! After updating, run "npm install" (new package for the QR code)',
+      ],
+    },
+  },
+  {
     verzio: '2.24.0',
     cim: 'A vezérlőpult áttekintője az új funkciókhoz igazítva',
     privatValtozasok: [

@@ -3,8 +3,9 @@ const http = require('node:http');
 const nodePath = require('node:path');
 const crypto = require('node:crypto');
 const {
-  ChannelType, EmbedBuilder, Events, GatewayIntentBits,
+  ChannelType, EmbedBuilder, Events, GatewayIntentBits, MessageFlags, PermissionFlagsBits, SlashCommandBuilder,
 } = require('discord.js');
+const { named } = require('../i18n');
 const config = require('../config');
 const settings = require('../../settings');
 const overrides = require('../overrides');
@@ -20,13 +21,17 @@ const ticketStats = require('../ticketStats');
 const { readJson, writeJson } = require('../store');
 const { version } = require('../../package.json');
 const { welcomeImage } = require('../welcomeImage');
+const { lanAddresses } = require('../lanAddress');
 
 // Webes vezérlőpult. Bekapcsolás: a .env fájlba (vagy a hosting panelre) írd be a DASHBOARD_PASSWORD sort.
 // Telefonon a böngészőben: http://localhost:3000  (a port a DASHBOARD_PORT-tal állítható)
-// Más eszközről a helyi hálózaton csak akkor érhető el, ha DASHBOARD_HOST=0.0.0.0 (pl. http://192.168.1.20:3000).
+// Más eszközről ugyanazon a Wi-Fi-n: http://<a telefon címe>:3000 (pl. http://192.168.1.20:3000).
+// Ezt a vezérlőpulton lehet ki-be kapcsolni (Általános), vagy a .env DASHBOARD_HOST sorával felülírni.
 const PASSWORD = process.env.DASHBOARD_PASSWORD?.trim();
 const PORT = Number(process.env.DASHBOARD_PORT) || 3000;
-const HOST = process.env.DASHBOARD_HOST?.trim() || '127.0.0.1';
+const HOST = process.env.DASHBOARD_HOST?.trim() || (settings.dashboardLan === false ? '127.0.0.1' : '0.0.0.0');
+const lanOn = () => HOST === '0.0.0.0';
+const lanUrls = () => (lanOn() ? lanAddresses().map((item) => `http://${item.address}:${PORT}`) : []);
 const SESSION_MS = 7 * 24 * 3600000;
 const MAX_BODY = 200 * 1024;
 const MAX_ATTEMPTS = 5;
@@ -424,8 +429,20 @@ async function handleApi(req, res, client, path, url) {
       pm2: process.env.pm_id !== undefined,
       savedSinceStart,
       startupError,
+      lan: { on: lanOn(), urls: lanUrls(), port: PORT, fromEnv: Boolean(process.env.DASHBOARD_HOST?.trim()) },
       bot: { tag: client.user?.tag, ping: Math.round(client.ws?.ping ?? 0), uptime: client.uptime ?? 0 },
     });
+  }
+  if (req.method === 'GET' && path === '/api/lan-qr') {
+    // QR kód a helyi címhez, hogy egy másik telefonnal be lehessen olvasni.
+    const target = lanUrls()[Number(url.searchParams.get('i')) || 0];
+    let svg = null;
+    try {
+      if (target) svg = await require('qrcode').toString(target, { type: 'svg', margin: 1, color: { dark: '#0b0b14', light: '#ffffff' } });
+    } catch {
+      svg = null;
+    }
+    return svg ? send(res, 200, svg, 'image/svg+xml') : json(res, 404, { error: 'qr' });
   }
   if (req.method === 'GET' && path === '/api/welcome-preview') {
     const guild = client.guilds.cache.get(config.guildId);
@@ -568,8 +585,11 @@ function start(client) {
   server = createServer(client);
   server.on('error', (error) => console.error(`Vezérlőpult: nem sikerült elindítani (${error.code ?? error.message}).`));
   server.listen(PORT, HOST, () => {
-    const shown = HOST === '0.0.0.0' ? 'a telefon IP-címe' : HOST === '127.0.0.1' ? 'localhost' : HOST;
-    console.log(`Vezérlőpult: http://${shown}:${PORT}`);
+    console.log(`Vezérlőpult ezen a telefonon: http://localhost:${PORT}`);
+    if (!lanOn()) return void (HOST !== '127.0.0.1' && console.log(`Vezérlőpult: http://${HOST}:${PORT}`));
+    const urls = lanUrls();
+    if (urls.length) for (const url of urls) console.log(`Vezérlőpult másik eszközről (ugyanazon a Wi-Fi-n): ${url}`);
+    else console.log(`Vezérlőpult másik eszközről: http://<a telefon IP-címe>:${PORT} (Wi-Fi beállítások → a hálózat adatai → IP-cím)`);
   });
 }
 
@@ -583,7 +603,35 @@ function rescue(client, reason) {
   return true;
 }
 
+// /vezerlopult: a tulajok megkapják, milyen címen nyitható meg a vezérlőpult másik eszközről.
+async function dashboardLink(interaction) {
+  const hu = String(interaction.locale).startsWith('hu');
+  const owner = interaction.guild?.ownerId === interaction.user.id
+    || (settings.ownerRoleIds ?? []).some((id) => interaction.member?.roles?.cache?.has(id));
+  const reply = (content) => interaction.reply({ content, flags: MessageFlags.Ephemeral });
+  if (!owner) return reply(hu ? 'Ezt csak a tulajok használhatják.' : 'Only the owners can use this.');
+  if (!server) return reply(hu ? 'A vezérlőpult nem fut. Írd be a .env fájlba a DASHBOARD_PASSWORD sort.' : 'The dashboard is not running. Add DASHBOARD_PASSWORD to the .env file.');
+  const lines = [hu ? `📱 **Ezen a telefonon:** http://localhost:${PORT}` : `📱 **On this phone:** http://localhost:${PORT}`];
+  if (!lanOn()) {
+    lines.push(hu ? '🔒 Más eszközről most nem érhető el. Kapcsold be a vezérlőpulton: Általános → „Más eszközről is elérhető”, majd indítsd újra a botot.'
+      : '🔒 Not reachable from other devices right now. Turn it on in the dashboard: General → "Reachable from other devices", then restart the bot.');
+  } else if (lanUrls().length) {
+    lines.push(hu ? '💻 **Másik eszközről (ugyanazon a Wi-Fi-n):**' : '💻 **From another device (same Wi-Fi):**', ...lanUrls().map((u) => `╰ ${u}`));
+  } else {
+    lines.push(hu ? `💻 **Másik eszközről:** http://<a telefon IP-címe>:${PORT}\nAz IP-címet a telefon Wi-Fi beállításaiban találod (a hálózat adatainál).`
+      : `💻 **From another device:** http://<the phone's IP address>:${PORT}\nYou can find the IP in the phone's Wi-Fi settings (network details).`);
+  }
+  lines.push(hu ? '-# Csak az éri el, aki ugyanazon a hálózaton van, és tudja a jelszót.' : '-# Only people on the same network who know the password can open it.');
+  return reply(lines.join('\n'));
+}
+
 module.exports = {
+  commands: [
+    named(new SlashCommandBuilder(), ['dashboard', 'Owners: dashboard link for this or another device'],
+      ['vezerlopult', 'Tulajok: a vezérlőpult linkje ehhez vagy másik eszközhöz'])
+      .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+  ],
+  handlers: { dashboard: dashboardLink },
   events: {
     [Events.ClientReady]: (client) => {
       startHistory(client);

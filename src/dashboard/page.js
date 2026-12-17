@@ -83,6 +83,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--neon);outline:none}
 .preview .wembed{border-left-color:#a855f7;white-space:normal}.preview .wembed::after{content:"";display:table;clear:both}
 .preview .wtext{white-space:pre-wrap}.preview .wthumb{float:right;margin:0 0 8px 10px;width:52px;height:52px;border-radius:6px;background:linear-gradient(135deg,#7c3aed,#06b6d4)}
 .preview .wfoot{font-size:12px;color:#949ba4;margin-top:8px}
+.lan{margin-bottom:14px}.lan-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.lan-url{font-size:17px;color:#d8b4fe;background:rgba(168,85,247,.12);padding:8px 12px;border-radius:10px;overflow-wrap:anywhere}.lan-qr{display:block;margin-top:8px;border-radius:10px;background:#fff;padding:6px}
 .toggle{display:flex;align-items:center;gap:14px;cursor:pointer;font-weight:600}
 .toggle input{appearance:none;flex:none;width:46px;height:28px;border-radius:999px;background:var(--rail);position:relative;cursor:pointer;transition:background .15s;margin:0}
 .toggle input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--text);transition:transform .15s}
@@ -410,6 +411,14 @@ const T = {
   mod: ['Moderáció', 'Moderation'], modWeek: ['{n} eset az elmúlt 7 napban', '{n} cases in the last 7 days'], noCases: ['Még nincs moderációs eset.', 'No moderation cases yet.'],
   bump: ['Bump', 'Bump'], bumpNow: ['Most lehet bumpolni', 'You can bump now'], bumpIn: ['Következő bump {t} múlva', 'Next bump in {t}'],
   bumpTotal: ['Összesen {n} bump', '{n} bumps in total'], bumpLast: ['legutóbb: {name}', 'last: {name}'],
+  lanTitle: ['📱 Megnyitás másik eszközön', '📱 Open on another device'],
+  lanHint: ['Nyisd meg ezt a címet egy gépen vagy telefonon, ami ugyanarra a Wi-Fi-re csatlakozik, mint a bot telefonja. Ugyanez a jelszó kell.', 'Open this address on a computer or phone on the same Wi-Fi as the bot phone. Use the same password.'],
+  lanQr: ['Vagy olvasd be a QR kódot a másik telefonnal.', 'Or scan the QR code with the other phone.'],
+  lanNoIp: ['Nem találom a telefon címét. A telefon Wi-Fi beállításaiban, a hálózat adatainál nézd meg az IP-címet, és írd be így: http://IP-cím:{port}', 'I cannot find the phone address. Check the IP in the phone Wi-Fi settings (network details), and open: http://IP:{port}'],
+  lanOff: ['Most csak ezen a telefonon nyitható meg. Kapcsold be lent: „Más eszközről is elérhető”, ments, és indítsd újra a botot.', 'Right now it only opens on this phone. Turn on "Reachable from other devices", save and restart the bot.'],
+  lanOffOverview: ['Más eszközről most nem nyitható meg. Bekapcsolás: Általános oldal.', 'Not reachable from other devices right now. Turn it on: General page.'],
+  lanEnv: ['A .env fájl DASHBOARD_HOST sora felülírja ezt a kapcsolót.', 'The DASHBOARD_HOST line in .env overrides this switch.'],
+  copy: ['Másolás', 'Copy'], copied: ['Másolva ✓', 'Copied ✓'],
   floorsTitle: ['🏙️ Emeletek', '🏙️ Floors'], floorsEmpty: ['Még senki nem lépett szintet.', 'Nobody has levelled up yet.'], floorsLine: ['{n} tag lakik az emeleteken · 🎙️ {v} ember van most VC-ben', '{n} members live on the floors · 🎙️ {v} people in voice now'],
   floorsOff: ['A szintrendszer ki van kapcsolva.', 'The level system is off.'],
   appsTitle: ['📋 Jelentkezések', '📋 Applications'], appsPending: ['{n} lap vár elbírálásra', '{n} forms waiting for review'], appsNone: ['Nincs elbírálásra váró lap.', 'No forms waiting.'], appsTgf: ['🎤 TGF folyamatban:', '🎤 TGF in progress:'],
@@ -631,6 +640,7 @@ function renderField(field) {
       body = h('div', { class: 'field-head', style: 'margin:0' }, h('label', { class: 'toggle' }, h('input', { type: 'checkbox', role: 'switch', checked: Boolean(value), onchange: (e) => set(e.target.checked) }), h('span', {}, label)), revert);
       wrap.append(body);
       if (path === 'welcomeImage') wrap.append(welcomePreview());
+      if (path === 'dashboardLan') wrap.append(lanCard(false));
       break;
     case 'text':
       wrap.append(head(id), h('input', { id, type: 'text', value: value ?? '', maxlength: field.max || 200, oninput: (e) => set(e.target.value) }));
@@ -725,6 +735,32 @@ function skyline(stats) {
   return svg;
 }
 
+// Másik eszközről: a telefon helyi címe, másolás gombbal és QR kóddal.
+function lanCard(overviewMode) {
+  const lan = META.lan || { on: false, urls: [] };
+  const box = h('div', { class: 'panel pad lan' }, h('h3', {}, t('lanTitle')));
+  if (!lan.on) {
+    box.append(h('p', { class: 'hint' }, t(overviewMode ? 'lanOffOverview' : 'lanOff')));
+    if (lan.fromEnv) box.append(h('p', { class: 'hint' }, t('lanEnv')));
+    return box;
+  }
+  if (!lan.urls.length) { box.append(h('p', { class: 'hint' }, t('lanNoIp', { port: lan.port }))); return box; }
+  box.append(h('p', { class: 'hint' }, t('lanHint')));
+  lan.urls.forEach((url) => {
+    const btn = h('button', { class: 'btn ghost small', type: 'button' }, t('copy'));
+    btn.addEventListener('click', () => {
+      try { navigator.clipboard.writeText(url).then(() => { btn.textContent = t('copied'); }); } catch (e) { /* nincs vágólap */ }
+    });
+    box.append(h('div', { class: 'lan-row' }, h('code', { class: 'lan-url' }, url), btn));
+  });
+  if (overviewMode) return box;
+  const qr = h('img', { class: 'lan-qr', alt: 'QR', src: '/api/lan-qr?i=0', width: 160, height: 160 });
+  qr.addEventListener('error', () => qr.remove());
+  box.append(h('p', { class: 'hint', style: 'margin-top:10px' }, t('lanQr')), qr);
+  if (lan.fromEnv) box.append(h('p', { class: 'hint' }, t('lanEnv')));
+  return box;
+}
+
 // Kikapcsolt játékoknál a város tornyai az emeletek top 5 lakója: minél magasabb a szint, annál több ablak ég.
 const MEDALS = ['🥇', '🥈', '🥉', '4.', '5.'];
 function floorsSkyline(st) {
@@ -783,6 +819,7 @@ function overview() {
   else parts.push(h('p', { class: 'dim', style: 'margin-bottom:14px' }, playing ? t('playingNow', { n: playing }) : t('nobodyPlays')));
 
   const num = (value, label) => h('div', { class: 'number' }, h('b', {}, value === null || value === undefined ? '–' : String(value)), h('span', {}, label));
+  parts.push(lanCard(true));
   parts.push(h('div', { class: 'numbers' }, num(st.guild && st.guild.members, t('members')), num(st.guild && st.guild.online, t('online')), num(st.guild && st.guild.boosts, t('boosts')), num(st.version, t('version'))));
 
   const tk = st.tickets;
