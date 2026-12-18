@@ -1006,7 +1006,7 @@ function partnersView() {
 }
 
 // ---- Választók ----
-const KIND_PREFIX = { text: '# ', voice: '🔊 ', category: '📁 ' };
+const KIND_PREFIX = { text: '# ', voice: '🔊 ', category: '📁 ', forum: '💬 ' };
 function channelSelect(kind, current, onchange) {
   const list = META.guild.channels.filter((c) => !kind || kind === 'any' || c.kind === kind);
   const known = !current || list.some((c) => c.id === current);

@@ -1,6 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { ActivityType, Client, Events, GatewayIntentBits, MessageFlags } = require('discord.js');
+const { ActivityType, Client, Events, GatewayIntentBits, MessageFlags, Partials } = require('discord.js');
 const config = require('./src/config');
 const settings = require('./settings');
 const { errorMessage } = require('./src/utils');
@@ -38,6 +38,8 @@ for (const module of modules) (module.intents?.() ?? []).forEach((intent) => int
 
 const client = new Client({
   intents: [...intents],
+  // A privát üzenetekhez kell (pl. a partner szöveget privátban küldik).
+  partials: [Partials.Channel],
   presence: { activities: [{ name: settings.status, type: ActivityType.Watching }] },
 });
 // Sok modul figyeli ugyanazt az eseményt (pl. indulás), ez nem hiba: így nem ír felesleges figyelmeztetést.

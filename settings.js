@@ -27,8 +27,11 @@ module.exports = {
   // ===== Partnerrendszer =====
   partners: {
     enabled: true,
-    // Ide kerülnek ki az elfogadott partnerek
+    // Ide kerülnek ki az elfogadott partnerek (szöveges csatorna: partnerkártya; fórum: a partner saját szövege)
     channelId: '',
+    // Fórum csatorna (pl. 💰︱partners): elfogadás után a bot privátban elkéri a partner szöveget,
+    // és ide rakja ki új bejegyzésként, a szerver képével. Ha üres, és a channelId fórum, azt használja.
+    forumChannelId: '',
     // Ide jönnek az elbírálandó kérelmek. Ha üres, a napló csatornába.
     reviewChannelId: '',
     // Ezt a rangot kapja az elfogadott partner képviselője (nem kötelező)

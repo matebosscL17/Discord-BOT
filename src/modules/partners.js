@@ -1,6 +1,6 @@
 const {
-  ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags, ModalBuilder, PermissionFlagsBits,
-  SlashCommandBuilder, TextInputBuilder, TextInputStyle,
+  ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, Events, GatewayIntentBits,
+  MessageFlags, ModalBuilder, PermissionFlagsBits, SlashCommandBuilder, TextInputBuilder, TextInputStyle,
 } = require('discord.js');
 const config = require('../config');
 const settings = require('../../settings');
@@ -45,6 +45,14 @@ const tr = translator({
     join: 'Csatlakozás',
     partnerSince: 'Partner óta',
     dmAccepted: '🎉 A(z) **{name}** partnerkérelmedet elfogadtuk a(z) **{guild}** szerveren! Köszönjük!',
+    dmAskText: '🎉 **Elfogadtuk a(z) {name} partnerkérelmét a(z) {guild} szerveren!**\nKérlek, küldd el ide, ebbe a privát beszélgetésbe a **partner szövegedet** (a szervered hirdetését). A bot kirakja a partner csatornába, a szervered képével együtt.',
+    textPosted: '✅ Kész! A partner szöveged kikerült: {link}',
+    textTooShort: 'Ez túl rövid. Küldd el a teljes partner szöveget egy üzenetben.',
+    textExpired: 'Lejárt a 7 nap a partner szöveg elküldésére. Kérj új partnerséget a szerveren.',
+    textNoForum: 'Most nem tudom kirakni a szöveged, mert nincs beállítva a partner csatorna. Szóltam a csapatnak, próbáld újra később.',
+    textFailed: 'Hiba történt a kirakáskor. Próbáld újra kicsit később, vagy szólj a csapatnak.',
+    dmClosed: '<@{user}> (**{name}**) partnerségét elfogadtuk, de zárva vannak a privát üzenetei, így nem tudtam elkérni a partner szöveget. Kérd meg, hogy nyissa meg a privát üzeneteket, és írjon a botnak.',
+    logPosted: '🤝 Partner szöveg kirakva: {name}',
     dmRejected: 'A(z) **{name}** partnerkérelmedet sajnos elutasítottuk a(z) **{guild}** szerveren.',
     dmReason: 'Indok: {reason}',
     listTitle: '🤝 Partnereink ({count})',
@@ -92,6 +100,14 @@ const tr = translator({
     join: 'Join',
     partnerSince: 'Partner since',
     dmAccepted: '🎉 Your partner request for **{name}** was accepted on **{guild}**! Thank you!',
+    dmAskText: '🎉 **Your partner request for {name} was accepted on {guild}!**\nPlease send your **partner text** (your server ad) here, in this DM. The bot will post it in the partners channel, together with your server picture.',
+    textPosted: '✅ Done! Your partner text was posted: {link}',
+    textTooShort: 'That is too short. Send the full partner text in one message.',
+    textExpired: 'The 7 days to send your partner text are over. Please request a new partnership on the server.',
+    textNoForum: 'I cannot post your text right now because the partners channel is not set. I told the team, please try again later.',
+    textFailed: 'Something went wrong while posting. Please try again a bit later or tell the team.',
+    dmClosed: 'The partnership of <@{user}> (**{name}**) was accepted, but their DMs are closed, so I could not ask for the partner text. Ask them to open DMs and write to the bot.',
+    logPosted: '🤝 Partner text posted: {name}',
     dmRejected: 'Unfortunately your partner request for **{name}** was rejected on **{guild}**.',
     dmReason: 'Reason: {reason}',
     listTitle: '🤝 Our partners ({count})',
@@ -248,7 +264,8 @@ async function acceptRequest(guild, id, staffId, staffName) {
   const request = data.requests[id];
   if (!request) return 'gone';
   const channel = partnerSettings.channelId ? await guild.channels.fetch(partnerSettings.channelId).catch(() => null) : null;
-  if (!channel) return 'notSet';
+  const forum = await forumChannel(guild);
+  if (!channel && !forum) return 'notSet';
 
   // A partnerkártya a szerver nyelvén, mert mindenki látja.
   const T = tr.server;
@@ -262,7 +279,9 @@ async function acceptRequest(guild, id, staffId, staffName) {
   const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setLabel(T('join')).setEmoji({ name: '🔗' }).setStyle(ButtonStyle.Link).setURL(request.invite),
   );
-  const message = await channel.send({ embeds: [card], components: [row], allowedMentions: { parse: [] } });
+  // Szöveges csatornába rögtön kikerül a kártya. Fórum csatornába a partner saját szövege kerül, amit privátban küld.
+  const message = channel?.type === ChannelType.GuildText || channel?.type === ChannelType.GuildAnnouncement
+    ? await channel.send({ embeds: [card], components: [row], allowedMentions: { parse: [] } }).catch(() => null) : null;
 
   if (partnerSettings.roleId) {
     const member = await guild.members.fetch(request.userId).catch(() => null);
@@ -271,13 +290,24 @@ async function acceptRequest(guild, id, staffId, staffName) {
   data.partners.push({
     guildId: request.guildId, name: request.name, invite: request.invite, userId: request.userId,
     icon: request.icon, members: request.members, description: request.description,
-    messageId: message.id, channelId: channel.id, at: Date.now(),
+    messageId: message?.id ?? null, channelId: message ? channel.id : null, at: Date.now(),
   });
   delete data.requests[id];
+  // Privátban elkérjük a partner szöveget (7 napig várjuk).
+  if (forum) {
+    data.awaiting = data.awaiting ?? {};
+    data.awaiting[request.userId] = { guildId: request.guildId, until: Date.now() + 7 * 86400000 };
+  }
   save(data);
 
   await markReview(guild, request, tr.server('decidedAccepted', { user: staffId }).replace(/<@\d+>/, staffName), settings.successColor);
-  await notifyRequester(guild.client, request, [tr.as(request.lang)('dmAccepted', { name: request.name, guild: guild.name })]);
+  const askText = forum
+    ? [tr.as('hu')('dmAskText', { name: request.name, guild: guild.name }), '', tr.as('en')('dmAskText', { name: request.name, guild: guild.name }), '', '-# ⏳ 7 nap / 7 days']
+    : [tr.as(request.lang)('dmAccepted', { name: request.name, guild: guild.name })];
+  const delivered = await guild.client.users.send(request.userId, { content: askText.join('\n'), allowedMentions: { parse: [] } }).then(() => true).catch(() => false);
+  if (!delivered && forum) {
+    await sendLog(guild, { title: '⚠️ Partner: nem tudtam privát üzenetet küldeni', description: tr.server('dmClosed', { user: request.userId, name: request.name }), color: settings.warningColor });
+  }
   await sendLog(guild, {
     title: tr.server('logAccepted', { name: request.name }),
     description: tr.server('logBody', { user: request.userId, staff: staffId }),
@@ -309,8 +339,11 @@ async function removePartner(guild, guildId) {
   const data = load();
   const partner = data.partners.find((item) => item.guildId === guildId);
   if (!partner) return null;
-  const channel = await guild.channels.fetch(partner.channelId).catch(() => null);
-  await channel?.messages.delete(partner.messageId).catch(() => {});
+  if (partner.channelId && partner.messageId) {
+    const channel = await guild.channels.fetch(partner.channelId).catch(() => null);
+    await channel?.messages.delete(partner.messageId).catch(() => {});
+  }
+  if (partner.threadId) await guild.channels.delete(partner.threadId, 'Partner eltávolítva').catch(() => {});
   data.partners = data.partners.filter((item) => item !== partner);
   save(data);
   return partner;
@@ -329,7 +362,7 @@ async function accept(interaction, [id]) {
   const t = tr.user(interaction);
   if (!isStaff(interaction)) return void (await interaction.reply(ephemeral(t('staffOnly'))));
   if (!load().requests[id]) return void (await interaction.reply(ephemeral(t('gone'))));
-  if (!partnerSettings.channelId) return void (await interaction.reply(ephemeral(t('notSet'))));
+  if (!partnerSettings.channelId && !partnerSettings.forumChannelId) return void (await interaction.reply(ephemeral(t('notSet'))));
   await interaction.deferUpdate();
   const error = await acceptRequest(interaction.guild, id, interaction.user.id, interaction.user.username);
   if (error) await interaction.followUp(ephemeral(t(error))).catch(() => {});
@@ -376,7 +409,66 @@ async function remove(interaction) {
   await interaction.reply(ephemeral(t('removed', { name: partner?.name ?? found.name })));
 }
 
+// A partner fórum: a beállított fórum csatorna, vagy ha a partner csatorna maga is fórum, az.
+async function forumChannel(guild) {
+  for (const id of [partnerSettings.forumChannelId, partnerSettings.channelId]) {
+    if (!id) continue;
+    const channel = await guild.channels.fetch(id).catch(() => null);
+    if (channel?.type === ChannelType.GuildForum) return channel;
+  }
+  return null;
+}
+
+// A partner privátban elküldi a szövegét → a bot kirakja a fórumba, a szerver képével.
+async function onDirectMessage(message) {
+  if (message.author.bot || message.guild || message.channel.type !== ChannelType.DM) return;
+  const data = load();
+  const wait = data.awaiting?.[message.author.id];
+  if (!wait) return;
+  const both = (key, vars) => `🇭🇺 ${tr.as('hu')(key, vars)}\n🌐 ${tr.as('en')(key, vars)}`;
+  if (wait.until < Date.now()) {
+    delete data.awaiting[message.author.id];
+    save(data);
+    return void (await message.reply(both('textExpired')).catch(() => {}));
+  }
+  const text = message.content.trim();
+  if (text.length < 10) return void (await message.reply(both('textTooShort')).catch(() => {}));
+
+  const guild = message.client.guilds.cache.get(config.guildId);
+  const partner = data.partners.find((item) => item.guildId === wait.guildId);
+  const forum = guild ? await forumChannel(guild) : null;
+  if (!guild || !partner || !forum) return void (await message.reply(both('textNoForum')).catch(() => {}));
+
+  // Szöveg (ha nincs benne a meghívó, a végére tesszük), a szerver képe és a csatolt képek.
+  let content = text.includes(partner.invite.replace('https://', '')) ? text : `${text}\n\n${partner.invite}`;
+  const files = [];
+  if (partner.icon) files.push(new AttachmentBuilder(partner.icon.replace(/size=\d+/, 'size=512'), { name: 'szerver.png' }));
+  for (const attachment of [...message.attachments.values()].filter((a) => a.contentType?.startsWith('image/')).slice(0, 3)) {
+    files.push(new AttachmentBuilder(attachment.url, { name: attachment.name }));
+  }
+  const embeds = [];
+  if (content.length > 2000) {
+    embeds.push(new EmbedBuilder().setColor(settings.color).setDescription(content.slice(0, 4096)));
+    content = partner.invite;
+  }
+  const thread = await forum.threads.create({
+    name: partner.name.slice(0, 100),
+    message: { content, embeds, files, allowedMentions: { parse: [] } },
+    reason: 'Partner szöveg',
+  }).catch((error) => { console.error('Partner fórum hiba:', error.message); return null; });
+  if (!thread) return void (await message.reply(both('textFailed')).catch(() => {}));
+
+  partner.threadId = thread.id;
+  partner.text = text.slice(0, 4000);
+  delete data.awaiting[message.author.id];
+  save(data);
+  await message.reply(both('textPosted', { link: thread.url })).catch(() => {});
+  await sendLog(guild, { title: tr.server('logPosted', { name: partner.name }), description: `<#${thread.id}>`, color: settings.successColor });
+}
+
 module.exports = {
+  intents: () => [GatewayIntentBits.DirectMessages],
+  events: { [Events.MessageCreate]: onDirectMessage },
   commands: [
     named(new SlashCommandBuilder(), ['partner-panel', 'Post the partnership request panel'],
       ['partner-panel', 'Kirakja a partnerkérelem panelt'])
@@ -397,5 +489,5 @@ module.exports = {
     'partner:reject': showReject,
     'partner:reject-modal': reject,
   },
-  _internal: { inviteCode, load, acceptRequest, rejectRequest, removePartner, panelMessage },
+  _internal: { inviteCode, load, acceptRequest, rejectRequest, removePartner, panelMessage, onDirectMessage, forumChannel },
 };

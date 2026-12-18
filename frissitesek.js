@@ -5,6 +5,33 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.30.0',
+    cim: 'Partner szöveg privátban, kirakás a partner fórumba',
+    valtozasok: [
+      '+ Ha elfogadjuk a partnerségedet, a bot privátban (magyarul és angolul) elkéri a partner szövegedet',
+      '+ Amint elküldöd, a bot kirakja a partner fórumba új bejegyzésként, a szervered képével és a meghívóddal együtt',
+    ],
+    privatValtozasok: [
+      '+ Új beállítás: Partner fórum (pl. 💰︱partners). A vezérlőpulton a Partnerek → Beállítások fülön állítható',
+      '+ Ha a partnernek zárva vannak a privát üzenetei, a napló szól, hogy kérjétek meg, írjon a botnak',
+      '+ Partner eltávolításakor a fórum bejegyzése is törlődik',
+      '! A privát üzenetekhez a bot új engedélyt használ, ezért frissítés után indítsd újra',
+    ],
+    en: {
+      cim: 'Partner text by DM, posted to the partner forum',
+      valtozasok: [
+        '+ When your partnership is accepted, the bot asks for your partner text in a DM (in Hungarian and English)',
+        '+ As soon as you send it, the bot posts it in the partner forum as a new post, with your server picture and invite',
+      ],
+      privatValtozasok: [
+        '+ New setting: Partner forum (e.g. 💰︱partners). Set it on the dashboard under Partners → Settings',
+        '+ If the partner has DMs closed, the log tells you to ask them to message the bot',
+        '+ Removing a partner also deletes its forum post',
+        '! The bot uses a new permission for DMs, so restart it after updating',
+      ],
+    },
+  },
+  {
     verzio: '2.29.0',
     cim: 'Partnerek a vezérlőpulton + még durvább animációk',
     privatValtozasok: [

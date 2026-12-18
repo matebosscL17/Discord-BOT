@@ -32,6 +32,7 @@ const sections = [
       { path: 'bump.pingRoleId', type: 'role', label: ['Bump ping rang', 'Bump ping role'] },
       { path: 'invites.channelId', type: 'channel', kind: 'text', label: ['Meghívások csatorna', 'Invites channel'] },
       { path: 'partners.channelId', type: 'channel', kind: 'text', label: ['Partnerek csatorna', 'Partners channel'] },
+      { path: 'partners.forumChannelId', type: 'channel', kind: 'forum', label: ['Partner fórum (ide kerül a partner szövege a szerver képével)', 'Partner forum (partner text with the server picture)'] },
       { path: 'partners.reviewChannelId', type: 'channel', kind: 'text', label: ['Partnerkérelmek csatorna', 'Partner requests channel'] },
       { path: 'partners.roleId', type: 'role', label: ['Partner rang', 'Partner role'] },
       { path: 'partners.minMembers', type: 'number', min: 0, max: 1000000, label: ['Partner szerver minimum taglétszám', 'Partner server minimum members'] },

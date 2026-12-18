@@ -151,7 +151,7 @@ async function guildData(client) {
   if (!guild) return { name: '?', channels: [], roles: [] };
   const channels = await guild.channels.fetch().catch(() => guild.channels.cache);
   const kinds = {
-    [ChannelType.GuildText]: 'text', [ChannelType.GuildAnnouncement]: 'text', [ChannelType.GuildVoice]: 'voice', [ChannelType.GuildCategory]: 'category',
+    [ChannelType.GuildText]: 'text', [ChannelType.GuildAnnouncement]: 'text', [ChannelType.GuildVoice]: 'voice', [ChannelType.GuildCategory]: 'category', [ChannelType.GuildForum]: 'forum',
   };
   return {
     name: guild.name,
@@ -457,7 +457,7 @@ async function handleApi(req, res, client, path, url) {
     const nameOf = (id) => guild?.members.cache.get(id)?.displayName ?? null;
     return json(res, 200, {
       enabled: settings.partners?.enabled !== false,
-      channelSet: Boolean(settings.partners?.channelId),
+      channelSet: Boolean(settings.partners?.channelId || settings.partners?.forumChannelId),
       requests: Object.entries(data.requests ?? {}).map(([id, r]) => ({
         id, name: r.name, icon: r.icon, members: r.members, online: r.online, invite: r.invite,
         description: r.description, reason: r.reason, requester: nameOf(r.userId) ?? r.userId, at: r.at,
