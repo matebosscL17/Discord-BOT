@@ -230,6 +230,27 @@ module.exports = {
     },
   },
 
+  // ===== Shop =====
+  shop: {
+    // Ide kerülnek a rendelés kártyák a státusz gombokkal (csak a csapat lássa!)
+    ordersChannelId: '',
+    // Ide kerülnek a vevők csillagos értékelései (vouch)
+    vouchChannelId: '',
+    // Ők kezelhetik a rendeléseket (a tulajok és a support rang mindig)
+    staffRoleIds: [],
+    currency: 'Ft',
+    panelTitle: '🛍️ Penthouse Shop – árlista és készlet',
+    panelText: 'Rendeléshez nyiss ticketet! / Open a ticket to order!',
+    // Hűségpont: ennyi pont jár minden kész rendelés után
+    pointsPerOrder: 10,
+    // Mire lehet beváltani a pontokat (legfeljebb 5)
+    rewards: [
+      { cost: 50, label: '5% kedvezmény' },
+      { cost: 100, label: '10% kedvezmény' },
+      { cost: 250, label: '25% kedvezmény' },
+    ],
+  },
+
   // ===== Push értesítés a telefonra (ntfy app) =====
   // Telepítsd az ntfy appot, iratkozz fel egy egyedi témára (pl. penthouse-x7k2q9), és írd be ide.
   notify: {

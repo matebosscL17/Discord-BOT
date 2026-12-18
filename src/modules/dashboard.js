@@ -29,6 +29,7 @@ const moduleSwitch = require('../moduleSwitch');
 const { notify } = require('../notify');
 const phone = require('./phone');
 const automod = require('./automod');
+const shop = require('./shop');
 
 // Webes vezérlőpult. Bekapcsolás: a .env fájlba (vagy a hosting panelre) írd be a DASHBOARD_PASSWORD sort.
 // Telefonon a böngészőben: http://localhost:3000  (a port a DASHBOARD_PORT-tal állítható)
@@ -529,6 +530,11 @@ async function handleApi(req, res, client, path, url, by) {
       })),
     });
   }
+  if (req.method === 'GET' && path === '/api/shop') {
+    const guild = await client.guilds.fetch(config.guildId).catch(() => null);
+    const nameOf = (id) => guild?.members?.cache?.get(id)?.displayName ?? client.users?.cache?.get(id)?.username ?? id;
+    return json(res, 200, shop.summary(nameOf));
+  }
   if (req.method === 'GET' && path === '/api/phone') return json(res, 200, phone.status(client));
   if (req.method === 'GET' && path === '/api/automod') {
     const guild = await client.guilds.fetch(config.guildId).catch(() => null);
@@ -623,6 +629,41 @@ async function handleApi(req, res, client, path, url, by) {
     console.log('Vezérlőpult: MESSAGE CONTENT INTENT újrapróbálása, újraindítás...');
     setTimeout(() => process.exit(0), 800).unref?.();
     return undefined;
+  }
+  if (path === '/api/shop/products') {
+    const list = await shop.saveProducts(client, body.list);
+    if (!list) return json(res, 400, { error: 'invalid' });
+    return json(res, 200, { ok: true, list });
+  }
+  if (path === '/api/shop/order') {
+    if (!SNOWFLAKE.test(String(body.userId ?? ''))) return json(res, 400, { error: 'invalid' });
+    try {
+      const order = await shop.createOrder(client, { userId: String(body.userId), productId: String(body.productId ?? ''), qty: body.qty, note: String(body.note ?? '').slice(0, 500), by: 'dashboard' });
+      return json(res, 200, { ok: true, order });
+    } catch (error) {
+      return json(res, 400, { error: error.code ?? 'failed', left: error.left });
+    }
+  }
+  if (path === '/api/shop/status') {
+    try {
+      const order = await shop.setStatus(client, Number(body.id), String(body.status ?? ''), 'dashboard');
+      return json(res, 200, { ok: true, order });
+    } catch (error) {
+      return json(res, 400, { error: error.code ?? 'failed' });
+    }
+  }
+  if (path === '/api/shop/panel') {
+    if (!['price', 'wish'].includes(body.kind) || !SNOWFLAKE.test(String(body.channelId ?? ''))) return json(res, 400, { error: 'invalid' });
+    try { await shop.postPanel(client, body.kind, String(body.channelId)); } catch { return json(res, 400, { error: 'failed' }); }
+    return json(res, 200, { ok: true });
+  }
+  if (path === '/api/shop/wish/remove') {
+    await shop.removeWish(client, String(body.id ?? ''));
+    return json(res, 200, { ok: true });
+  }
+  if (path === '/api/shop/points') {
+    if (!SNOWFLAKE.test(String(body.userId ?? '')) || !Number.isFinite(Number(body.points))) return json(res, 400, { error: 'invalid' });
+    return json(res, 200, { ok: true, points: shop.adjustPoints(String(body.userId), { set: Number(body.points) }) });
   }
   if (path === '/api/commands') {
     const list = customCommands.validateList(body.list);

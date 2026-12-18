@@ -5,6 +5,39 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.35.0',
+    cim: 'Shop: rendeléskövető, vouch, készlet, kívánságlista, hűségpont',
+    valtozasok: [
+      '+ Rendeléskövető: a rendelésed állapotát privátban kapod (fizetésre vár → folyamatban → kész), és a /rendeles enyeim paranccsal bármikor megnézheted',
+      '+ Vouch: kész rendelés után csillagokkal értékelheted a vásárlást, és az értékelés kikerül a vouch csatornába',
+      '+ Készletjelző: a Limited-Drop termékeknél látod, hány darab maradt, és ha elfogy, ELFOGYOTT lesz',
+      '+ Kívánságlista: a /kivansag paranccsal felírhatod, mit szeretnél a shopban, és szavazhatsz a többiekre',
+      '+ Hűségpont: minden vásárlás után pont jár, amit a /pontok paranccsal kedvezményre válthatsz',
+    ],
+    privatValtozasok: [
+      '+ Új Shop oldal a vezérlőpulton: rendelések létrehozása és léptetése, termékek és készlet, értékelések, pontok, kívánságlista, panelek kirakása',
+      '+ /rendeles uj: a csapat rendelést rögzít egy tagnak, a rendelés kártya a státusz gombokkal a rendelések csatornába kerül',
+      '+ /shop: az árlista és készlet panel vagy a kívánságlista panel kirakása, ami magától frissül',
+      '! Állítsd be a vezérlőpulton: Shop → Beállítás → Rendelések csatorna és Vouch csatorna',
+    ],
+    en: {
+      cim: 'Shop: order tracking, vouches, stock, wishlist, loyalty points',
+      valtozasok: [
+        '+ Order tracking: you get your order status in DM (awaiting payment → in progress → done), and can check it any time with /order mine',
+        '+ Vouches: after a finished order you can rate it with stars, and the review is posted to the vouch channel',
+        '+ Stock display: Limited-Drop items show how many are left, and turn SOLD OUT when gone',
+        '+ Wishlist: add what you want in the shop with /wish and vote for others',
+        '+ Loyalty points: every purchase gives points you can redeem for discounts with /points',
+      ],
+      privatValtozasok: [
+        '+ New Shop page on the dashboard: create and move orders, products and stock, reviews, points, wishlist, post panels',
+        '+ /order new: the team records an order for a member, the order card with status buttons goes to the orders channel',
+        '+ /shop: post the price list and stock panel or the wishlist panel, which update by themselves',
+        '! Set on the dashboard: Shop → Settings → Orders channel and Vouch channel',
+      ],
+    },
+  },
+  {
     verzio: '2.34.0',
     cim: 'Automod, push értesítések és modul kapcsolók',
     valtozasok: [

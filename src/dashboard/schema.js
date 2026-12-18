@@ -1,5 +1,6 @@
 // A vezérlőpulton állítható beállítások. Minden mező: path (a settings.js-beli útvonal), type, label [hu, en].
-// Típusok: text, textarea, number, bool, select, channel, channels, role, roles, list, rewards, counters
+// Típusok: text, textarea, number, bool, select, channel, channels, role, roles, list, rewards, counters, pointrewards
+// hidden: true = nem külön menüpont, hanem a "page" oldalon jelenik meg.
 // live: true = a szakasz beállításai mentés után azonnal, újraindítás nélkül életbe lépnek.
 const sections = [
   {
@@ -121,6 +122,24 @@ const sections = [
     ],
   },
   {
+    // A Shop oldal Beállítások fülén jelenik meg (nem külön menüpont).
+    id: 'shop',
+    label: ['🛍️ Shop', '🛍️ Shop'],
+    live: true,
+    hidden: true,
+    page: 'shop',
+    fields: [
+      { path: 'shop.ordersChannelId', type: 'channel', kind: 'text', label: ['Rendelések csatorna (csak a csapat lássa!) – ide jönnek a rendelés kártyák', 'Orders channel (team only!) – order cards go here'] },
+      { path: 'shop.vouchChannelId', type: 'channel', kind: 'text', label: ['Vouch csatorna – ide jönnek a csillagos értékelések', 'Vouch channel – star reviews go here'] },
+      { path: 'shop.staffRoleIds', type: 'roles', label: ['Ezek a rangok kezelhetik a rendeléseket (a tulajok és a support mindig)', 'These roles can manage orders (owners and support always)'] },
+      { path: 'shop.currency', type: 'text', max: 12, label: ['Pénznem (pl. Ft, Robux, €)', 'Currency (e.g. Ft, Robux, €)'] },
+      { path: 'shop.panelTitle', type: 'text', max: 200, label: ['Árlista panel címe', 'Price list panel title'] },
+      { path: 'shop.panelText', type: 'textarea', max: 1000, label: ['Árlista panel szövege', 'Price list panel text'] },
+      { path: 'shop.pointsPerOrder', type: 'number', min: 0, max: 100000, label: ['Hűségpont minden kész rendelés után', 'Loyalty points per finished order'] },
+      { path: 'shop.rewards', type: 'pointrewards', label: ['Mire váltható a pont (legfeljebb 5)', 'What points can be redeemed for (max 5)'] },
+    ],
+  },
+  {
     id: 'notify',
     label: ['🔔 Értesítések és telefon', '🔔 Notifications and phone'],
     live: true,
@@ -208,6 +227,10 @@ function validate(field, value) {
       if (!Array.isArray(value)) return null;
       return value.filter((item) => SNOWFLAKE.test(String(item?.roleId)) && Number(item?.count) > 0)
         .map((item) => ({ count: Math.min(100000, Math.round(Number(item.count))), roleId: String(item.roleId) })).slice(0, 20);
+    case 'pointrewards':
+      if (!Array.isArray(value)) return null;
+      return value.filter((item) => Number(item?.cost) > 0 && typeof item?.label === 'string' && item.label.trim())
+        .map((item) => ({ cost: Math.min(1000000, Math.round(Number(item.cost))), label: clean(item.label, 60).trim() })).slice(0, 5);
     case 'counters':
       if (!Array.isArray(value)) return null;
       return value.filter((item) => SNOWFLAKE.test(String(item?.channelId)) && typeof item?.template === 'string' && item.template.trim())

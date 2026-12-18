@@ -428,6 +428,39 @@ a.btn{text-decoration:none}
 .btn,.dock button,.side nav button,.chip,.ptabs button{position:relative;overflow:hidden}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}.pcard{animation:none!important}}
 
+/* ===== 2.35.0: shop ===== */
+.stabs button{padding:9px 4px}.stabs .tl{font-size:13px}
+@media (max-width:560px){.stabs .tl{display:none}.stabs button span[aria-hidden]{font-size:18px}}
+.shopstats .number b{font-size:clamp(22px,6.5vw,34px)}
+.ocard header{display:flex;align-items:center;gap:12px}
+.onum{flex:none;min-width:54px;height:54px;padding:0 8px;display:grid;place-items:center;border-radius:18px;font-weight:800;font-size:17px;background:var(--grad);color:#fff;box-shadow:0 8px 22px rgba(124,58,237,.45)}
+.ocard.st-done .onum{background:linear-gradient(135deg,#22c55e,#14b8a6)}.ocard.st-cancelled{opacity:.6}.ocard.st-cancelled .onum{background:#555}
+.ocard.st-waiting .onum{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+.ostars{margin-left:auto;font-size:13px;white-space:nowrap}
+.osteps{display:flex;gap:6px;margin:14px 0 4px;position:relative}
+.osteps span{flex:1;display:grid;justify-items:center;gap:4px;padding:8px 4px;border-radius:16px;background:rgba(255,255,255,.05);font-size:20px;opacity:.45;transition:opacity .4s,transform .4s var(--spring),background .4s}
+.osteps span small{font-size:11.5px;font-weight:700;text-align:center}
+.osteps span.past{opacity:.85;background:rgba(82,201,142,.14)}
+.osteps span.now{opacity:1;background:linear-gradient(180deg,rgba(168,85,247,.35),rgba(34,211,238,.18));box-shadow:0 0 0 1px rgba(168,85,247,.5),0 8px 22px rgba(124,58,237,.35);animation:nowPulse 2.4s ease-in-out infinite}
+.ocard.st-done .osteps span.now{background:linear-gradient(180deg,rgba(34,197,94,.35),rgba(20,184,166,.18));box-shadow:0 0 0 1px rgba(34,197,94,.5);animation:none}
+.osteps.cancelled span{opacity:.3;text-decoration:line-through}
+@keyframes nowPulse{50%{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(168,85,247,.7),0 12px 28px rgba(124,58,237,.5)}}
+.newwrap{margin-bottom:14px}.newwrap>summary{list-style:none;display:inline-flex;cursor:pointer}.newwrap>summary::-webkit-details-marker{display:none}
+.newwrap[open]>summary{margin-bottom:12px}.newo{display:grid;gap:10px}
+.item.prod .head{flex-wrap:wrap}.prodname{display:flex;gap:8px;flex:1;min-width:200px}.prodname .emo{width:58px;text-align:center;font-size:20px;flex:none}
+.sbadge{font-size:12.5px;font-weight:800;padding:5px 10px;border-radius:999px;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.4);white-space:nowrap}
+.sbadge.hot{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.55);animation:hot 1.8s ease-in-out infinite}
+.sbadge.out{background:rgba(240,106,120,.18);border-color:rgba(240,106,120,.6);color:#ffb3bc}.sbadge.ok{background:rgba(82,201,142,.14);border-color:rgba(82,201,142,.45)}
+@keyframes hot{50%{box-shadow:0 0 14px rgba(245,158,11,.55)}}
+.stepper{display:flex;gap:6px;align-items:center}.stepper input{text-align:center;margin:0}
+.vbig{display:flex;align-items:center;gap:16px;margin:8px 0 14px}.vbig>b{font-size:52px;line-height:1;background:linear-gradient(135deg,#fde047,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vstars{font-size:20px;display:block}
+.wishes{display:grid;gap:12px}.wish{display:grid;gap:6px;animation:flipIn .7s var(--spring) both;animation-delay:calc(var(--i,0)*60ms)}
+.wtop{display:flex;align-items:center;gap:10px}.wtop b{flex:1}
+.wbar{height:10px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}.wbar i{display:block;height:100%;border-radius:inherit;background:var(--grad);box-shadow:0 0 12px rgba(168,85,247,.6);animation:grow 1s var(--spring) both}
+@keyframes grow{from{width:0!important}}
+@media (prefers-reduced-motion:reduce){.osteps span.now,.sbadge.hot,.wish,.wbar i{animation:none}}
+
 /* ===== 2.34.0: modulok, változásnapló, telefon ===== */
 .modgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .item.mod{display:flex;align-items:center;gap:14px;margin:0;cursor:pointer;transition:opacity .3s,filter .3s,transform .35s var(--spring)}
@@ -735,6 +768,29 @@ const T = {
   netTitle: ['Kapcsolat', 'Connection'], netTypes: [{ wifi: '📶 Wi-Fi', mobile: '📡 Mobilnet', unknown: '❔ Ismeretlen' }, { wifi: '📶 Wi-Fi', mobile: '📡 Mobile data', unknown: '❔ Unknown' }],
   netDrops: ['{n} kapcsolatszakadás az elmúlt 24 órában', '{n} disconnects in the last 24 hours'], netStable: ['Stabil kapcsolat az elmúlt 24 órában ✓', 'Stable connection in the last 24 hours ✓'],
   pingLine: ['{n} ms válaszidő', '{n} ms latency'],
+  // --- 2.35.0: shop ---
+  shopNav: ['Shop', 'Shop'], shopSub: ['Rendelések, készlet, vouch, pontok', 'Orders, stock, vouches, points'],
+  sTabOrders: ['Rendelések', 'Orders'], sTabProducts: ['Termékek', 'Products'], sTabVouch: ['Vouch & pont', 'Vouch & points'], sTabWish: ['Kívánság', 'Wishes'], sTabSet: ['Beállítás', 'Settings'],
+  sWaiting: ['fizetésre vár', 'awaiting payment'], sProgress: ['folyamatban', 'in progress'], sWeek: ['kész a héten', 'done this week'], sStars: ['átlag értékelés', 'average rating'],
+  sStatus: [{ waiting: 'Fizetésre vár', progress: 'Folyamatban', done: 'Kész', cancelled: 'Törölve' }, { waiting: 'Awaiting payment', progress: 'In progress', done: 'Done', cancelled: 'Cancelled' }],
+  sActive: ['Aktív', 'Active'], sDone: ['Kész', 'Done'], sAll: ['Mind', 'All'],
+  sNoOrders: ['Nincs rendelés ebben a nézetben.', 'No orders in this view.'],
+  sNew: ['+ Új rendelés', '+ New order'], sBuyer: ['Vevő (keresd a nevét)', 'Buyer (search the name)'], sProduct: ['Termék', 'Product'], sQty: ['Darab', 'Amount'], sNote: ['Megjegyzés (pl. Roblox név, méret)', 'Note (e.g. Roblox name, size)'],
+  sCreate: ['Rendelés létrehozása', 'Create order'], sCreated: ['Rendelés #{id} létrehozva, a vevő privátban értesítve.', 'Order #{id} created, the buyer got a DM.'], sCreatedNoDm: ['Rendelés #{id} létrehozva (a vevő privátja zárva).', 'Order #{id} created (buyer DMs are closed).'],
+  sPickBuyer: ['Válassz vevőt és terméket.', 'Pick a buyer and a product.'], sSoldOut: ['Ebből nincs elég (maradt: {n}).', 'Not enough left ({n}).'], sNoProducts: ['Előbb vegyél fel termékeket a Termékek fülön.', 'Add products on the Products tab first.'],
+  sMoved: ['#{id} → {s}', '#{id} → {s}'], sCancelSure: ['Biztos törlöd?', 'Cancel for sure?'],
+  sProdIntro: ['A készletnél hagyd üresen, ha korlátlan. Limited termékeknél a panel mutatja, hány darab maradt, és 0-nál magától ELFOGYOTT lesz. Mentés után a kirakott árlista panel azonnal frissül.', 'Leave stock empty for unlimited. Limited items show how many are left on the panel and turn SOLD OUT at 0. The posted price list updates right after saving.'],
+  sName: ['Név', 'Name'], sPrice: ['Ár', 'Price'], sStock: ['Készlet (üres = korlátlan)', 'Stock (empty = unlimited)'], sLimited: ['🔥 Limited-Drop', '🔥 Limited drop'], sHidden: ['Rejtett (nem látszik a panelen)', 'Hidden (not on the panel)'], sDesc: ['Rövid leírás (nem kötelező)', 'Short description (optional)'],
+  sAddProduct: ['Új termék', 'New product'], sSaveProducts: ['Termékek mentése', 'Save products'], sNoProd: ['Még nincs termék. Az első legyen mondjuk Robux!', 'No products yet. Start with Robux, for example!'],
+  sSoldOutBadge: ['ELFOGYOTT', 'SOLD OUT'], sLeft: ['{n} db maradt', '{n} left'], sUnlimited: ['korlátlan', 'unlimited'],
+  sVouchTitle: ['⭐ Értékelések', '⭐ Reviews'], sVouchNone: ['Még nincs értékelés. Kész rendelés után a vevő privátban kap csillagokat.', 'No reviews yet. After a finished order the buyer gets stars in DM.'], sVouchCount: ['{n} értékelés', '{n} reviews'],
+  sPointsTitle: ['🎖️ Hűségpontok', '🎖️ Loyalty points'], sPointsNone: ['Még senkinek nincs pontja.', 'Nobody has points yet.'], sPointsSave: ['Mentés', 'Save'], sPointsSaved: ['Pontok frissítve', 'Points updated'],
+  sRedeems: ['🎟️ Legutóbbi beváltások', '🎟️ Recent redeems'],
+  sWishIntro: ['A tagok a /kivansag paranccsal vagy a kívánságlista panellel írhatnak fel termékeket, és szavazhatnak.', 'Members add items and vote with /wish or the wishlist panel.'], sWishNone: ['Még üres a kívánságlista.', 'The wishlist is empty.'], sVotes: ['{n} szavazat', '{n} votes'],
+  sPanels: ['🚀 Panelek kirakása', '🚀 Post panels'], sPanelPrice: ['Árlista és készlet panel', 'Price list and stock panel'], sPanelWish: ['Kívánságlista panel', 'Wishlist panel'], sPanelPost: ['Kirakás', 'Post'], sPanelOk: ['A panel kikerült, és magától frissül!', 'Posted, and it updates by itself!'],
+  sPanelHint: ['A panel magától frissül, ha változik a készlet vagy a kívánságlista. Ha újra kirakod, a régit a bot törli.', 'The panel updates itself when stock or the wishlist changes. Posting again deletes the old one.'],
+  sPanelAt: ['Most itt van:', 'Currently in:'],
+  rwCost: ['Pont', 'Points'], rwLabel: ['Jutalom, pl. 10% kedvezmény', 'Reward, e.g. 10% off'], rwHint: ['A tagok a /pontok paranccsal váltják be, és kapnak egy kódot, amit rendeléskor megmutatnak.', 'Members redeem with /points and get a code to show when ordering.'],
   caseNames: [{ kick: 'Kirúgás', ban: 'Kitiltás', unban: 'Feloldás', mute: 'Némítás', autoMute: 'Auto némítás', unmute: 'Némítás vége', warn: 'Figyelmeztetés' },
     { kick: 'Kick', ban: 'Ban', unban: 'Unban', mute: 'Timeout', autoMute: 'Auto timeout', unmute: 'Timeout removed', warn: 'Warning' }],
 };
@@ -804,7 +860,7 @@ function animateIn(main) {
 }
 
 // Lebegő dokk telefonon: a leggyakoribb oldalak egy érintésre.
-const DOCK = [['overview', '🌃', 'Áttekintő', 'Overview'], ['general', '⚙️', 'Általános', 'General'], ['levels', '🏙️', 'Emeletek', 'Floors'], ['applications', '📋', 'Lapok', 'Forms'], ['partners', '🤝', 'Partner', 'Partners'], ['menu', '☰', 'Menü', 'Menu']];
+const DOCK = [['overview', '🌃', 'Áttekintő', 'Overview'], ['shop', '🛍️', 'Shop', 'Shop'], ['automod', '🧹', 'Automod', 'Automod'], ['applications', '📋', 'Lapok', 'Forms'], ['partners', '🤝', 'Partner', 'Partners'], ['menu', '☰', 'Menü', 'Menu']];
 
 // Konfetti sikeres mentéskor.
 function confetti() {
@@ -1146,6 +1202,19 @@ function renderField(field) {
           (KIND_PREFIX[c.kind] || '') + c.name);
         return chip;
       })));
+      break;
+    }
+    case 'pointrewards': {
+      const rows = h('div', { class: 'rows' });
+      const draw = () => rows.replaceChildren(...(VALUES[path] || []).map((item, index) => {
+        const update = (patch) => { const list = VALUES[path].map((x) => ({ ...x })); list[index] = { ...list[index], ...patch }; set(list); };
+        return h('div', { class: 'row' },
+          h('input', { type: 'number', min: 1, inputmode: 'numeric', value: item.cost, 'aria-label': t('rwCost'), placeholder: t('rwCost'), style: 'max-width:110px', oninput: (e) => update({ cost: Number(e.target.value) }) }),
+          h('input', { type: 'text', maxlength: 60, value: item.label, 'aria-label': t('rwLabel'), placeholder: t('rwLabel'), oninput: (e) => update({ label: e.target.value }) }),
+          h('button', { class: 'btn ghost small', type: 'button', onclick: () => { const list = [...VALUES[path]]; list.splice(index, 1); set(list); draw(); } }, t('remove')));
+      }));
+      draw();
+      wrap.append(head(), rows, h('div', { class: 'actions' }, h('button', { class: 'btn ghost small', type: 'button', onclick: () => { if ((VALUES[path] || []).length >= 5) return; set([...(VALUES[path] || []), { cost: 100, label: '' }]); draw(); } }, '+ ' + t('add'))), h('p', { class: 'hint' }, t('rwHint')));
       break;
     }
     case 'list':
@@ -1603,6 +1672,182 @@ function logsView() {
   return h('div', {}, h('div', { class: 'actions', style: 'margin:0 0 12px' }, seg), box);
 }
 
+// ---- Shop ----
+const STATUS_ICON = { waiting: '💳', progress: '⚙️', done: '✅', cancelled: '✖️' };
+let SHOP_TAB = 'orders';
+function shopView(focusPath) {
+  const root = h('div', { class: 'pview shop' });
+  let data = null; let filter = 'active';
+  if (focusPath) SHOP_TAB = 'set';
+  const money = (n, cur) => Number(n || 0).toLocaleString('hu-HU') + ' ' + (cur || (data && data.currency) || '');
+  const tile = (v, label, ico) => h('div', { class: 'number' }, h('i', { 'aria-hidden': 'true' }, ico), h('b', {}, String(v)), h('span', {}, label));
+  async function load() {
+    try { data = await api('/api/shop'); } catch (e) { root.replaceChildren(h('div', { class: 'note bad' }, t('error'))); return; }
+    draw();
+  }
+  function stats() {
+    return h('div', { class: 'numbers pstats shopstats' }, tile(data.counts.waiting, t('sWaiting'), '💳'), tile(data.counts.progress, t('sProgress'), '⚙️'),
+      tile(data.vouches.count ? data.vouches.avg.toFixed(1) : '–', t('sStars'), '⭐'));
+  }
+  function steps(status) {
+    const order = ['waiting', 'progress', 'done'];
+    const at = order.indexOf(status);
+    return h('div', { class: 'osteps' + (status === 'cancelled' ? ' cancelled' : '') }, order.map((st, i) => h('span', { class: i < at ? 'past' : i === at ? 'now' : '' }, STATUS_ICON[st], h('small', {}, T.sStatus[LANG][st]))));
+  }
+  function orderCard(o, i) {
+    const card = h('article', { class: 'pcard ocard st-' + o.status, style: '--i:' + i });
+    const move = async (status, btn) => {
+      btn.disabled = true;
+      try { await api('/api/shop/status', { id: o.id, status }); toast(t('sMoved', { id: o.id, s: T.sStatus[LANG][status] })); if (status === 'done') confetti(); load(); } catch (e) { btn.disabled = false; toast(t('error'), true); }
+    };
+    const btns = [];
+    if (o.status === 'waiting') btns.push(['progress', '⚙️ ' + T.sStatus[LANG].progress, 'btn']);
+    if (o.status === 'waiting' || o.status === 'progress') btns.push(['done', '✅ ' + T.sStatus[LANG].done, 'btn']);
+    if (o.status !== 'done' && o.status !== 'cancelled') btns.push(['cancelled', '✖️', 'btn danger small']);
+    let armed = null;
+    card.append(
+      h('header', {}, h('span', { class: 'onum' }, '#' + o.id), h('div', { class: 'pmeta' }, h('h3', {}, (o.emoji ? o.emoji + ' ' : '') + o.name + ' ×' + o.qty), h('div', { class: 'pchips' }, h('span', {}, '👤 ' + o.buyer), o.total ? h('span', {}, '💰 ' + money(o.total, o.currency)) : null, h('span', {}, '⏱️ ' + duration(Date.now() - o.createdAt)))),
+        o.vouch ? h('span', { class: 'ostars', title: o.vouch.text || '' }, '⭐'.repeat(o.vouch.stars)) : null),
+      steps(o.status),
+      o.note ? h('p', { class: 'hint' }, '📝 ' + o.note) : null,
+      btns.length ? h('div', { class: 'actions' }, btns.map(([st, label, cls]) => {
+        const b = h('button', { class: cls, type: 'button', onclick: () => {
+          if (st === 'cancelled' && !armed) { b.textContent = t('sCancelSure'); armed = setTimeout(() => { armed = null; b.textContent = '✖️'; }, 3000); return; }
+          move(st, b);
+        } }, label);
+        return b;
+      })) : null);
+    return card;
+  }
+  function newOrderForm() {
+    const state = { userId: '', productId: '', qty: 1, note: '' };
+    const box = h('div', { class: 'pcard newo' });
+    if (!data.products.length) { box.append(h('p', { class: 'hint' }, t('sNoProducts'))); return box; }
+    const picked = h('div', { class: 'people' });
+    let timer = null;
+    const search = h('input', { type: 'search', placeholder: t('sBuyer'), 'aria-label': t('sBuyer'), autocomplete: 'off', oninput: (e) => {
+      clearTimeout(timer); const q = e.target.value.trim(); state.userId = '';
+      timer = setTimeout(async () => {
+        if (!q) { picked.replaceChildren(); return; }
+        try {
+          const { list } = await api('/api/members?q=' + encodeURIComponent(q));
+          picked.replaceChildren(...list.slice(0, 6).map((m) => h('button', { class: 'person', type: 'button', onclick: () => { state.userId = m.id; search.value = m.name; picked.replaceChildren(h('span', { class: 'chip on' }, '✓ ' + m.name)); } },
+            m.avatar ? h('img', { src: m.avatar, alt: '' }) : h('div', { class: 'pf' }), h('span', {}, m.name, h('small', {}, '@' + m.username)))));
+        } catch (err) { /* semmi */ }
+      }, 300);
+    } });
+    const prod = h('select', { 'aria-label': t('sProduct'), onchange: (e) => { state.productId = e.target.value; } }, h('option', { value: '' }, t('sProduct') + '…'),
+      data.products.filter((p) => p.left !== 0).map((p) => h('option', { value: p.id }, (p.emoji ? p.emoji + ' ' : '') + p.name + (p.price ? ' · ' + money(p.price, p.currency) : '') + (p.left !== null ? ' · ' + t('sLeft', { n: p.left }) : ''))));
+    const btn = h('button', { class: 'btn', type: 'button', onclick: async () => {
+      if (!state.userId || !state.productId) { toast(t('sPickBuyer'), true); return; }
+      btn.disabled = true;
+      try {
+        const r = await api('/api/shop/order', state);
+        toast(t(r.order.dmOk === false ? 'sCreatedNoDm' : 'sCreated', { id: r.order.id })); confetti(); filter = 'active'; load();
+      } catch (e) { btn.disabled = false; toast(e.data && e.data.error === 'soldOut' ? t('sSoldOut', { n: e.data.left }) : t('error'), true); }
+    } }, '🧾 ' + t('sCreate'));
+    box.append(h('h3', {}, t('sNew')), search, picked,
+      h('div', { class: 'two' }, prod, h('input', { type: 'number', min: 1, max: 999, value: 1, inputmode: 'numeric', 'aria-label': t('sQty'), placeholder: t('sQty'), oninput: (e) => { state.qty = Number(e.target.value) || 1; } })),
+      h('input', { type: 'text', maxlength: 500, placeholder: t('sNote'), 'aria-label': t('sNote'), oninput: (e) => { state.note = e.target.value; } }),
+      h('div', { class: 'actions', style: 'margin:0' }, btn));
+    return box;
+  }
+  function ordersTab() {
+    const list = data.orders.filter((o) => (filter === 'all' ? true : filter === 'done' ? (o.status === 'done' || o.status === 'cancelled') : (o.status === 'waiting' || o.status === 'progress')));
+    const seg = h('div', { class: 'seg' }, [['active', t('sActive')], ['done', t('sDone')], ['all', t('sAll')]].map(([id, label]) => h('button', { type: 'button', class: filter === id ? 'on' : '', onclick: () => { filter = id; draw(); } }, label)));
+    const formWrap = h('details', { class: 'newwrap' }, h('summary', { class: 'btn' }, t('sNew')), newOrderForm());
+    return h('div', {}, h('div', { class: 'actions', style: 'margin:0 0 12px;justify-content:space-between' }, seg), formWrap,
+      list.length ? h('div', { class: 'pgrid' }, list.map(orderCard)) : h('div', { class: 'pempty' }, h('b', {}, '🧾'), h('p', {}, t('sNoOrders'))));
+  }
+  function productsTab() {
+    let list = data.products.map((p) => ({ ...p, stock: p.stock === null ? '' : p.stock }));
+    const box = h('div');
+    const saveBtn = h('button', { class: 'btn', type: 'button', onclick: async () => {
+      saveBtn.disabled = true;
+      try { await api('/api/shop/products', { list: list.map((p) => ({ ...p, stock: p.stock === '' ? null : Number(p.stock) })) }); toast(t('saved')); confetti(); load(); } catch (e) { saveBtn.disabled = false; toast(t('error'), true); }
+    } }, '💾 ' + t('sSaveProducts'));
+    const badge = (p) => {
+      const left = p.stock === '' || p.stock === null ? null : Number(p.stock);
+      if (left === 0) return h('span', { class: 'sbadge out' }, '❌ ' + t('sSoldOutBadge'));
+      if (left !== null) return h('span', { class: 'sbadge' + (p.limited ? ' hot' : '') }, (p.limited ? '🔥 ' : '📦 ') + t('sLeft', { n: left }));
+      return h('span', { class: 'sbadge ok' }, '∞ ' + t('sUnlimited'));
+    };
+    const draw2 = () => box.replaceChildren(...(list.length ? list.map((p, i) => {
+      const badgeSlot = h('span', {}, badge(p));
+      const upd = (patch) => { Object.assign(list[i], patch); badgeSlot.replaceChildren(badge(list[i])); };
+      const stockIn = h('input', { type: 'number', min: 0, inputmode: 'numeric', value: p.stock, placeholder: '∞', 'aria-label': t('sStock'), oninput: (e) => upd({ stock: e.target.value === '' ? '' : Number(e.target.value) }) });
+      const step = (d) => { const cur = p.stock === '' ? 0 : Number(p.stock); const next = Math.max(0, cur + d); stockIn.value = next; upd({ stock: next }); };
+      return h('div', { class: 'item prod', style: '--i:' + i },
+        h('div', { class: 'head' }, h('div', { class: 'prodname' }, h('input', { type: 'text', value: p.emoji, maxlength: 16, placeholder: '🛍️', 'aria-label': 'Emoji', class: 'emo', oninput: (e) => upd({ emoji: e.target.value }) }),
+          h('input', { type: 'text', value: p.name, maxlength: 80, placeholder: t('sName'), 'aria-label': t('sName'), oninput: (e) => upd({ name: e.target.value }) })), badgeSlot,
+          h('button', { class: 'btn danger small', type: 'button', onclick: () => { list.splice(i, 1); draw2(); } }, t('remove'))),
+        h('div', { class: 'two' },
+          h('label', {}, h('span', { class: 'hint', style: 'display:block;margin:0 0 4px' }, t('sPrice') + ' (' + data.currency + ')'), h('input', { type: 'number', min: 0, inputmode: 'numeric', value: p.price || '', 'aria-label': t('sPrice'), oninput: (e) => upd({ price: Number(e.target.value) || 0 }) })),
+          h('label', {}, h('span', { class: 'hint', style: 'display:block;margin:0 0 4px' }, t('sStock')), h('div', { class: 'stepper' }, h('button', { class: 'btn ghost small', type: 'button', onclick: () => step(-1) }, '−'), stockIn, h('button', { class: 'btn ghost small', type: 'button', onclick: () => step(1) }, '+')))),
+        h('input', { type: 'text', value: p.description || '', maxlength: 200, placeholder: t('sDesc'), 'aria-label': t('sDesc'), oninput: (e) => upd({ description: e.target.value }) }),
+        h('div', { class: 'chips' },
+          h('label', { class: 'toggle' }, h('input', { type: 'checkbox', role: 'switch', checked: p.limited, onchange: (e) => upd({ limited: e.target.checked }) }), h('span', {}, t('sLimited'))),
+          h('label', { class: 'toggle' }, h('input', { type: 'checkbox', role: 'switch', checked: p.hidden, onchange: (e) => upd({ hidden: e.target.checked }) }), h('span', {}, t('sHidden')))));
+    }) : [h('div', { class: 'pempty' }, h('b', {}, '📦'), h('p', {}, t('sNoProd')))]));
+    draw2();
+    return h('div', {}, h('div', { class: 'note calm' }, t('sProdIntro')), box,
+      h('div', { class: 'actions' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => { list.push({ id: '', emoji: '', name: '', price: 0, stock: '', limited: false, hidden: false, description: '' }); draw2(); const inp = box.lastElementChild && box.lastElementChild.querySelectorAll('input')[1]; if (inp) inp.focus(); } }, '+ ' + t('sAddProduct')), saveBtn));
+  }
+  function vouchTab() {
+    const v = data.vouches;
+    const dist = h('div', { class: 'vbig' }, h('b', {}, v.count ? v.avg.toFixed(1) : '–'), h('div', {}, h('span', { class: 'vstars' }, '⭐'.repeat(Math.round(v.avg || 0)) + '☆'.repeat(5 - Math.round(v.avg || 0))), h('small', { class: 'dim' }, t('sVouchCount', { n: v.count }))));
+    const vouchPanel = h('div', { class: 'panel pad' }, h('h3', {}, t('sVouchTitle')), dist,
+      v.recent.length ? h('ul', { class: 'list' }, v.recent.map((x) => h('li', {}, '⭐'.repeat(x.stars), h('span', {}, x.buyer + (x.text ? ' – „' + x.text.slice(0, 80) + '”' : '')), h('span', { class: 'dim' }, duration(Date.now() - x.time))))) : h('p', { class: 'hint' }, t('sVouchNone')));
+    const pointsPanel = h('div', { class: 'panel pad' }, h('h3', {}, t('sPointsTitle')),
+      data.points.length ? h('ul', { class: 'list' }, data.points.map((p) => {
+        const input = h('input', { type: 'number', min: 0, value: p.points, inputmode: 'numeric', 'aria-label': p.name, style: 'width:90px;margin:0' });
+        const b = h('button', { class: 'btn ghost small', type: 'button', onclick: async () => { b.disabled = true; try { await api('/api/shop/points', { userId: p.id, points: Number(input.value) }); toast(t('sPointsSaved')); } catch (e) { toast(t('error'), true); } b.disabled = false; } }, t('sPointsSave'));
+        return h('li', {}, '🎖️', h('span', {}, p.name), h('span', { class: 'dim', style: 'display:flex;gap:6px;align-items:center' }, input, b));
+      })) : h('p', { class: 'hint' }, t('sPointsNone')),
+      data.redeems.length ? [h('h4', { style: 'margin-top:14px' }, t('sRedeems')), h('ul', { class: 'list' }, data.redeems.map((r) => h('li', {}, '🎟️', r.name + ': ' + r.label, h('span', { class: 'dim' }, r.code))))] : null);
+    return h('div', { class: 'duo' }, vouchPanel, pointsPanel);
+  }
+  function wishTab() {
+    const max = Math.max(1, ...data.wishes.map((w) => w.votes));
+    return h('div', {}, h('div', { class: 'note calm' }, t('sWishIntro')),
+      data.wishes.length ? h('div', { class: 'panel pad wishes' }, data.wishes.map((w, i) => {
+        let armed = null;
+        const rm = h('button', { class: 'btn ghost small', type: 'button', onclick: async () => {
+          if (!armed) { rm.textContent = t('pRemoveSure'); armed = setTimeout(() => { armed = null; rm.textContent = '🗑️'; }, 3000); return; }
+          try { await api('/api/shop/wish/remove', { id: w.id }); load(); } catch (e) { toast(t('error'), true); }
+        } }, '🗑️');
+        return h('div', { class: 'wish', style: '--i:' + i }, h('div', { class: 'wtop' }, h('b', {}, (i < 3 ? ['🥇', '🥈', '🥉'][i] + ' ' : (i + 1) + '. ') + w.text), h('span', { class: 'dim' }, t('sVotes', { n: w.votes })), rm),
+          h('div', { class: 'wbar' }, h('i', { style: 'width:' + Math.round((w.votes / max) * 100) + '%' })));
+      })) : h('div', { class: 'pempty' }, h('b', {}, '💭'), h('p', {}, t('sWishNone'))));
+  }
+  function settingsTab() {
+    const sec = META.sections.find((x) => x.id === 'shop');
+    const panelRow = (kind, label) => {
+      let target = (data.panels[kind] && data.panels[kind].channelId) || '';
+      const at = data.panels[kind] && META.guild.channels.find((c) => c.id === data.panels[kind].channelId);
+      const btn = h('button', { class: 'btn small', type: 'button', onclick: async () => {
+        if (!target) { toast(t('annMissing'), true); return; }
+        btn.disabled = true;
+        try { await api('/api/shop/panel', { kind, channelId: target }); toast(t('sPanelOk')); confetti(); load(); } catch (e) { toast(t('sendFail'), true); btn.disabled = false; }
+      } }, '🚀 ' + t('sPanelPost'));
+      return h('div', { class: 'field' }, h('span', { class: 'label' }, label), at ? h('p', { class: 'hint' }, t('sPanelAt') + ' #' + at.name) : null, h('div', { class: 'row' }, channelSelect('text', target, (v) => { target = v; }), btn));
+    };
+    return h('div', {}, sec ? h('div', {}, h('p', { class: 'live-badge' }, t('liveBadge')), h('div', { class: 'panel' }, sec.fields.map(renderField))) : null,
+      h('div', { class: 'panel pad' }, h('h3', {}, t('sPanels')), h('p', { class: 'hint' }, t('sPanelHint')), panelRow('price', t('sPanelPrice')), panelRow('wish', t('sPanelWish'))));
+  }
+  function draw() {
+    const tabs = h('div', { class: 'seg ptabs stabs', role: 'tablist' }, [['orders', '🧾', t('sTabOrders'), data.counts.waiting + data.counts.progress], ['products', '📦', t('sTabProducts'), data.products.length], ['vouch', '⭐', t('sTabVouch'), null], ['wish', '💭', t('sTabWish'), data.wishes.length], ['set', '⚙️', t('sTabSet'), null]].map(([id, ico, label, count]) =>
+      h('button', { type: 'button', role: 'tab', class: SHOP_TAB === id ? 'on' : '', 'aria-selected': String(SHOP_TAB === id), title: label, onclick: () => { SHOP_TAB = id; draw(); } }, h('span', { 'aria-hidden': 'true' }, ico), h('span', { class: 'tl' }, label), count ? h('i', { class: 'pcount' }, String(count)) : null)));
+    const body = { orders: ordersTab, products: productsTab, vouch: vouchTab, wish: wishTab, set: settingsTab }[SHOP_TAB]();
+    root.replaceChildren(stats(), tabs, h('div', { class: 'pbody' }, body));
+    animateIn(root);
+    if (focusPath && fieldEls.get(focusPath)) { const el = fieldEls.get(focusPath); el.scrollIntoView({ block: 'center' }); el.classList.add('flash'); focusPath = null; }
+  }
+  root.append(h('div', { class: 'pempty' }, h('b', {}, '⏳')));
+  load();
+  return root;
+}
+
 // ---- Automod összefoglaló (az Automod oldal tetején) ----
 function automodCard() {
   const box = h('div', {});
@@ -1742,9 +1987,10 @@ function sectionView(sec) {
 function views() {
   return [
     { id: 'overview', group: 0, icon: '🌃', label: t('overview'), sub: t('overviewSub'), render: overview },
-    ...META.sections.map((sec) => ({ id: sec.id, group: 1, icon: sec.label[LANG].split(' ')[0], label: sec.label[LANG].split(' ').slice(1).join(' '), sub: ((!META.gameFeatures && NO_GAME_SUB[sec.id]) || SECTION_SUB[sec.id] || ['', ''])[LANG], render: () => sectionView(sec) })),
+    ...META.sections.filter((sec) => !sec.hidden).map((sec) => ({ id: sec.id, group: 1, icon: sec.label[LANG].split(' ')[0], label: sec.label[LANG].split(' ').slice(1).join(' '), sub: ((!META.gameFeatures && NO_GAME_SUB[sec.id]) || SECTION_SUB[sec.id] || ['', ''])[LANG], render: () => sectionView(sec) })),
     { id: 'commands', group: 2, icon: '⌨️', label: t('commands'), sub: t('commandsSub'), render: commandsView },
     { id: 'schedules', group: 2, icon: '⏰', label: t('schedules'), sub: t('schedulesSub'), render: schedulesView },
+    { id: 'shop', group: 2, icon: '🛍️', label: t('shopNav'), sub: t('shopSub'), render: shopView },
     { id: 'partners', group: 2, icon: '🤝', label: t('partnersNav'), sub: t('partnersSub'), render: partnersView },
     { id: 'announce', group: 2, icon: '📣', label: t('announce'), sub: t('announceSub'), render: announceView },
     { id: 'members', group: 2, icon: '👥', label: t('members2'), sub: t('membersSub'), render: membersView },
@@ -1773,7 +2019,7 @@ function goNow(id, focusPath) {
   timers.forEach((x) => clearInterval(x)); timers.clear();
   fieldEls.clear();
   window.onbeforeunload = () => (changed().length ? true : undefined);
-  shell.main.replaceChildren(...[view.id === 'overview' ? null : h('header', { class: 'page-head' }, h('h2', {}, h('span', { class: 'em', 'aria-hidden': 'true' }, view.icon), ' ', h('span', { class: 'tx' }, view.label)), h('p', {}, view.sub)), view.render()].filter(Boolean));
+  shell.main.replaceChildren(...[view.id === 'overview' ? null : h('header', { class: 'page-head' }, h('h2', {}, h('span', { class: 'em', 'aria-hidden': 'true' }, view.icon), ' ', h('span', { class: 'tx' }, view.label)), h('p', {}, view.sub)), view.render(focusPath)].filter(Boolean));
   animateIn(shell.main);
   shell.nav.querySelectorAll('button[data-id]').forEach((b) => { b.classList.toggle('on', b.dataset.id === view.id); if (b.dataset.id === view.id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (shell.dock) shell.dock.querySelectorAll('button[data-dock]').forEach((b) => b.classList.toggle('on', b.dataset.dock === view.id));
@@ -1799,7 +2045,7 @@ function drawNav(query) {
   if (q) {
     const hits = [];
     for (const sec of META.sections) for (const f of sec.fields) if (f.label[0].toLowerCase().includes(q) || f.label[1].toLowerCase().includes(q) || f.path.toLowerCase().includes(q)) hits.push({ sec, f });
-    shell.nav.replaceChildren(...(hits.length ? hits.slice(0, 30).map(({ sec, f }) => h('button', { class: 'result', type: 'button', onclick: () => { shell.search.value = ''; drawNav(); go(sec.id, f.path); } }, f.label[LANG], h('small', {}, sec.label[LANG]))) : [h('p', { class: 'hint', style: 'padding:8px' }, t('noResults'))]));
+    shell.nav.replaceChildren(...(hits.length ? hits.slice(0, 30).map(({ sec, f }) => h('button', { class: 'result', type: 'button', onclick: () => { shell.search.value = ''; drawNav(); go(sec.page || sec.id, f.path); } }, f.label[LANG], h('small', {}, sec.label[LANG]))) : [h('p', { class: 'hint', style: 'padding:8px' }, t('noResults'))]));
     return;
   }
   const groups = [t('overview'), t('settings'), t('tools')];

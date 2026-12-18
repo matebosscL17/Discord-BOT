@@ -31,6 +31,7 @@ for (const { file, handlers: moduleHandlers = {} } of modules) {
     handlerOwner.set(handler, file);
   }
 }
+const dmPrefixes = modules.flatMap((module) => module.dmPrefixes ?? []);
 const commandGroups = modules.map((module) => ({
   file: module.file,
   commands: (module.commands ?? []).map((command) => command.toJSON()),
@@ -79,7 +80,8 @@ client.on(Events.InteractionCreate, async (interaction) => {
     return;
   }
   const id = interaction.isChatInputCommand() ? interaction.commandName : interaction.customId;
-  if (!id || !interaction.inGuild()) return;
+  // Privát üzenetben csak az erre kijelölt gombok működnek (pl. a vouch csillagai).
+  if (!id || (!interaction.inGuild() && !dmPrefixes.some((prefix) => id.startsWith(prefix)))) return;
   const match = resolveHandler(id);
   if (!match) return;
   // A vezérlőpulton kikapcsolt modul nem válaszol érdemben.
