@@ -240,7 +240,17 @@ module.exports = {
     staffRoleIds: [],
     currency: 'Ft',
     panelTitle: '🛍️ Penthouse Shop – árlista és készlet',
-    panelText: 'Rendeléshez nyiss ticketet! / Open a ticket to order!',
+    panelText: '🛒 Válaszd ki lent, mit szeretnél, és rendelj egyből! / Pick below and order right away!',
+    // Közvetlen rendelés ticket nélkül: az árlista panel alatt egy menüből lehet rendelni
+    directOrder: true,
+    // Ezt kérdezi a bot rendeléskor (pl. Roblox név, méret)
+    noteLabel: 'Roblox neved / Megjegyzés · Note',
+    noteRequired: true,
+    // Ennyi kifizetetlen rendelése lehet egyszerre egy tagnak (spam ellen)
+    maxOpenOrders: 3,
+    // Fizetési lehetőségek: ezt látja a vevő rendelés után. A "url" nem kötelező (pl. PayPal link → gomb lesz belőle).
+    // Pl. { emoji: '🅿️', label: 'PayPal', details: 'Küldd barátnak: valami@gmail.com', url: 'https://paypal.me/valami' }
+    paymentMethods: [],
     // Hűségpont: ennyi pont jár minden kész rendelés után
     pointsPerOrder: 10,
     // Mire lehet beváltani a pontokat (legfeljebb 5)

@@ -133,6 +133,11 @@ const sections = [
       { path: 'shop.ordersChannelId', type: 'channel', kind: 'text', label: ['Rendelések csatorna (csak a csapat lássa!) – ide jönnek a rendelés kártyák', 'Orders channel (team only!) – order cards go here'] },
       { path: 'shop.vouchChannelId', type: 'channel', kind: 'text', label: ['Vouch csatorna – ide jönnek a csillagos értékelések', 'Vouch channel – star reviews go here'] },
       { path: 'shop.staffRoleIds', type: 'roles', label: ['Ezek a rangok kezelhetik a rendeléseket (a tulajok és a support mindig)', 'These roles can manage orders (owners and support always)'] },
+      { path: 'shop.directOrder', type: 'bool', label: ['Közvetlen rendelés ticket nélkül (menü az árlista panel alatt)', 'Direct ordering without a ticket (menu under the price list)'] },
+      { path: 'shop.paymentMethods', type: 'paymethods', label: ['Fizetési lehetőségek (ezt látja a vevő rendelés után)', 'Payment methods (shown to the buyer after ordering)'] },
+      { path: 'shop.noteLabel', type: 'text', max: 45, label: ['Mit kérdezzen rendeléskor (pl. Roblox neved)', 'What to ask when ordering (e.g. Roblox name)'] },
+      { path: 'shop.noteRequired', type: 'bool', label: ['Ez a mező kötelező', 'This field is required'] },
+      { path: 'shop.maxOpenOrders', type: 'number', min: 1, max: 20, label: ['Ennyi kifizetetlen rendelése lehet egyszerre egy tagnak', 'Max unpaid orders per member at once'] },
       { path: 'shop.currency', type: 'text', max: 12, label: ['Pénznem (pl. Ft, Robux, €)', 'Currency (e.g. Ft, Robux, €)'] },
       { path: 'shop.panelTitle', type: 'text', max: 200, label: ['Árlista panel címe', 'Price list panel title'] },
       { path: 'shop.panelText', type: 'textarea', max: 1000, label: ['Árlista panel szövege', 'Price list panel text'] },
@@ -228,6 +233,15 @@ function validate(field, value) {
       if (!Array.isArray(value)) return null;
       return value.filter((item) => SNOWFLAKE.test(String(item?.roleId)) && Number(item?.count) > 0)
         .map((item) => ({ count: Math.min(100000, Math.round(Number(item.count))), roleId: String(item.roleId) })).slice(0, 20);
+    case 'paymethods':
+      if (!Array.isArray(value)) return null;
+      return value.filter((item) => typeof item?.label === 'string' && item.label.trim())
+        .map((item) => ({
+          emoji: clean(item.emoji, 40).trim(),
+          label: clean(item.label, 60).trim(),
+          details: clean(item.details, 500).trim(),
+          url: /^https?:\/\/\S+$/.test(String(item.url ?? '').trim()) ? clean(item.url, 300).trim() : '',
+        })).slice(0, 8);
     case 'pointrewards':
       if (!Array.isArray(value)) return null;
       return value.filter((item) => Number(item?.cost) > 0 && typeof item?.label === 'string' && item.label.trim())

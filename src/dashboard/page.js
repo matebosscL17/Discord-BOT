@@ -529,6 +529,13 @@ html[data-theme=rainbow] .osteps span.now{background:linear-gradient(180deg,hsl(
 @keyframes rbSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){html[data-theme=rainbow],html[data-theme=rainbow] *,.th-rainbow i{animation:none!important}}
 
+/* ===== 2.37.0: közvetlen rendelés ===== */
+.paidflag{margin-top:12px;padding:10px 14px;border-radius:18px;font-weight:800;background:linear-gradient(90deg,rgba(34,197,94,.25),rgba(34,211,238,.12));border:1px solid rgba(34,197,94,.55);display:grid;gap:2px;animation:paidPulse 1.8s ease-in-out infinite}
+.paidflag small{font-weight:500;opacity:.85}
+@keyframes paidPulse{50%{box-shadow:0 0 22px rgba(34,197,94,.45)}}
+.item.pmitem{margin:0 0 10px;gap:8px}.item.pmitem .row{flex-wrap:nowrap;padding:0;background:none;border:0}.item.pmitem .row input{min-width:0}
+@media (prefers-reduced-motion:reduce){.paidflag{animation:none}}
+
 /* ===== 2.35.0: shop ===== */
 .stabs button{padding:9px 4px}.stabs .tl{font-size:13px}
 @media (max-width:560px){.stabs .tl{display:none}.stabs button span[aria-hidden]{font-size:18px}}
@@ -894,6 +901,9 @@ const T = {
   sPanels: ['🚀 Panelek kirakása', '🚀 Post panels'], sPanelPrice: ['Árlista és készlet panel', 'Price list and stock panel'], sPanelWish: ['Kívánságlista panel', 'Wishlist panel'], sPanelPost: ['Kirakás', 'Post'], sPanelOk: ['A panel kikerült, és magától frissül!', 'Posted, and it updates by itself!'],
   sPanelHint: ['A panel magától frissül, ha változik a készlet vagy a kívánságlista. Ha újra kirakod, a régit a bot törli.', 'The panel updates itself when stock or the wishlist changes. Posting again deletes the old one.'],
   sPanelAt: ['Most itt van:', 'Currently in:'],
+  pmEmoji: ['Emoji', 'Emoji'], pmLabel: ['Név, pl. PayPal', 'Name, e.g. PayPal'], pmDetails: ['Mit csináljon a vevő, pl. Küldd barátnak: valami@gmail.com', 'What the buyer does, e.g. Send as friend: someone@gmail.com'], pmUrl: ['Link (nem kötelező) – gomb lesz belőle', 'Link (optional) – becomes a button'],
+  pmHint: ['A vevő rendelés után pontosan ezt látja, a rendelés számával együtt. Ne írj ide jelszót vagy titkos adatot. Fizetés után a vevő a Kifizettem gombbal jelez, te pedig a Folyamatban gombbal indítod.', 'The buyer sees exactly this after ordering, with the order number. Never put passwords or secrets here. After paying, the buyer presses I paid, and you start it with In progress.'],
+  sPaid: ['💸 Fizetett – ellenőrizd!', '💸 Paid – check it!'], sSelf: ['🛒 közvetlen', '🛒 direct'],
   rwCost: ['Pont', 'Points'], rwLabel: ['Jutalom, pl. 10% kedvezmény', 'Reward, e.g. 10% off'], rwHint: ['A tagok a /pontok paranccsal váltják be, és kapnak egy kódot, amit rendeléskor megmutatnak.', 'Members redeem with /points and get a code to show when ordering.'],
   // --- 2.36.0: rangmenü, embed, napló-kereső, naptár, téma ---
   rmNav: ['Rangmenük', 'Role menus'], rmSub: ['Gombos rangválasztó készítő', 'Button role picker builder'],
@@ -1378,6 +1388,22 @@ function renderField(field) {
           (KIND_PREFIX[c.kind] || '') + c.name);
         return chip;
       })));
+      break;
+    }
+    case 'paymethods': {
+      const rows = h('div', { class: 'rows' });
+      const draw = () => rows.replaceChildren(...(VALUES[path] || []).map((item, index) => {
+        const update = (patch) => { const list = VALUES[path].map((x) => ({ ...x })); list[index] = { ...list[index], ...patch }; set(list); };
+        return h('div', { class: 'item pmitem' },
+          h('div', { class: 'row', style: 'margin:0' },
+            h('input', { type: 'text', value: item.emoji || '', maxlength: 40, placeholder: '💳', 'aria-label': t('pmEmoji'), style: 'max-width:64px;text-align:center;margin:0', oninput: (e) => update({ emoji: e.target.value }) }),
+            h('input', { type: 'text', value: item.label || '', maxlength: 60, placeholder: t('pmLabel'), 'aria-label': t('pmLabel'), style: 'margin:0', oninput: (e) => update({ label: e.target.value }) }),
+            h('button', { class: 'btn ghost small', type: 'button', onclick: () => { const list = [...VALUES[path]]; list.splice(index, 1); set(list); draw(); } }, t('remove'))),
+          h('textarea', { maxlength: 500, placeholder: t('pmDetails'), 'aria-label': t('pmDetails'), style: 'min-height:70px', oninput: (e) => update({ details: e.target.value }) }, item.details || ''),
+          h('input', { type: 'text', value: item.url || '', maxlength: 300, inputmode: 'url', placeholder: t('pmUrl'), 'aria-label': t('pmUrl'), oninput: (e) => update({ url: e.target.value }) }));
+      }));
+      draw();
+      wrap.append(head(), rows, h('div', { class: 'actions' }, h('button', { class: 'btn ghost small', type: 'button', onclick: () => { if ((VALUES[path] || []).length >= 8) return; set([...(VALUES[path] || []), { emoji: '💳', label: '', details: '', url: '' }]); draw(); } }, '+ ' + t('add'))), h('p', { class: 'hint' }, t('pmHint')));
       break;
     }
     case 'pointrewards': {
@@ -2046,6 +2072,8 @@ function shopView(focusPath) {
     card.append(
       h('header', {}, h('span', { class: 'onum' }, '#' + o.id), h('div', { class: 'pmeta' }, h('h3', {}, (o.emoji ? o.emoji + ' ' : '') + o.name + ' ×' + o.qty), h('div', { class: 'pchips' }, h('span', {}, '👤 ' + o.buyer), o.total ? h('span', {}, '💰 ' + money(o.total, o.currency)) : null, h('span', {}, '⏱️ ' + duration(Date.now() - o.createdAt)))),
         o.vouch ? h('span', { class: 'ostars', title: o.vouch.text || '' }, '⭐'.repeat(o.vouch.stars)) : null),
+      o.paidAt && o.status === 'waiting' ? h('div', { class: 'paidflag' }, t('sPaid'), o.paidNote ? h('small', {}, o.paidNote) : null) : null,
+      o.self || o.coupon ? h('div', { class: 'pchips', style: 'margin-top:8px' }, o.self ? h('span', {}, t('sSelf')) : null, o.coupon ? h('span', {}, '🎟️ ' + o.coupon.label + ' · ' + o.coupon.code) : null) : null,
       steps(o.status),
       o.note ? h('p', { class: 'hint' }, '📝 ' + o.note) : null,
       btns.length ? h('div', { class: 'actions' }, btns.map(([st, label, cls]) => {

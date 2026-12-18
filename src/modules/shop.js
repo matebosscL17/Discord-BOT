@@ -1,7 +1,7 @@
 // Shop: rendeléskövető (státusz + privát értesítés), vouch (csillagos értékelés), készletjelző (Limited-Drop),
 // kívánságlista szavazással és hűségpontok. A vezérlőpult Shop oldaláról is kezelhető.
 const {
-  ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags, ModalBuilder, PermissionFlagsBits,
+  ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, Events, MessageFlags, ModalBuilder, PermissionFlagsBits,
   SlashCommandBuilder, StringSelectMenuBuilder, TextInputBuilder, TextInputStyle,
 } = require('discord.js');
 const crypto = require('node:crypto');
@@ -38,6 +38,15 @@ const tr = translator({
     pointsSet: '⭐ {user} pontjai: {n}',
     panelPosted: 'A panel kikerült.',
     noChannel: 'Előbb állítsd be a csatornát a vezérlőpulton (Shop → Beállítások).',
+    directOff: 'A közvetlen rendelés most ki van kapcsolva. Nyiss ticketet a rendeléshez.',
+    tooMany: 'Már van {n} kifizetetlen rendelésed. Előbb fizesd ki vagy mondd le valamelyiket (/rendeles enyeim).',
+    badQty: 'A darabszám 1 és 999 közötti szám legyen.',
+    badCoupon: 'Ez a kuponkód nem érvényes, már fel lett használva, vagy nem a tiéd.',
+    ordered: '✅ **Megkaptuk a rendelésed (#{id})!** Lent látod, hogyan tudsz fizetni. Privátban is elküldtem.',
+    paidThanks: '💸 Köszönjük! Szóltunk a csapatnak, hogy fizettél (#{id}). Amint ellenőrizték, privátban értesítünk.',
+    alreadyPaid: 'Ezt a rendelést már jelezted kifizetettnek, vagy már nem fizetésre vár.',
+    cantCancel: 'Ezt a rendelést már nem tudod lemondani. Írj a csapatnak egy ticketben.',
+    selfCancelled: '✖️ A(z) #{id} rendelést lemondtad.',
   },
   en: {
     staffOnly: 'Only the team can use this.',
@@ -64,6 +73,15 @@ const tr = translator({
     pointsSet: "⭐ {user}'s points: {n}",
     panelPosted: 'The panel was posted.',
     noChannel: 'Set the channel on the dashboard first (Shop → Settings).',
+    directOff: 'Direct ordering is turned off right now. Open a ticket to order.',
+    tooMany: 'You already have {n} unpaid orders. Pay or cancel one first (/order mine).',
+    badQty: 'The amount must be a number from 1 to 999.',
+    badCoupon: 'This coupon code is not valid, already used, or not yours.',
+    ordered: '✅ **We got your order (#{id})!** Below you can see how to pay. I sent it in DM too.',
+    paidThanks: '💸 Thanks! We told the team you paid (#{id}). We will DM you once it is checked.',
+    alreadyPaid: 'You already marked this order as paid, or it is no longer waiting for payment.',
+    cantCancel: 'You can no longer cancel this order. Write to the team in a ticket.',
+    selfCancelled: '✖️ You cancelled order #{id}.',
   },
 });
 
@@ -128,6 +146,166 @@ function priceEmbed(data) {
   return embed;
 }
 
+// ===== Közvetlen rendelés (ticket nélkül) =====
+const directOn = () => cfg().directOrder !== false;
+const payMethods = () => (cfg().paymentMethods ?? []).filter((m) => m && m.label);
+const orderable = (data) => data.products.filter((p) => !p.hidden && productLeft(p) !== 0);
+
+// Az árlista panel: a termékek, és alatta egy menü, amiből egyből lehet rendelni.
+function pricePayload(data) {
+  const payload = { embeds: [priceEmbed(data)], components: [] };
+  const list = orderable(data).slice(0, 25);
+  if (directOn() && list.length) {
+    payload.components.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId('shop:buy')
+      .setPlaceholder('🛒 Rendelj most! / Order now!')
+      .addOptions(list.map((p) => {
+        const left = productLeft(p);
+        const option = { label: p.name.slice(0, 100), value: p.id, description: [priceText(p), left !== null ? `${left} db maradt / left` : ''].filter(Boolean).join(' · ').slice(0, 100) || undefined };
+        const emoji = /^<a?:(\w+):(\d+)>$/.exec(p.emoji ?? '');
+        if (emoji) option.emoji = { name: emoji[1], id: emoji[2] };
+        else if (p.emoji) option.emoji = { name: p.emoji };
+        return option;
+      }))));
+  }
+  return payload;
+}
+
+// Fizetési lehetőségek a rendelés után (és privátban is).
+function paymentEmbed(order) {
+  const methods = payMethods();
+  const total = order.total ? `**${Number(order.total).toLocaleString('hu-HU')} ${order.currency}**` : '';
+  const lines = [
+    `🛍️ ${order.emoji ? `${order.emoji} ` : ''}**${order.name} ×${order.qty}**${total ? ` · ${total}` : ''}`,
+    order.coupon ? `🎟️ Kupon / Coupon: **${order.coupon.label}** (${order.coupon.code})` : null,
+    '',
+    methods.length ? '**Így tudsz fizetni / How to pay:**' : '⏳ A csapat hamarosan írni fog a fizetésről. / The team will contact you about payment.',
+    ...methods.map((m) => `${m.emoji || '💳'} **${m.label}**${m.details ? `\n${m.details}` : ''}`),
+    '',
+    methods.length ? `📝 Közleménybe / Reference: **#${order.id}**` : null,
+    methods.length ? '🇭🇺 Fizetés után nyomd meg a **Kifizettem** gombot.\n🇬🇧 After paying, press **I paid**.' : null,
+  ].filter((line) => line !== null);
+  return new EmbedBuilder().setColor(0xf5b947).setTitle(`💳 Fizetés / Payment · #${order.id}`).setDescription(lines.join('\n').slice(0, 4000)).setTimestamp();
+}
+
+function paymentRows(order) {
+  const rows = [];
+  const links = payMethods().filter((m) => /^https?:\/\//.test(m.url ?? '')).slice(0, 5);
+  if (links.length) {
+    rows.push(new ActionRowBuilder().addComponents(links.map((m) => {
+      const b = new ButtonBuilder().setStyle(ButtonStyle.Link).setURL(m.url).setLabel(m.label.slice(0, 80));
+      if (m.emoji && !/^<a?:/.test(m.emoji)) b.setEmoji(m.emoji);
+      return b;
+    })));
+  }
+  rows.push(new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId(`shop:paid:${order.id}`).setLabel('Kifizettem / I paid').setEmoji('✅').setStyle(ButtonStyle.Success).setDisabled(Boolean(order.paidAt) || order.status !== 'waiting'),
+    new ButtonBuilder().setCustomId(`shop:selfcancel:${order.id}`).setLabel('Mégse / Cancel').setEmoji('✖️').setStyle(ButtonStyle.Secondary).setDisabled(Boolean(order.paidAt) || order.status !== 'waiting'),
+  ));
+  return rows;
+}
+
+const openOrders = (data, userId) => data.orders.list.filter((o) => o.userId === userId && o.status === 'waiting' && !o.paidAt).length;
+
+async function buySelect(interaction) {
+  const t = tr.user(interaction);
+  if (!directOn()) return void (await interaction.reply({ content: t('directOff'), flags: MessageFlags.Ephemeral }));
+  const data = load();
+  const product = data.products.find((p) => p.id === interaction.values[0]);
+  if (!product || product.hidden) return void (await interaction.reply({ content: t('noProduct'), flags: MessageFlags.Ephemeral }));
+  if (productLeft(product) === 0) return void (await interaction.reply({ content: t('soldOut', { name: product.name, left: 0 }), flags: MessageFlags.Ephemeral }));
+  if (openOrders(data, interaction.user.id) >= (Number(cfg().maxOpenOrders) || 3)) {
+    return void (await interaction.reply({ content: t('tooMany', { n: Number(cfg().maxOpenOrders) || 3 }), flags: MessageFlags.Ephemeral }));
+  }
+  const left = productLeft(product);
+  const modal = new ModalBuilder().setCustomId(`shop:buymodal:${product.id}`).setTitle(`🛒 ${product.name}`.slice(0, 45))
+    .addComponents(
+      new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('qty').setLabel(`Darab / Amount${left !== null ? ` (max ${left})` : ''}`.slice(0, 45))
+        .setStyle(TextInputStyle.Short).setRequired(true).setValue('1').setMaxLength(3)),
+      new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('note').setLabel((cfg().noteLabel || 'Roblox neved / Megjegyzés · Note').slice(0, 45))
+        .setStyle(TextInputStyle.Paragraph).setRequired(cfg().noteRequired !== false).setMaxLength(400)),
+      new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('coupon').setLabel('Kuponkód (nem kötelező) / Coupon')
+        .setStyle(TextInputStyle.Short).setRequired(false).setMaxLength(20).setPlaceholder('PH-XXXXXX')),
+    );
+  await interaction.showModal(modal);
+}
+
+async function buySubmit(interaction, [productId]) {
+  const t = tr.user(interaction);
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+  const qty = Number.parseInt(interaction.fields.getTextInputValue('qty'), 10);
+  if (!Number.isFinite(qty) || qty < 1 || qty > 999) return void (await interaction.editReply(t('badQty')));
+  const data = load();
+  if (openOrders(data, interaction.user.id) >= (Number(cfg().maxOpenOrders) || 3)) return void (await interaction.editReply(t('tooMany', { n: Number(cfg().maxOpenOrders) || 3 })));
+  // Kupon: a /pontok beváltásnál kapott kód, egyszer használható, csak a sajátod.
+  const code = interaction.fields.getTextInputValue('coupon')?.trim().toUpperCase();
+  let coupon = null;
+  if (code) {
+    const redeem = data.redeems.find((r) => r.code === code && r.userId === interaction.user.id && !r.used);
+    if (!redeem) return void (await interaction.editReply(t('badCoupon')));
+    coupon = { code: redeem.code, label: redeem.label };
+  }
+  let order;
+  try {
+    order = await createOrder(interaction.client, { userId: interaction.user.id, productId, qty, note: interaction.fields.getTextInputValue('note') ?? '', by: 'self', coupon });
+  } catch (error) {
+    if (error.code) return void (await interaction.editReply(t(error.code, { left: error.left, name: error.name })));
+    throw error;
+  }
+  if (coupon) {
+    const fresh = load();
+    const redeem = fresh.redeems.find((r) => r.code === coupon.code);
+    if (redeem) { redeem.used = true; redeem.orderId = order.id; save(fresh); }
+  }
+  notify('shop', `🛒 Új rendelés #${order.id}`, `${interaction.user.username} • ${order.name} ×${order.qty}${order.total ? ` • ${order.total} ${order.currency}` : ''}`, { tags: ['shopping_cart'], priority: 4 });
+  await interaction.editReply({ content: t('ordered', { id: order.id }), embeds: [paymentEmbed(order)], components: paymentRows(order) });
+}
+
+async function paidButton(interaction, [id]) {
+  const t = tr.user(interaction);
+  const order = load().orders.list.find((o) => o.id === Number(id));
+  if (!order || order.userId !== interaction.user.id) return void (await interaction.reply({ content: t('notFound'), flags: MessageFlags.Ephemeral }));
+  if (order.paidAt || order.status !== 'waiting') return void (await interaction.reply({ content: t('alreadyPaid'), flags: MessageFlags.Ephemeral }));
+  const modal = new ModalBuilder().setCustomId(`shop:paidmodal:${order.id}`).setTitle(`✅ Kifizettem · #${order.id}`)
+    .addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId('proof')
+      .setLabel('Hogyan fizettél? / How did you pay?').setStyle(TextInputStyle.Paragraph).setRequired(false).setMaxLength(300)
+      .setPlaceholder('pl. PayPal, 14:32, tranzakció azonosító / e.g. PayPal, transaction ID')));
+  await interaction.showModal(modal);
+}
+
+async function paidSubmit(interaction, [id]) {
+  const t = tr.user(interaction);
+  const data = load();
+  const order = data.orders.list.find((o) => o.id === Number(id));
+  if (!order || order.userId !== interaction.user.id) return void (await interaction.reply({ content: t('notFound'), flags: MessageFlags.Ephemeral }));
+  if (order.paidAt || order.status !== 'waiting') return void (await interaction.reply({ content: t('alreadyPaid'), flags: MessageFlags.Ephemeral }));
+  order.paidAt = Date.now();
+  order.paidNote = interaction.fields.getTextInputValue('proof')?.trim().slice(0, 300) ?? '';
+  order.updatedAt = Date.now();
+  save(data);
+  await updateCard(interaction.client, order);
+  const guild = await guildOf(interaction.client);
+  const channel = order.channelId ? await guild?.channels.fetch(order.channelId).catch(() => null) : null;
+  const staff = (cfg().staffRoleIds ?? []).filter(Boolean);
+  if (channel?.isTextBased?.()) {
+    await channel.send({ content: `💸 **#${order.id}** – <@${order.userId}> jelezte, hogy fizetett. Ellenőrizd, és nyomd meg a **Folyamatban** gombot.${staff.length ? `\n${staff.map((r) => `<@&${r}>`).join(' ')}` : ''}${order.paidNote ? `\n> ${order.paidNote}` : ''}`, allowedMentions: { roles: staff } }).catch(() => {});
+  }
+  notify('shop', `💸 Fizetett: #${order.id}`, `${interaction.user.username} • ${order.name}${order.paidNote ? `\n${order.paidNote}` : ''}`, { tags: ['money_with_wings'], priority: 4 });
+  const reply = { content: t('paidThanks', { id: order.id }), embeds: [paymentEmbed(order)], components: paymentRows(order) };
+  if (interaction.message) await interaction.update(reply).catch(() => interaction.reply({ ...reply, flags: MessageFlags.Ephemeral }));
+  else await interaction.reply({ ...reply, flags: MessageFlags.Ephemeral });
+}
+
+async function selfCancel(interaction, [id]) {
+  const t = tr.user(interaction);
+  const order = load().orders.list.find((o) => o.id === Number(id));
+  if (!order || order.userId !== interaction.user.id) return void (await interaction.reply({ content: t('notFound'), flags: MessageFlags.Ephemeral }));
+  if (order.paidAt || order.status !== 'waiting') return void (await interaction.reply({ content: t('cantCancel'), flags: MessageFlags.Ephemeral }));
+  await interaction.deferUpdate();
+  const fresh = await setStatus(interaction.client, order.id, 'cancelled', interaction.user.id);
+  await interaction.editReply({ content: t('selfCancelled', { id: order.id }), embeds: [], components: [] }).catch(() => {});
+  void fresh;
+}
+
 function topWishes(data, limit = 10) {
   return [...data.wishes].sort((a, b) => b.voters.length - a.voters.length || a.at - b.at).slice(0, limit);
 }
@@ -164,7 +342,7 @@ async function refreshPanel(client, kind) {
   const channel = await guild?.channels.fetch(panel.channelId).catch(() => null);
   const message = await channel?.messages?.fetch(panel.messageId).catch(() => null);
   if (!message) return;
-  const payload = kind === 'price' ? { embeds: [priceEmbed(data)] } : wishPanel(data);
+  const payload = kind === 'price' ? pricePayload(data) : wishPanel(data);
   await message.edit(payload).catch((error) => console.error('Shop panel frissítés:', error.message));
 }
 
@@ -173,7 +351,7 @@ async function postPanel(client, kind, channelId) {
   const channel = await guild?.channels.fetch(channelId).catch(() => null);
   if (!channel?.isTextBased?.()) throw new Error('channel');
   const data = load();
-  const payload = kind === 'price' ? { embeds: [priceEmbed(data)] } : wishPanel(data);
+  const payload = kind === 'price' ? pricePayload(data) : wishPanel(data);
   const message = await channel.send({ ...payload, allowedMentions: { parse: [] } });
   // A régi panelt törli, hogy ne legyen kettő.
   const old = data.panels[kind];
@@ -214,6 +392,9 @@ function orderEmbed(order) {
       { name: '🛍️ Termék / Product', value: `${order.emoji ? `${order.emoji} ` : ''}${order.name} ×${order.qty}`, inline: true },
       ...(order.total ? [{ name: '💰 Ár / Price', value: `${Number(order.total).toLocaleString('hu-HU')} ${order.currency}`, inline: true }] : []),
       ...(order.note ? [{ name: '📝 Megjegyzés / Note', value: order.note.slice(0, 1024) }] : []),
+      ...(order.coupon ? [{ name: '🎟️ Kupon / Coupon', value: `${order.coupon.label} (${order.coupon.code})`, inline: true }] : []),
+      ...(order.self ? [{ name: '🛒 Forrás / Source', value: 'Közvetlen rendelés / Direct order', inline: true }] : []),
+      ...(order.paidAt ? [{ name: '💸 Fizetés / Payment', value: `A vevő jelezte, hogy fizetett <t:${Math.floor(order.paidAt / 1000)}:R>${order.paidNote ? `\n> ${order.paidNote.slice(0, 300)}` : ''}` }] : []),
       ...(order.vouch ? [{ name: '⭐ Értékelés / Review', value: `${STARS(order.vouch.stars)}${order.vouch.text ? `\n> ${order.vouch.text.slice(0, 900)}` : ''}` }] : []),
     )
     .setFooter({ text: `Frissítve / Updated` }).setTimestamp(order.updatedAt);
@@ -246,6 +427,10 @@ async function dmBuyer(client, order) {
     payload.content = '⭐ **Értékeld a vásárlást! / Rate your purchase!**';
     payload.components = vouchButtons(order.id);
   }
+  if (order.status === 'waiting' && order.self && !order.paidAt) {
+    payload.embeds.push(paymentEmbed(order));
+    payload.components = paymentRows(order);
+  }
   return user.send(payload).then(() => true).catch(() => false);
 }
 
@@ -257,7 +442,7 @@ async function updateCard(client, order) {
   await message?.edit({ embeds: [orderEmbed(order)], components: orderButtons(order) }).catch(() => {});
 }
 
-async function createOrder(client, { userId, productId, qty = 1, note = '', by }) {
+async function createOrder(client, { userId, productId, qty = 1, note = '', by, coupon = null }) {
   const data = load();
   const product = data.products.find((p) => p.id === productId);
   if (!product) throw Object.assign(new Error('product'), { code: 'noProduct' });
@@ -271,6 +456,7 @@ async function createOrder(client, { userId, productId, qty = 1, note = '', by }
     id: data.orders.counter, userId: String(userId), productId, name: product.name, emoji: product.emoji ?? '', qty,
     total: product.price ? Number(product.price) * qty : 0, currency: product.currency || currency(), note: String(note ?? '').slice(0, 500),
     status: 'waiting', createdAt: now, updatedAt: now, by: by ?? null, history: [{ status: 'waiting', time: now, by: by ?? null }],
+    self: by === 'self', coupon: coupon ?? null,
   };
   data.orders.list.push(order);
   if (data.orders.list.length > 3000) data.orders.list = data.orders.list.slice(-3000);
@@ -613,10 +799,13 @@ function summary(nameOf) {
     redeems: data.redeems.slice(-10).reverse().map((r) => ({ ...r, name: nameOf(r.userId) })),
     panels: data.panels,
     currency: currency(),
+    direct: directOn(),
   };
 }
 
 module.exports = {
+  // Induláskor a kint lévő árlista panel frissül (így a régi panel is megkapja a rendelés menüt).
+  events: { [Events.ClientReady]: (client) => refreshPanel(client, 'price').catch(() => {}) },
   commands: [
     named(new SlashCommandBuilder(), ['order', 'Shop orders'], ['rendeles', 'Shop rendelések'])
       .addSubcommand((sub) => named(sub, ['new', 'Team: new order for a member'], ['uj', 'Csapat: új rendelés egy tagnak'])
@@ -654,9 +843,14 @@ module.exports = {
     'shop:wishmodal': wishModal,
     'shop:wishvote': wishVote,
     'shop:redeem': redeem,
+    'shop:buy': buySelect,
+    'shop:buymodal': buySubmit,
+    'shop:paid': paidButton,
+    'shop:paidmodal': paidSubmit,
+    'shop:selfcancel': selfCancel,
   },
   // Ezek a gombok privát üzenetben is működnek (a vouch csillagai a DM-ben jönnek).
-  dmPrefixes: ['shop:vouch', 'shop:vmodal'],
+  dmPrefixes: ['shop:vouch', 'shop:vmodal', 'shop:paid', 'shop:paidmodal', 'shop:selfcancel'],
   STATUS,
   createOrder,
   setStatus,
@@ -665,5 +859,5 @@ module.exports = {
   removeWish,
   adjustPoints,
   summary,
-  _internal: { load, addWish, toggleVote, wishKey, validateProducts, priceEmbed, wishPanel, orderEmbed, dmText, SNOWFLAKE },
+  _internal: { pricePayload, paymentEmbed, paymentRows, load, addWish, toggleVote, wishKey, validateProducts, priceEmbed, wishPanel, orderEmbed, dmText, SNOWFLAKE },
 };

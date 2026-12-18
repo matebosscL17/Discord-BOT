@@ -5,6 +5,37 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.37.0',
+    cim: 'Közvetlen rendelés a shopban, ticket nélkül',
+    valtozasok: [
+      '+ Mostantól ticket nélkül is rendelhetsz: az árlista alatti menüben válaszd ki a terméket, add meg a darabszámot és a neved, és kész',
+      '+ Rendelés után egyből látod, hogyan tudsz fizetni, és privátban is megkapod',
+      '+ Fizetés után nyomd meg a Kifizettem gombot, és a csapat azonnal értesül',
+      '+ A /pontok-nál kapott kuponkódot rendeléskor be tudod írni',
+      '! Amíg nem fizettél, a Mégse gombbal lemondhatod a rendelést',
+    ],
+    privatValtozasok: [
+      '+ Közvetlen rendelés: a rendelés kártya magától megjelenik a rendelések csatornában, „💸 Fizetett – ellenőrizd!” jelzéssel, amikor a vevő fizetett',
+      '+ Új beállítások a Shop → Beállítás fülön: fizetési lehetőségek (név, leírás, link gomb), mit kérdezzen a bot, kifizetetlen rendelések korlátja',
+      '! Írd be a fizetési lehetőségeiteket, és rakd ki újra az árlista panelt (vagy indítsd újra a botot, a régi panel magától megkapja a menüt)',
+    ],
+    en: {
+      cim: 'Direct ordering in the shop, no ticket needed',
+      valtozasok: [
+        '+ You can now order without a ticket: pick the product in the menu under the price list, add the amount and your name, done',
+        '+ Right after ordering you see how to pay, and you get it in DM too',
+        '+ After paying press I paid, and the team is notified right away',
+        '+ You can enter the coupon code from /points when ordering',
+        '! Until you pay, you can cancel the order with the Cancel button',
+      ],
+      privatValtozasok: [
+        '+ Direct orders: the order card appears in the orders channel by itself, marked "💸 Paid – check it!" when the buyer paid',
+        '+ New settings on Shop → Settings: payment methods (name, details, link button), what the bot asks, unpaid order limit',
+        '! Add your payment methods and post the price list panel again (or restart the bot, the old panel gets the menu by itself)',
+      ],
+    },
+  },
+  {
     verzio: '2.36.1',
     cim: 'Szivárvány téma a vezérlőpulton',
     privatValtozasok: [
