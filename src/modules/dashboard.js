@@ -17,6 +17,7 @@ const nowPlaying = require('./nowplaying');
 const levels = require('./levels');
 const team = require('./team');
 const birthdays = require('./birthdays');
+const partners = require('./partners');
 const ticketStats = require('../ticketStats');
 const { readJson, writeJson } = require('../store');
 const { version } = require('../../package.json');
@@ -450,6 +451,23 @@ async function handleApi(req, res, client, path, url) {
     return png ? send(res, 200, png, 'image/png') : json(res, 503, { error: 'canvas' });
   }
   if (req.method === 'GET' && path === '/api/stats') return json(res, 200, await liveStats(client));
+  if (req.method === 'GET' && path === '/api/partners') {
+    const data = partners._internal.load();
+    const guild = client.guilds.cache.get(config.guildId);
+    const nameOf = (id) => guild?.members.cache.get(id)?.displayName ?? null;
+    return json(res, 200, {
+      enabled: settings.partners?.enabled !== false,
+      channelSet: Boolean(settings.partners?.channelId),
+      requests: Object.entries(data.requests ?? {}).map(([id, r]) => ({
+        id, name: r.name, icon: r.icon, members: r.members, online: r.online, invite: r.invite,
+        description: r.description, reason: r.reason, requester: nameOf(r.userId) ?? r.userId, at: r.at,
+      })).sort((a, b) => b.at - a.at),
+      partners: (data.partners ?? []).map((p) => ({
+        guildId: p.guildId, name: p.name, icon: p.icon ?? null, members: p.members ?? null, invite: p.invite,
+        description: p.description ?? '', rep: nameOf(p.userId) ?? p.userId, at: p.at,
+      })).sort((a, b) => (b.at ?? 0) - (a.at ?? 0)),
+    });
+  }
   if (req.method === 'GET' && path === '/api/logs') return json(res, 200, { lines: logs });
   if (req.method === 'GET' && path === '/api/members') return json(res, 200, { list: await searchMembers(client, url.searchParams.get('q')?.trim().slice(0, 50)) });
   if (req.method === 'GET' && path === '/api/member') {
@@ -512,6 +530,21 @@ async function handleApi(req, res, client, path, url) {
       return json(res, 400, { error: 'send' });
     }
     return json(res, 200, { ok: true });
+  }
+  if (path.startsWith('/api/partners/')) {
+    const guild = client.guilds.cache.get(config.guildId);
+    if (!guild) return json(res, 503, { error: 'guild' });
+    const who = client.user?.id ?? '0';
+    const action = path.slice('/api/partners/'.length);
+    let error = null;
+    if (action === 'accept') error = await partners._internal.acceptRequest(guild, String(body.id), who, 'Vezérlőpult').catch(() => 'send');
+    else if (action === 'reject') error = await partners._internal.rejectRequest(guild, String(body.id), who, 'Vezérlőpult', String(body.reason ?? '').slice(0, 500)).catch(() => 'send');
+    else if (action === 'remove') error = (await partners._internal.removePartner(guild, String(body.guildId)).catch(() => null)) ? null : 'gone';
+    else if (action === 'panel') {
+      const channel = await guild.channels.fetch(String(body.channelId)).catch(() => null);
+      error = channel?.send ? await channel.send(partners._internal.panelMessage()).then(() => null).catch(() => 'send') : 'channel';
+    } else return json(res, 404, { error: 'unknown' });
+    return error ? json(res, 400, { error }) : json(res, 200, { ok: true });
   }
   if (path === '/api/announce') {
     const error = await announce(client, body).catch(() => 'send');

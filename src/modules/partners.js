@@ -134,6 +134,11 @@ async function postPanel(interaction) {
   const t = tr.user(interaction);
   if (!enabled()) return void (await interaction.reply(ephemeral(t('disabled'))));
   // A panel magyarul és angolul is kiírja a szöveget, egymás alatt.
+  await interaction.channel.send(panelMessage());
+  await interaction.reply(ephemeral(t('panelPosted')));
+}
+
+function panelMessage() {
   const hu = tr.as('hu');
   const en = tr.as('en');
   const embed = new EmbedBuilder().setColor(settings.color)
@@ -142,8 +147,7 @@ async function postPanel(interaction) {
   const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId('partner:request').setLabel(`${hu('request')} / ${en('request')}`).setEmoji({ name: '🤝' }).setStyle(ButtonStyle.Primary),
   );
-  await interaction.channel.send({ embeds: [embed], components: [row] });
-  await interaction.reply(ephemeral(t('panelPosted')));
+  return { embeds: [embed], components: [row] };
 }
 
 async function showRequestModal(interaction) {
@@ -220,7 +224,9 @@ async function submitRequest(interaction) {
     new ButtonBuilder().setCustomId(`partner:accept:${id}`).setLabel(T('accept')).setEmoji({ name: '✅' }).setStyle(ButtonStyle.Success),
     new ButtonBuilder().setCustomId(`partner:reject:${id}`).setLabel(T('reject')).setEmoji({ name: '❌' }).setStyle(ButtonStyle.Danger),
   );
-  await reviewChannel.send({ embeds: [embed], components: [row], allowedMentions: { parse: [] } });
+  const reviewMessage = await reviewChannel.send({ embeds: [embed], components: [row], allowedMentions: { parse: [] } });
+  request.reviewChannelId = reviewChannel.id;
+  request.reviewMessageId = reviewMessage.id;
 
   data.requests[id] = request;
   save(data);
@@ -236,16 +242,13 @@ async function closeReview(interaction, text) {
   await interaction.message.edit({ embeds: [embed], components: [] }).catch(() => {});
 }
 
-async function accept(interaction, [id]) {
-  const t = tr.user(interaction);
-  if (!isStaff(interaction)) return void (await interaction.reply(ephemeral(t('staffOnly'))));
+// Elfogadás magja: Discord gombról és a vezérlőpultról is ezt hívja. staffId = ki fogadta el.
+async function acceptRequest(guild, id, staffId, staffName) {
   const data = load();
   const request = data.requests[id];
-  if (!request) return void (await interaction.reply(ephemeral(t('gone'))));
-  const channel = partnerSettings.channelId
-    ? await interaction.guild.channels.fetch(partnerSettings.channelId).catch(() => null) : null;
-  if (!channel) return void (await interaction.reply(ephemeral(t('notSet'))));
-  await interaction.deferUpdate();
+  if (!request) return 'gone';
+  const channel = partnerSettings.channelId ? await guild.channels.fetch(partnerSettings.channelId).catch(() => null) : null;
+  if (!channel) return 'notSet';
 
   // A partnerkártya a szerver nyelvén, mert mindenki látja.
   const T = tr.server;
@@ -262,23 +265,75 @@ async function accept(interaction, [id]) {
   const message = await channel.send({ embeds: [card], components: [row], allowedMentions: { parse: [] } });
 
   if (partnerSettings.roleId) {
-    const member = await interaction.guild.members.fetch(request.userId).catch(() => null);
+    const member = await guild.members.fetch(request.userId).catch(() => null);
     await member?.roles.add(partnerSettings.roleId, 'Partner').catch(() => {});
   }
   data.partners.push({
     guildId: request.guildId, name: request.name, invite: request.invite, userId: request.userId,
+    icon: request.icon, members: request.members, description: request.description,
     messageId: message.id, channelId: channel.id, at: Date.now(),
   });
   delete data.requests[id];
   save(data);
 
-  await closeReview(interaction, tr.server('decidedAccepted', { user: interaction.user.id }).replace(/<@\d+>/, interaction.user.username));
-  await notifyRequester(interaction.client, request, [tr.as(request.lang)('dmAccepted', { name: request.name, guild: interaction.guild.name })]);
-  await sendLog(interaction.guild, {
+  await markReview(guild, request, tr.server('decidedAccepted', { user: staffId }).replace(/<@\d+>/, staffName), settings.successColor);
+  await notifyRequester(guild.client, request, [tr.as(request.lang)('dmAccepted', { name: request.name, guild: guild.name })]);
+  await sendLog(guild, {
     title: tr.server('logAccepted', { name: request.name }),
-    description: tr.server('logBody', { user: request.userId, staff: interaction.user.id }),
+    description: tr.server('logBody', { user: request.userId, staff: staffId }),
     color: settings.successColor,
   });
+  return null;
+}
+
+async function rejectRequest(guild, id, staffId, staffName, reason) {
+  const data = load();
+  const request = data.requests[id];
+  if (!request) return 'gone';
+  delete data.requests[id];
+  save(data);
+  await markReview(guild, request, tr.server('decidedRejected', { user: staffId }).replace(/<@\d+>/, staffName) + (reason ? ` • ${reason}` : ''), settings.errorColor);
+  const T = tr.as(request.lang);
+  const lines = [T('dmRejected', { name: request.name, guild: guild.name })];
+  if (reason) lines.push(T('dmReason', { reason }));
+  await notifyRequester(guild.client, request, lines);
+  await sendLog(guild, {
+    title: tr.server('logRejected', { name: request.name }),
+    description: tr.server('logBody', { user: request.userId, staff: staffId }),
+    color: settings.errorColor,
+  });
+  return null;
+}
+
+async function removePartner(guild, guildId) {
+  const data = load();
+  const partner = data.partners.find((item) => item.guildId === guildId);
+  if (!partner) return null;
+  const channel = await guild.channels.fetch(partner.channelId).catch(() => null);
+  await channel?.messages.delete(partner.messageId).catch(() => {});
+  data.partners = data.partners.filter((item) => item !== partner);
+  save(data);
+  return partner;
+}
+
+// Az elbíráló kártya frissítése a kérelmek csatornájában (ha tudjuk, melyik üzenet).
+async function markReview(guild, request, text, color) {
+  if (!request.reviewChannelId) return;
+  const channel = await guild.channels.fetch(request.reviewChannelId).catch(() => null);
+  const message = channel ? await channel.messages.fetch(request.reviewMessageId).catch(() => null) : null;
+  if (!message?.embeds[0]) return;
+  await message.edit({ embeds: [EmbedBuilder.from(message.embeds[0]).setColor(color ?? settings.color).setFooter({ text })], components: [] }).catch(() => {});
+}
+
+async function accept(interaction, [id]) {
+  const t = tr.user(interaction);
+  if (!isStaff(interaction)) return void (await interaction.reply(ephemeral(t('staffOnly'))));
+  if (!load().requests[id]) return void (await interaction.reply(ephemeral(t('gone'))));
+  if (!partnerSettings.channelId) return void (await interaction.reply(ephemeral(t('notSet'))));
+  await interaction.deferUpdate();
+  const error = await acceptRequest(interaction.guild, id, interaction.user.id, interaction.user.username);
+  if (error) await interaction.followUp(ephemeral(t(error))).catch(() => {});
+  await closeReview(interaction, tr.server('decidedAccepted', { user: interaction.user.id }).replace(/<@\d+>/, interaction.user.username));
 }
 
 async function showReject(interaction, [id]) {
@@ -294,24 +349,11 @@ async function showReject(interaction, [id]) {
 async function reject(interaction, [id]) {
   const t = tr.user(interaction);
   if (!isStaff(interaction)) return void (await interaction.reply(ephemeral(t('staffOnly'))));
-  const data = load();
-  const request = data.requests[id];
-  if (!request) return void (await interaction.reply(ephemeral(t('gone'))));
+  if (!load().requests[id]) return void (await interaction.reply(ephemeral(t('gone'))));
   await interaction.deferUpdate();
   const reason = readField(interaction, 'reason');
-  delete data.requests[id];
-  save(data);
-
+  await rejectRequest(interaction.guild, id, interaction.user.id, interaction.user.username, reason);
   await closeReview(interaction, tr.server('decidedRejected', { user: interaction.user.id }).replace(/<@\d+>/, interaction.user.username));
-  const T = tr.as(request.lang);
-  const lines = [T('dmRejected', { name: request.name, guild: interaction.guild.name })];
-  if (reason) lines.push(T('dmReason', { reason }));
-  await notifyRequester(interaction.client, request, lines);
-  await sendLog(interaction.guild, {
-    title: tr.server('logRejected', { name: request.name }),
-    description: tr.server('logBody', { user: request.userId, staff: interaction.user.id }),
-    color: settings.errorColor,
-  });
 }
 
 async function list(interaction) {
@@ -328,14 +370,10 @@ async function remove(interaction) {
   const t = tr.user(interaction);
   if (!isStaff(interaction)) return void (await interaction.reply(ephemeral(t('staffOnly'))));
   const name = interaction.options.getString('name', true).trim().toLowerCase();
-  const data = load();
-  const partner = data.partners.find((item) => item.name.toLowerCase() === name);
-  if (!partner) return void (await interaction.reply(ephemeral(t('notFound'))));
-  const channel = await interaction.guild.channels.fetch(partner.channelId).catch(() => null);
-  await channel?.messages.delete(partner.messageId).catch(() => {});
-  data.partners = data.partners.filter((item) => item !== partner);
-  save(data);
-  await interaction.reply(ephemeral(t('removed', { name: partner.name })));
+  const found = load().partners.find((item) => item.name.toLowerCase() === name);
+  if (!found) return void (await interaction.reply(ephemeral(t('notFound'))));
+  const partner = await removePartner(interaction.guild, found.guildId);
+  await interaction.reply(ephemeral(t('removed', { name: partner?.name ?? found.name })));
 }
 
 module.exports = {
@@ -359,5 +397,5 @@ module.exports = {
     'partner:reject': showReject,
     'partner:reject-modal': reject,
   },
-  _internal: { inviteCode, load },
+  _internal: { inviteCode, load, acceptRequest, rejectRequest, removePartner, panelMessage },
 };

@@ -352,7 +352,7 @@ main.enter .skyline svg rect{animation:rise2 .7s var(--spring) both}
 @keyframes sheen{0%,60%{left:-60%}100%{left:130%}}
 /* lebegő dokk telefonon */
 .dock{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));z-index:18;display:flex;gap:4px;padding:6px;border-radius:999px;transform:translateX(-50%);background:rgba(20,18,36,.62);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.22);transition:transform .45s var(--spring),opacity .3s}
-.dock button{position:relative;display:grid;justify-items:center;gap:1px;min-width:58px;padding:7px 8px 6px;border:0;border-radius:999px;background:none;color:var(--dim);font-size:10.5px;font-weight:700;cursor:pointer;transition:transform .35s var(--spring),color .2s}
+.dock button{position:relative;display:grid;justify-items:center;gap:1px;min-width:52px;padding:7px 6px 6px;border:0;border-radius:999px;background:none;color:var(--dim);font-size:10px;font-weight:700;cursor:pointer;transition:transform .35s var(--spring),color .2s}
 .dock button b{font-size:20px;line-height:1;transition:transform .45s var(--spring)}
 .dock button.on{color:#fff;background:linear-gradient(135deg,rgba(168,85,247,.55),rgba(34,211,238,.3));box-shadow:0 6px 18px rgba(124,58,237,.45),inset 0 1px 0 rgba(255,255,255,.3)}
 .dock button.on b{transform:translateY(-2px) scale(1.15)}
@@ -374,6 +374,59 @@ input:focus,select:focus,textarea:focus{border-color:transparent;box-shadow:0 0 
 .toggle input:checked{box-shadow:0 0 18px rgba(34,211,238,.6)}
 .number b{font-size:36px}
 @media (prefers-reduced-motion:reduce){.aurora,.grain{display:none}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== Partnerek oldal ===== */
+.pstats{grid-template-columns:repeat(3,minmax(0,1fr))!important}.pstats .number b{font-size:clamp(22px,6.5vw,34px)}.pstats .number span{font-size:12.5px}
+.pview input[type=search]{width:100%;min-height:46px;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--bub-edge)}
+a.btn{text-decoration:none}
+.ptabs{display:flex;width:100%;margin:6px 0 16px;padding:4px;background:rgba(255,255,255,.05);border:1px solid var(--bub-edge)}
+.ptabs button{flex:1;white-space:nowrap;font-size:14px;padding:9px 6px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;font-weight:700;transition:background .3s,color .3s,transform .35s var(--spring)}
+.pcount{font-style:normal;font-size:11px;min-width:20px;height:20px;display:inline-grid;place-items:center;border-radius:999px;background:rgba(255,255,255,.14)}.ptabs button.on .pcount{background:rgba(0,0,0,.25)}
+.ptabs button.on{background:var(--grad);color:#fff;box-shadow:0 6px 18px rgba(124,58,237,.45)}
+.pgrid{display:grid;gap:14px}
+.pgrid.tiles{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));margin-top:12px}
+.pcard{position:relative;overflow:hidden;padding:18px;border-radius:26px;background:radial-gradient(420px circle at var(--mx,50%) var(--my,-30%),rgba(168,85,247,.18),transparent 45%),linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid var(--bub-edge);box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.22);animation:flipIn .8s var(--spring) both;animation-delay:calc(var(--i,0) * 80ms);transition:transform .4s var(--spring),box-shadow .3s,height .4s ease,margin .4s ease,padding .4s ease,opacity .3s}
+@keyframes flipIn{from{opacity:0;transform:perspective(900px) rotateX(-28deg) translateY(40px) scale(.94)}}
+@media(hover:hover){.pcard:hover{transform:translateY(-4px);box-shadow:0 26px 54px rgba(0,0,0,.45),0 0 0 1px rgba(168,85,247,.35),inset 0 1px 0 rgba(255,255,255,.25)}}
+.pcard header{display:flex;align-items:center;gap:12px}
+.pcard h3{font-size:19px;overflow-wrap:anywhere}
+.pmeta{flex:1;min-width:0}
+.picon{display:grid;place-items:center;width:52px;height:52px;flex:none;border-radius:18px;overflow:hidden;background:var(--grad);font-weight:800;box-shadow:0 8px 20px rgba(124,58,237,.4);transition:transform .5s var(--spring)}
+.picon img{width:100%;height:100%;object-fit:cover}
+.pcard:hover .picon{transform:rotate(-8deg) scale(1.08)}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pchips span{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08)}
+.pchips span.on{color:#86efac}
+.pcard details{margin-top:10px;background:rgba(0,0,0,.18);border-radius:18px;padding:10px 14px}
+.pcard summary{cursor:pointer;font-weight:700;font-size:14px;color:#d8b4fe}
+.pcard details p{margin-top:6px;white-space:pre-wrap;font-size:15px}
+.preject{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--spring)}
+.preject>*{overflow:hidden;min-height:0}
+.preject.open{grid-template-rows:1fr;margin-top:10px}
+.preason{min-height:70px}
+.ptile{text-align:center;display:grid;justify-items:center;gap:6px}
+.ptile .ring{padding:3px;border-radius:24px;background:conic-gradient(from var(--ang),#a855f7,#22d3ee,#ec4899,#a855f7);animation:spin 5s linear infinite}
+.ptile .picon{width:72px;height:72px;border-radius:21px;font-size:24px}
+.ptile .pchips{justify-content:center}
+.pdesc{color:var(--dim);font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ptile .actions{justify-content:center}
+.pcard.fly{animation:flyOut .55s cubic-bezier(.5,-0.3,.7,.3) forwards}
+@keyframes flyOut{to{transform:translateX(120%) rotate(10deg) scale(.9);opacity:0}}
+.pcard.shake{animation:shake .42s ease}
+@keyframes shake{20%{transform:translateX(-10px) rotate(-1deg)}40%{transform:translateX(9px) rotate(1deg)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.pcard.gone{opacity:0;padding-block:0;margin:0;border-width:0}
+.pempty{display:grid;justify-items:center;gap:10px;text-align:center;padding:40px 16px;color:var(--dim)}
+.pempty b{font-size:54px;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 10px 20px rgba(168,85,247,.5))}
+.pbody{animation:pop .5s var(--spring) both}
+/* ===== Extra animációk: oldalváltás, hullám érintésre ===== */
+::view-transition-old(root){animation:vtOut .32s ease both}
+::view-transition-new(root){animation:vtIn .55s var(--spring) both}
+@keyframes vtOut{to{opacity:0;transform:scale(.97);filter:blur(6px)}}
+@keyframes vtIn{from{opacity:0;transform:translateY(18px) scale(1.02)}}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.45);transform:scale(0);animation:ripple .65s ease-out forwards}
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+.btn,.dock button,.side nav button,.chip,.ptabs button{position:relative;overflow:hidden}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}.pcard{animation:none!important}}
 
 `;
 
@@ -567,6 +620,19 @@ const T = {
   mod: ['Moderáció', 'Moderation'], modWeek: ['{n} eset az elmúlt 7 napban', '{n} cases in the last 7 days'], noCases: ['Még nincs moderációs eset.', 'No moderation cases yet.'],
   bump: ['Bump', 'Bump'], bumpNow: ['Most lehet bumpolni', 'You can bump now'], bumpIn: ['Következő bump {t} múlva', 'Next bump in {t}'],
   bumpTotal: ['Összesen {n} bump', '{n} bumps in total'], bumpLast: ['legutóbb: {name}', 'last: {name}'],
+  partnersNav: ['Partnerek', 'Partners'], partnersSub: ['Kérelmek, partnerek, panel', 'Requests, partners, panel'],
+  pTabReq: ['Kérelmek', 'Requests'], pTabList: ['Partnerek', 'Partners'], pTabSet: ['Beállítások', 'Settings'],
+  pStatPartners: ['partner', 'partners'], pStatPending: ['vár elbírálásra', 'waiting'], pStatReach: ['tag összesen a partnereknél', 'members across partners'],
+  pNoReq: ['Nincs elbírálásra váró kérelem. Ha valaki kitölti a partner panelt, itt jelenik meg.', 'No requests waiting. When someone fills in the partner panel, it shows up here.'],
+  pNoPartners: ['Még nincs partneretek. Fogadj el egy kérelmet, és itt lesz.', 'No partners yet. Accept a request and it shows up here.'],
+  pMembers: ['tag', 'members'], pOnline: ['online', 'online'], pBy: ['Kérte:', 'Requested by:'], pRep: ['Képviselő:', 'Representative:'], pSince: ['Partner óta:', 'Partner since:'],
+  pAbout: ['Bemutatkozás', 'About'], pWhy: ['Miért szeretne partner lenni', 'Why they want to partner'],
+  pAccept: ['Elfogadás', 'Accept'], pReject: ['Elutasítás', 'Reject'], pRejectSure: ['Elutasítás küldése', 'Send rejection'], pReason: ['Indok (a kérelmező megkapja, nem kötelező)', 'Reason (sent to the requester, optional)'],
+  pRemove: ['Eltávolítás', 'Remove'], pRemoveSure: ['Biztos? Nyomd meg újra', 'Sure? Press again'], pJoin: ['Csatlakozás', 'Join'],
+  pAccepted: ['Elfogadva! A partnerkártya kikerült.', 'Accepted! The partner card was posted.'], pRejected: ['Elutasítva, a kérelmező értesítve.', 'Rejected, the requester was notified.'], pRemoved: ['Partner eltávolítva.', 'Partner removed.'],
+  pNotSet: ['Előbb állítsd be a Partnerek csatornát (Beállítások fül).', 'Set the Partners channel first (Settings tab).'],
+  pPanelTitle: ['Partner panel kirakása', 'Post the partner panel'], pPanelHint: ['Válaszd ki a csatornát, és a bot kirakja a kétnyelvű partnerkérelem panelt.', 'Pick a channel and the bot posts the bilingual partner request panel.'], pPanelBtn: ['Panel kirakása', 'Post panel'], pPanelDone: ['A panel kikerült!', 'Panel posted!'],
+  pSearch: ['Keresés a partnerek között', 'Search partners'],
   lanTitle: ['📱 Megnyitás másik eszközön', '📱 Open on another device'],
   lanHint: ['Nyisd meg ezt a címet egy gépen vagy telefonon, ami ugyanarra a Wi-Fi-re csatlakozik, mint a bot telefonja. Ugyanez a jelszó kell.', 'Open this address on a computer or phone on the same Wi-Fi as the bot phone. Use the same password.'],
   lanQr: ['Vagy olvasd be a QR kódot a másik telefon kamerájával.', 'Or scan the QR code with the other phone camera.'],
@@ -679,7 +745,7 @@ function animateIn(main) {
 }
 
 // Lebegő dokk telefonon: a leggyakoribb oldalak egy érintésre.
-const DOCK = [['overview', '🌃', 'Áttekintő', 'Overview'], ['general', '⚙️', 'Általános', 'General'], ['levels', '🏙️', 'Emeletek', 'Floors'], ['applications', '📋', 'Lapok', 'Forms'], ['menu', '☰', 'Menü', 'Menu']];
+const DOCK = [['overview', '🌃', 'Áttekintő', 'Overview'], ['general', '⚙️', 'Általános', 'General'], ['levels', '🏙️', 'Emeletek', 'Floors'], ['applications', '📋', 'Lapok', 'Forms'], ['partners', '🤝', 'Partner', 'Partners'], ['menu', '☰', 'Menü', 'Menu']];
 
 // Konfetti sikeres mentéskor.
 function confetti() {
@@ -701,7 +767,7 @@ function wireFx() {
   const fine = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.addEventListener('pointermove', (e) => {
-    const card = e.target.closest && e.target.closest('.panel,.number,.item');
+    const card = e.target.closest && e.target.closest('.panel,.number,.item,.pcard');
     if (!card) return;
     const r = card.getBoundingClientRect();
     card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
@@ -722,6 +788,16 @@ function wireFx() {
   addEventListener('scroll', onScroll, { passive: true });
 }
 wireFx();
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest && e.target.closest('.btn,.dock button,.side nav button,.chip,.ptabs button');
+  if (!el || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  const r = el.getBoundingClientRect(); const size = Math.max(r.width, r.height) * 2.2;
+  const dot = document.createElement('span');
+  dot.className = 'ripple';
+  dot.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + (e.clientX - r.left - size / 2) + 'px;top:' + (e.clientY - r.top - size / 2) + 'px';
+  el.append(dot);
+  setTimeout(() => dot.remove(), 700);
+}, { passive: true });
 
 function toast(text, bad) {
   const el = h('div', { class: 'toast' + (bad ? ' bad' : ''), role: 'status' }, text);
@@ -830,6 +906,103 @@ function redrawWelcome() {
         h('div', { class: 'wfoot' }, server + ' · ' + huNum(count) + ' tag / members')))));
   const img = welcomeBox.querySelector('img.welcome-preview');
   if (img) img.addEventListener('error', () => img.replaceWith(h('p', { class: 'dim' }, t('welcomePreviewMissing'))));
+}
+
+
+// ---- Partnerek oldal ----
+function partnersView() {
+  const root = h('div', { class: 'pview' });
+  let data = null; let tab = 'req'; let query = '';
+  const initials = (name) => String(name || '?').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const icon = (p) => h('span', { class: 'picon' }, p.icon ? h('img', { src: p.icon, alt: '', loading: 'lazy' }) : h('b', {}, initials(p.name)));
+  const fmt = (n) => (n === null || n === undefined ? '–' : Number(n).toLocaleString('hu-HU'));
+  const ago = (at) => (at ? duration(Date.now() - at) : '');
+  const flyAway = (card, cls) => new Promise((done) => {
+    card.classList.add(cls);
+    setTimeout(() => {
+      card.style.height = card.offsetHeight + 'px';
+      requestAnimationFrame(() => { card.classList.add('gone'); card.style.height = '0px'; });
+      setTimeout(done, 420);
+    }, cls === 'shake' ? 420 : 520);
+  });
+  async function load() {
+    try { data = await api('/api/partners'); } catch (e) { data = { requests: [], partners: [], channelSet: false }; }
+    draw();
+  }
+  function stats() {
+    const reach = data.partners.reduce((sum, p) => sum + (Number(p.members) || 0), 0);
+    const tile = (v, label, ico) => h('div', { class: 'number' }, h('i', { 'aria-hidden': 'true' }, ico), h('b', {}, String(v)), h('span', {}, label));
+    return h('div', { class: 'numbers pstats' }, tile(data.partners.length, t('pStatPartners'), '🤝'), tile(data.requests.length, t('pStatPending'), '📨'), tile(reach, t('pStatReach'), '🌍'));
+  }
+  function requestCard(r, i) {
+    const reasonBox = h('textarea', { maxlength: 500, placeholder: t('pReason'), 'aria-label': t('pReason'), class: 'preason' });
+    const rejectWrap = h('div', { class: 'preject' }, h('div', {}, reasonBox));
+    let rejectOpen = false;
+    const card = h('article', { class: 'pcard req', style: '--i:' + i });
+    const acceptBtn = h('button', { class: 'btn', type: 'button', onclick: async () => {
+      if (!data.channelSet) { toast(t('pNotSet'), true); return; }
+      acceptBtn.disabled = true;
+      try { await api('/api/partners/accept', { id: r.id }); toast(t('pAccepted')); await flyAway(card, 'fly'); load(); } catch (e) { acceptBtn.disabled = false; card.classList.add('shake'); setTimeout(() => card.classList.remove('shake'), 500); toast(t('error'), true); }
+    } }, '✅ ' + t('pAccept'));
+    const rejectBtn = h('button', { class: 'btn danger', type: 'button', onclick: async () => {
+      if (!rejectOpen) { rejectOpen = true; rejectWrap.classList.add('open'); rejectBtn.textContent = '❌ ' + t('pRejectSure'); reasonBox.focus(); return; }
+      rejectBtn.disabled = true;
+      try { await api('/api/partners/reject', { id: r.id, reason: reasonBox.value }); toast(t('pRejected')); await flyAway(card, 'shake'); load(); } catch (e) { rejectBtn.disabled = false; toast(t('error'), true); }
+    } }, '❌ ' + t('pReject'));
+    card.append(
+      h('header', {}, icon(r), h('div', { class: 'pmeta' }, h('h3', {}, r.name), h('div', { class: 'pchips' }, h('span', {}, '👥 ' + fmt(r.members) + ' ' + t('pMembers')), h('span', { class: 'on' }, '🟢 ' + fmt(r.online) + ' ' + t('pOnline')), h('span', {}, '⏱️ ' + ago(r.at)))), h('a', { class: 'btn ghost small', href: r.invite, target: '_blank', rel: 'noopener' }, '🔗')),
+      h('p', { class: 'hint' }, t('pBy') + ' ' + r.requester),
+      r.description ? h('details', { open: true }, h('summary', {}, t('pAbout')), h('p', {}, r.description)) : null,
+      r.reason ? h('details', {}, h('summary', {}, t('pWhy')), h('p', {}, r.reason)) : null,
+      rejectWrap,
+      h('div', { class: 'actions' }, acceptBtn, rejectBtn));
+    return card;
+  }
+  function partnerCard(p, i) {
+    let armed = null;
+    const card = h('article', { class: 'pcard ptile', style: '--i:' + i });
+    const rm = h('button', { class: 'btn danger small', type: 'button', onclick: async () => {
+      if (!armed) { rm.textContent = t('pRemoveSure'); armed = setTimeout(() => { armed = null; rm.textContent = t('pRemove'); }, 3000); return; }
+      clearTimeout(armed); rm.disabled = true;
+      try { await api('/api/partners/remove', { guildId: p.guildId }); toast(t('pRemoved')); await flyAway(card, 'shake'); load(); } catch (e) { rm.disabled = false; toast(t('error'), true); }
+    } }, t('pRemove'));
+    card.append(h('div', { class: 'ring' }, icon(p)), h('h3', {}, p.name),
+      h('div', { class: 'pchips' }, h('span', {}, '👥 ' + fmt(p.members)), p.at ? h('span', {}, '📅 ' + new Date(p.at).toLocaleDateString(LANG ? 'en-GB' : 'hu-HU')) : null),
+      p.description ? h('p', { class: 'pdesc' }, p.description) : null,
+      h('p', { class: 'hint' }, t('pRep') + ' ' + p.rep),
+      h('div', { class: 'actions' }, h('a', { class: 'btn small', href: p.invite, target: '_blank', rel: 'noopener' }, '🔗 ' + t('pJoin')), rm));
+    return card;
+  }
+  function settingsTab() {
+    let target = '';
+    const btn = h('button', { class: 'btn', type: 'button', onclick: async () => {
+      if (!target) { toast(t('annMissing'), true); return; }
+      btn.disabled = true;
+      try { await api('/api/partners/panel', { channelId: target }); toast(t('pPanelDone')); } catch (e) { toast(t('sendFail'), true); }
+      btn.disabled = false;
+    } }, '🚀 ' + t('pPanelBtn'));
+    const fields = META.sections.flatMap((x) => x.fields).filter((f) => f.path.startsWith('partners.'));
+    return h('div', {}, h('div', { class: 'panel' }, fields.map(renderField)),
+      h('div', { class: 'panel pad' }, h('h3', {}, '🚀 ' + t('pPanelTitle')), h('p', { class: 'hint' }, t('pPanelHint')),
+        h('div', { class: 'actions' }, channelSelect('text', '', (v) => { target = v; }), btn)));
+  }
+  function draw() {
+    const tabs = h('div', { class: 'seg ptabs', role: 'tablist' }, [['req', t('pTabReq'), data.requests.length], ['list', t('pTabList'), data.partners.length], ['set', t('pTabSet'), null]].map(([id, label, count]) =>
+      h('button', { type: 'button', role: 'tab', class: tab === id ? 'on' : '', 'aria-selected': String(tab === id), onclick: () => { tab = id; draw(); } }, label, count === null ? null : h('i', { class: 'pcount' }, String(count)))));
+    let body;
+    if (tab === 'req') body = data.requests.length ? h('div', { class: 'pgrid' }, data.requests.map(requestCard)) : h('div', { class: 'pempty' }, h('b', {}, '📭'), h('p', {}, t('pNoReq')));
+    else if (tab === 'list') {
+      const search = h('input', { type: 'search', placeholder: t('pSearch'), 'aria-label': t('pSearch'), value: query, oninput: (e) => { query = e.target.value.toLowerCase(); grid.replaceChildren(...list().map(partnerCard)); } });
+      const list = () => data.partners.filter((p) => !query || p.name.toLowerCase().includes(query));
+      const grid = h('div', { class: 'pgrid tiles' }, list().map(partnerCard));
+      body = data.partners.length ? h('div', {}, search, grid) : h('div', { class: 'pempty' }, h('b', {}, '🤝'), h('p', {}, t('pNoPartners')));
+    } else body = settingsTab();
+    root.replaceChildren(stats(), tabs, h('div', { class: 'pbody' }, body));
+    animateIn(root);
+  }
+  root.append(h('div', { class: 'pempty' }, h('b', {}, '⏳')));
+  load();
+  return root;
 }
 
 // ---- Választók ----
@@ -1343,6 +1516,7 @@ function views() {
     ...META.sections.map((sec) => ({ id: sec.id, group: 1, icon: sec.label[LANG].split(' ')[0], label: sec.label[LANG].split(' ').slice(1).join(' '), sub: ((!META.gameFeatures && NO_GAME_SUB[sec.id]) || SECTION_SUB[sec.id] || ['', ''])[LANG], render: () => h('div', { class: 'panel' }, sec.fields.map(renderField)) })),
     { id: 'commands', group: 2, icon: '⌨️', label: t('commands'), sub: t('commandsSub'), render: commandsView },
     { id: 'schedules', group: 2, icon: '⏰', label: t('schedules'), sub: t('schedulesSub'), render: schedulesView },
+    { id: 'partners', group: 2, icon: '🤝', label: t('partnersNav'), sub: t('partnersSub'), render: partnersView },
     { id: 'announce', group: 2, icon: '📣', label: t('announce'), sub: t('announceSub'), render: announceView },
     { id: 'members', group: 2, icon: '👥', label: t('members2'), sub: t('membersSub'), render: membersView },
     { id: 'logs', group: 2, icon: '📜', label: t('logs'), sub: t('logsSub'), render: logsView },
@@ -1352,6 +1526,17 @@ function views() {
 
 const shell = {};
 function go(id, focusPath) {
+  // Oldalváltás áttűnéssel, ahol a böngésző tudja (View Transitions).
+  if (document.startViewTransition && !go.busy && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && VIEW && VIEW !== id) {
+    go.busy = true;
+    const vt = document.startViewTransition(() => goNow(id, focusPath));
+    vt.finished.finally(() => { go.busy = false; });
+    return;
+  }
+  goNow(id, focusPath);
+}
+
+function goNow(id, focusPath) {
   const view = views().find((v) => v.id === id) || views()[0];
   VIEW = view.id;
   timers.forEach((x) => clearInterval(x)); timers.clear();

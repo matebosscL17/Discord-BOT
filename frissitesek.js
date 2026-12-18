@@ -5,6 +5,29 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.29.0',
+    cim: 'Partnerek a vezérlőpulton + még durvább animációk',
+    privatValtozasok: [
+      '+ Új menüpont: 🤝 Partnerek. Kérelmek elfogadása és elutasítása (indokkal) közvetlenül a vezérlőpultról, partnerek listája kereséssel, eltávolítás, és a partner panel kirakása bármelyik csatornába',
+      '+ Statisztika a partnerekről: hány partner van, hány kérelem vár, és összesen hány tag van a partnereknél',
+      '+ A Partnerek gomb a telefonos dokkba is bekerült',
+      '+ Animációk: a kártyák 3D-ben fordulnak be, elfogadáskor kirepül a kártya, elutasításkor megrázkódik, a partnerek ikonja körül forgó neon gyűrű',
+      '+ Oldalváltáskor elmosódó áttűnés, érintésre hullám effekt a gombokon',
+      '* Ha Discordon fogadnak el vagy utasítanak el egy kérelmet, a kártya ugyanúgy frissül, mint eddig',
+    ],
+    en: {
+      cim: 'Partners on the dashboard + even wilder animations',
+      privatValtozasok: [
+        '+ New page: 🤝 Partners. Accept or reject requests (with a reason) right from the dashboard, a searchable partner list, removing partners, and posting the partner panel to any channel',
+        '+ Partner stats: how many partners, how many requests are waiting, and how many members the partners have in total',
+        '+ The Partners button was added to the phone dock',
+        '+ Animations: cards flip in in 3D, an accepted card flies away, a rejected one shakes, a spinning neon ring around partner icons',
+        '+ Blurred cross-fade between pages, a ripple effect on buttons when tapped',
+        '* Accepting or rejecting on Discord still updates the card as before',
+      ],
+    },
+  },
+  {
     verzio: '2.28.0',
     cim: 'ULTRA vezérlőpult',
     privatValtozasok: [
