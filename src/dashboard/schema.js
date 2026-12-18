@@ -10,6 +10,7 @@ const sections = [
       { path: 'language', type: 'select', options: [['hu', 'Magyar'], ['en', 'English']], label: ['Közös üzenetek nyelve', 'Language of shared messages'] },
       { path: 'tailscaleName', type: 'text', max: 60, label: ['Tailscale név (a bot telefonjának neve a Tailscale-ben, pl. penthouse)', 'Tailscale name (the bot phone name in Tailscale, e.g. penthouse)'] },
       { path: 'dashboardRemote', type: 'bool', label: ['Vezérlőpult bárhonnan, interneten is (Cloudflare alagút)', 'Dashboard from anywhere, over the internet (Cloudflare tunnel)'] },
+      { path: 'publicStatus', type: 'bool', label: ['Nyilvános állapotoldal (/allapot): bárki láthatja, hogy fut-e a bot és hány tag van', 'Public status page (/status): anyone can see if the bot runs and the member count'] },
       { path: 'dashboardLan', type: 'bool', label: ['Más eszközről is elérhető a vezérlőpult (ugyanazon a Wi-Fi-n)', 'Dashboard reachable from other devices (same Wi-Fi)'] },
       { path: 'status', type: 'text', max: 100, label: ['A bot állapota („Nézi: …”)', 'Bot status ("Watching …")'] },
       { path: 'logChannelId', type: 'channel', kind: 'text', label: ['Napló csatorna', 'Log channel'] },

@@ -5,6 +5,37 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.36.0',
+    cim: 'Rangmenük, szebb bejelentések, naptár, témák',
+    valtozasok: [
+      '+ Új gombos rangválasztó panelek: egy gombnyomással felveheted vagy leveheted a rangot',
+      '+ Szebb bejelentések képpel, mezőkkel és link gombokkal',
+    ],
+    privatValtozasok: [
+      '+ Rangmenü-készítő a vezérlőpulton: csatorna, cím, szöveg, szín, gombok emojival, „csak egy választható” mód, élő előnézet. Módosításkor a kint lévő üzenet frissül',
+      '+ Embed-szerkesztő a Bejelentés oldalon: saját szín, nagy és kis kép, szerző, lábléc, időbélyeg, mezők, link gombok, gyors sablonok',
+      '+ Naptár az Időzített üzenetek oldalon, és egyszeri (dátumos) bejelentések is, ugyanazzal a szép embeddel',
+      '+ Napló-kereső: egy tag adatlapján minden látszik (emelet, ticketek, rendelések, pontok, automod, jelentkezés, szülinap) és egy idővonal',
+      '+ Témaváltó a menü alján: lila neon, piros-fekete Penthouse, fehér',
+      '+ Nyilvános állapotoldal: <cím>/allapot – jelszó nélkül látszik, hogy fut-e a bot és hány tag van (kikapcsolható)',
+    ],
+    en: {
+      cim: 'Role menus, nicer announcements, calendar, themes',
+      valtozasok: [
+        '+ New button role pickers: take or remove a role with one tap',
+        '+ Nicer announcements with images, fields and link buttons',
+      ],
+      privatValtozasok: [
+        '+ Role menu builder on the dashboard: channel, title, text, colour, buttons with emoji, "only one" mode, live preview. Editing updates the posted message',
+        '+ Embed editor on the Announcement page: custom colour, large and small image, author, footer, timestamp, fields, link buttons, quick templates',
+        '+ Calendar on the Scheduled messages page, plus one-time (dated) announcements with the same rich embed',
+        '+ Log search: a member profile shows everything (floor, tickets, orders, points, automod, application, birthday) and a timeline',
+        '+ Theme switcher at the bottom of the menu: purple neon, red-black Penthouse, white',
+        '+ Public status page: <address>/status – shows without a password whether the bot runs and the member count (can be turned off)',
+      ],
+    },
+  },
+  {
     verzio: '2.35.0',
     cim: 'Shop: rendeléskövető, vouch, készlet, kívánságlista, hűségpont',
     valtozasok: [

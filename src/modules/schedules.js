@@ -1,4 +1,5 @@
-const { EmbedBuilder, Events } = require('discord.js');
+const { Events } = require('discord.js');
+const embedMessage = require('../embedMessage');
 const config = require('../config');
 const settings = require('../../settings');
 const { readJson, writeJson } = require('../store');
@@ -15,23 +16,25 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const load = () => readJson(FILE, []);
 
+// Egy üzenet lehet heti (days + time) vagy egyszeri (date + time, pl. 2026-12-24 20:00).
 function validateList(list) {
   if (!Array.isArray(list)) return null;
-  return list.slice(0, 50).map((item, index) => {
+  return list.slice(0, 100).map((item, index) => {
     const time = String(item?.time ?? '');
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(item?.date ?? '')) ? String(item.date) : '';
     const days = Array.isArray(item?.days) ? [...new Set(item.days.map(Number).filter((day) => day >= 0 && day <= 6))] : [];
-    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time) || !days.length || !SNOWFLAKE.test(String(item?.channelId))) return null;
-    const text = String(item?.text ?? '').trim().slice(0, 2000);
-    if (!text) return null;
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time) || (!days.length && !date) || !SNOWFLAKE.test(String(item?.channelId))) return null;
+    const spec = embedMessage.clean({ ...item, text: String(item?.text ?? '').slice(0, 2000) });
+    if (!spec.text && !spec.title && !spec.image) return null;
     return {
-      id: /^[\w-]{1,40}$/.test(String(item?.id)) ? String(item.id) : `s${Date.now().toString(36)}${index}`,
+      id: typeof item?.id === 'string' && /^[\w-]{1,40}$/.test(item.id) ? item.id : `s${Date.now().toString(36)}${index}`,
       enabled: item?.enabled !== false,
       channelId: String(item.channelId),
-      days: days.sort(),
+      date,
+      days: date ? [] : days.sort(),
       time,
-      title: String(item?.title ?? '').trim().slice(0, 100),
-      text,
-      pingRoleId: SNOWFLAKE.test(String(item?.pingRoleId)) ? String(item.pingRoleId) : '',
+      ...spec,
+      title: spec.title.slice(0, 100),
     };
   }).filter(Boolean);
 }
@@ -52,7 +55,8 @@ function localNow(date = new Date()) {
 
 function dueItems(list, now, state) {
   return list.filter((item) => {
-    if (!item.enabled || !item.days.includes(now.weekday)) return false;
+    if (!item.enabled) return false;
+    if (item.date ? item.date !== now.date : !item.days.includes(now.weekday)) return false;
     const [hour, minute] = item.time.split(':').map(Number);
     const target = hour * 60 + minute;
     const late = now.minutes - target;
@@ -64,13 +68,7 @@ function dueItems(list, now, state) {
 async function sendItem(client, item) {
   const channel = await client.channels.fetch(item.channelId).catch(() => null);
   if (!channel || channel.guildId !== config.guildId) throw new Error('channel');
-  const embed = new EmbedBuilder().setColor(settings.color).setDescription(item.text);
-  if (item.title) embed.setTitle(item.title);
-  await channel.send({
-    content: item.pingRoleId ? `<@&${item.pingRoleId}>` : undefined,
-    embeds: [embed],
-    allowedMentions: { roles: item.pingRoleId ? [item.pingRoleId] : [] },
-  });
+  await channel.send(embedMessage.build({ color: item.color ?? `#${(settings.color ?? 0xa855f7).toString(16).padStart(6, '0')}`, ...item }));
 }
 
 async function check(client) {

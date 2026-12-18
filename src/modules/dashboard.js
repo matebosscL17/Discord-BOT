@@ -3,7 +3,7 @@ const http = require('node:http');
 const nodePath = require('node:path');
 const crypto = require('node:crypto');
 const {
-  ChannelType, EmbedBuilder, Events, GatewayIntentBits, MessageFlags, PermissionFlagsBits, SlashCommandBuilder,
+  ChannelType, Events, GatewayIntentBits, MessageFlags, PermissionFlagsBits, SlashCommandBuilder,
 } = require('discord.js');
 const { named } = require('../i18n');
 const config = require('../config');
@@ -30,6 +30,8 @@ const { notify } = require('../notify');
 const phone = require('./phone');
 const automod = require('./automod');
 const shop = require('./shop');
+const embedMessage = require('../embedMessage');
+const roleMenus = require('./rolemenus');
 
 // Webes vezérlőpult. Bekapcsolás: a .env fájlba (vagy a hosting panelre) írd be a DASHBOARD_PASSWORD sort.
 // Telefonon a böngészőben: http://localhost:3000  (a port a DASHBOARD_PORT-tal állítható)
@@ -56,7 +58,6 @@ const ATTEMPT_WINDOW_MS = 5 * 60000;
 const LOG_LINES = 300;
 const HISTORY_DAYS = 120;
 const SNOWFLAKE = /^\d{15,22}$/;
-const ANNOUNCE_COLORS = { amber: 0xf5b947, violet: 0x9d8cff, green: 0x52c98e, red: 0xf06a78, blue: 0x5865f2 };
 // Ikonok a "Hozzáadás a kezdőképernyőhöz" funkcióhoz.
 const ICONS = Object.fromEntries(['icon-192.png', 'icon-512.png'].map((name) => {
   try {
@@ -366,25 +367,56 @@ async function memberDetails(client, id) {
     })),
     invited: own ? Math.max(0, (own.regular ?? 0) - (own.left ?? 0) - (own.fake ?? 0)) : 0,
     invitedBy: joinedVia?.inviterId ? nameOf(joinedVia.inviterId) : null,
+    ...memberTimeline(id, nameOf),
+  };
+}
+
+// Napló-kereső: minden, amit a bot egy tagról tud (szint, ticketek, jelentkezés, shop, automod, szülinap, AFK).
+function memberTimeline(id, nameOf) {
+  const { levelOf, floorName, data: levelData } = levels._internal;
+  const lv = levelData().users?.[id];
+  const ranked = Object.entries(levelData().users ?? {}).filter(([, entry]) => entry.xp > 0).sort((a, b) => b[1].xp - a[1].xp);
+  const level = lv ? levelOf(lv.xp) : 0;
+  const ticketEvents = readJson('ticket-stats', { events: [] }).events;
+  const opened = ticketEvents.filter((event) => event.type === 'open' && event.userId === id);
+  const apps = readJson('applications', { pending: {}, tgf: {}, lastRejected: {} });
+  const application = Object.values(apps.pending ?? {}).find((app) => app.userId === id) ? 'pending'
+    : Object.values(apps.tgf ?? {}).find((app) => app.userId === id) ? 'tgf'
+      : apps.lastRejected?.[id] ? 'rejected' : null;
+  const shopData = shop._internal.load();
+  const orders = shopData.orders.list.filter((order) => order.userId === id);
+  const hits = automod.hits().filter((hit) => hit.userId === id);
+  const birthday = readJson('birthdays', { users: {} }).users?.[id] ?? null;
+  const afk = readJson('afk', { users: {} }).users?.[id] ?? null;
+  const events = [
+    ...opened.map((event) => ({ time: event.time, kind: 'ticket', text: `#${String(event.ticket ?? '').padStart(4, '0')} · ${event.category ?? ''}` })),
+    ...orders.map((order) => ({ time: order.createdAt, kind: 'order', text: `#${order.id} · ${order.name} ×${order.qty} · ${order.status}${order.vouch ? ` · ${'⭐'.repeat(order.vouch.stars)}` : ''}` })),
+    ...hits.map((hit) => ({ time: hit.time, kind: `automod-${hit.type}`, text: hit.type === 'word' ? '•••' : (hit.text ?? '') })),
+  ].sort((a, b) => b.time - a.time).slice(0, 40);
+  return {
+    level: lv ? { level, xp: lv.xp, floor: [floorName(level, 'hu'), floorName(level, 'en')], rank: ranked.findIndex(([userId]) => userId === id) + 1, messages: lv.messages ?? 0, voiceMinutes: lv.voiceMinutes ?? 0 } : null,
+    tickets: opened.length,
+    application,
+    orders: { count: orders.length, done: orders.filter((order) => order.status === 'done').length, spent: orders.filter((order) => order.status === 'done').reduce((sum, order) => sum + (order.total || 0), 0), currency: settings.shop?.currency ?? 'Ft' },
+    points: shopData.points?.[id] ?? 0,
+    automod: hits.length,
+    birthday: birthday ? { m: birthday.m ?? birthday.month, d: birthday.d ?? birthday.day } : null,
+    afk: afk ? { since: afk.since ?? null, reason: afk.reason ?? '' } : null,
+    timeline: events,
   };
 }
 
 // ---- Bejelentés ----
 async function announce(client, body) {
-  const text = String(body.text ?? '').trim().slice(0, 4000);
-  const title = String(body.title ?? '').trim().slice(0, 256);
-  const pingRoleId = SNOWFLAKE.test(String(body.pingRoleId)) ? String(body.pingRoleId) : '';
-  if (!text || !SNOWFLAKE.test(String(body.channelId))) return 'invalid';
+  const spec = embedMessage.clean(body);
+  if ((!spec.text && !spec.title && !spec.image) || !SNOWFLAKE.test(String(body.channelId))) return 'invalid';
   const channel = await client.channels.fetch(String(body.channelId)).catch(() => null);
   if (!channel || channel.guildId !== config.guildId || typeof channel.send !== 'function') return 'channel';
-  const embed = new EmbedBuilder().setColor(ANNOUNCE_COLORS[body.color] ?? ANNOUNCE_COLORS.amber).setDescription(text);
-  if (title) embed.setTitle(title);
-  await channel.send({ content: pingRoleId ? `<@&${pingRoleId}>` : undefined, embeds: [embed], allowedMentions: { roles: pingRoleId ? [pingRoleId] : [] } });
+  await channel.send(embedMessage.build(spec));
   console.log(`Vezérlőpult: bejelentés elküldve (#${channel.name ?? channel.id}).`);
   return null;
 }
 
-// ---- Biztonsági mentés ----
 function backup() {
   return {
     app: 'discord-bot-dashboard', version, created: new Date().toISOString(),
@@ -535,6 +567,7 @@ async function handleApi(req, res, client, path, url, by) {
     const nameOf = (id) => guild?.members?.cache?.get(id)?.displayName ?? client.users?.cache?.get(id)?.username ?? id;
     return json(res, 200, shop.summary(nameOf));
   }
+  if (req.method === 'GET' && path === '/api/rolemenus') return json(res, 200, { list: roleMenus.load() });
   if (req.method === 'GET' && path === '/api/phone') return json(res, 200, phone.status(client));
   if (req.method === 'GET' && path === '/api/automod') {
     const guild = await client.guilds.fetch(config.guildId).catch(() => null);
@@ -630,6 +663,14 @@ async function handleApi(req, res, client, path, url, by) {
     setTimeout(() => process.exit(0), 800).unref?.();
     return undefined;
   }
+  if (path === '/api/rolemenus/publish') {
+    const result = await roleMenus.publish(client, body.menu ?? {});
+    if (result.error) return json(res, 400, result);
+    return json(res, 200, { ok: true, ...result });
+  }
+  if (path === '/api/rolemenus/remove') {
+    return json(res, 200, { ok: await roleMenus.remove(client, String(body.id ?? '')) });
+  }
   if (path === '/api/shop/products') {
     const list = await shop.saveProducts(client, body.list);
     if (!list) return json(res, 400, { error: 'invalid' });
@@ -718,6 +759,55 @@ async function handleApi(req, res, client, path, url, by) {
   return json(res, 404, { error: 'not found' });
 }
 
+const publicLog = new Map();
+function publicHits(ip) {
+  const now = Date.now();
+  const list = (publicLog.get(ip) ?? []).filter((time) => now - time < 60000);
+  list.push(now);
+  publicLog.set(ip, list);
+  if (publicLog.size > 2000) publicLog.clear();
+  return list.length > 60;
+}
+
+async function publicStatus(client) {
+  const guild = client.guilds?.cache?.get(config.guildId) ?? null;
+  const presenceOn = Boolean(client.options?.intents?.has?.(GatewayIntentBits.GuildPresences));
+  return {
+    name: guild?.name ?? 'Penthouse',
+    icon: guild?.iconURL?.({ size: 128 }) ?? null,
+    online: Boolean(client.isReady?.()),
+    ping: Math.max(0, Math.round(client.ws?.ping ?? 0)),
+    uptime: client.uptime ?? 0,
+    members: guild?.memberCount ?? null,
+    membersOnline: presenceOn ? [...(guild?.presences?.cache?.values?.() ?? [])].filter((p) => !p.user?.bot && p.status && p.status !== 'offline').length : null,
+    inVoice: guild ? [...guild.voiceStates.cache.values()].filter((state) => state.channelId && !state.member?.user?.bot).length : null,
+    version,
+    time: Date.now(),
+  };
+}
+
+const escapeHtml = (text) => String(text ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function statusPage(data) {
+  const up = data.uptime >= 86400000 ? `${Math.floor(data.uptime / 86400000)} nap ${Math.floor((data.uptime % 86400000) / 3600000)} óra` : `${Math.floor(data.uptime / 3600000)} óra ${Math.floor((data.uptime % 3600000) / 60000)} perc`;
+  const tile = (value, hu, en) => (value === null || value === undefined ? '' : `<div class="t"><b>${escapeHtml(value)}</b><span>${hu}<br><small>${en}</small></span></div>`);
+  return `<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="30">
+<title>${escapeHtml(data.name)} – állapot</title><link rel="icon" href="/icon-192.png"><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(900px 600px at 20% 0%,#3b0764,transparent),radial-gradient(800px 600px at 100% 100%,#083344,transparent),#07060d;color:#f5f3ff;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px}
+main{width:min(560px,100%);text-align:center;padding:32px 24px;border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(20px);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+img{width:84px;height:84px;border-radius:24px;box-shadow:0 0 0 3px #a855f7,0 0 40px rgba(168,85,247,.6)}
+h1{margin:14px 0 4px;font-size:30px;background:linear-gradient(90deg,#f5f3ff,#d8b4fe,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.s{display:inline-flex;align-items:center;gap:10px;margin:10px 0 22px;padding:8px 18px;border-radius:999px;font-weight:800;background:${data.online ? 'rgba(34,197,94,.15)' : 'rgba(240,106,120,.15)'};border:1px solid ${data.online ? 'rgba(34,197,94,.5)' : 'rgba(240,106,120,.5)'}}
+.s i{width:12px;height:12px;border-radius:50%;background:${data.online ? '#22c55e' : '#f06a78'};box-shadow:0 0 14px currentColor;animation:p 1.6s ease-in-out infinite;color:${data.online ? '#22c55e' : '#f06a78'}}
+@keyframes p{50%{transform:scale(1.5);opacity:.6}}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.t{padding:14px 8px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}.t b{display:block;font-size:26px}.t span{font-size:13px;color:#c4b5fd}.t small{color:#94a3b8}
+p{color:#94a3b8;font-size:13px;margin:18px 0 0}@media (prefers-reduced-motion:reduce){.s i{animation:none}}
+</style></head><body><main>${data.icon ? `<img src="${escapeHtml(data.icon)}" alt="">` : ''}<h1>${escapeHtml(data.name)}</h1>
+<div class="s"><i></i>${data.online ? 'A bot fut · Bot online' : 'A bot nem fut · Bot offline'}</div>
+<div class="g">${tile(data.members, 'tag', 'members')}${tile(data.membersOnline, 'online', 'online')}${tile(data.inVoice, 'hangcsatornában', 'in voice')}${tile(data.online ? `${data.ping} ms` : null, 'válaszidő', 'latency')}${tile(data.online ? up : null, 'óta fut', 'uptime')}</div>
+<p>v${escapeHtml(data.version)} · 30 másodpercenként frissül / refreshes every 30 seconds</p></main></body></html>`;
+}
+
 function createServer(client) {
   return http.createServer(async (req, res) => {
     try {
@@ -731,6 +821,13 @@ function createServer(client) {
       // A telepíthető alkalmazás fájljai (nincs bennük titok, belépés nélkül is elérhetők).
       if (path === '/manifest.webmanifest') return send(res, 200, MANIFEST, 'application/manifest+json');
       if (ICONS[path.slice(1)]) return send(res, 200, ICONS[path.slice(1)], 'image/png', { 'Cache-Control': 'public, max-age=86400' });
+      // Nyilvános állapotoldal (belépés nélkül): csak ártalmatlan számok. A vezérlőpulton kikapcsolható.
+      if ((path === '/allapot' || path === '/status' || path === '/status.json') && settings.publicStatus !== false) {
+        if (publicHits(ip)) return send(res, 429, 'Too many requests', 'text/plain');
+        const data = await publicStatus(client);
+        if (path === '/status.json') return send(res, 200, JSON.stringify(data), 'application/json; charset=utf-8', { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' });
+        return send(res, 200, statusPage(data));
+      }
       if (path === '/login' && req.method === 'POST') {
         if (tooManyAttempts(ip)) return send(res, 429, loginPage('wait'));
         const form = new URLSearchParams(await readBody(req));

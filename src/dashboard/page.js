@@ -428,6 +428,84 @@ a.btn{text-decoration:none}
 .btn,.dock button,.side nav button,.chip,.ptabs button{position:relative;overflow:hidden}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}.pcard{animation:none!important}}
 
+/* ===== 2.36.0: embed, rangmenü, naptár, idővonal, témák ===== */
+.preview .embed.has-thumb{padding-right:88px;position:relative;min-height:84px}
+.preview .ethumb{position:absolute;right:12px;top:12px;width:64px;height:64px;border-radius:6px;object-fit:cover}
+.preview .eimage{display:block;max-width:100%;max-height:300px;border-radius:6px;margin-top:10px;object-fit:cover}
+.preview .eauthor{font-size:13px;font-weight:600;color:#f2f3f5;margin-bottom:4px}.preview .t.link{color:#00a8fc}
+.preview .efields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;white-space:normal}
+.preview .efields>div{grid-column:1/-1}.preview .efields>div.inline{grid-column:auto}.preview .efields b{display:block;color:#f2f3f5;font-size:14px}
+.preview .efoot{font-size:12px;color:#949ba4;margin-top:8px}
+.preview .ebtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.preview .ebtn{background:#4e5058;color:#fff;border-radius:6px;padding:5px 14px;font-size:14px;font-weight:500}
+.preview .ebtn.primary{background:#5865f2}.preview .ebtn.success{background:#248046}.preview .ebtn.danger{background:#da373c}
+.emore{border-radius:22px;background:rgba(0,0,0,.18);padding:10px 14px;display:grid;gap:10px}.emore>summary{cursor:pointer;font-weight:700;color:#d8b4fe}
+.emore[open]{padding-bottom:14px}.emore h4{margin:6px 0 0}
+.row.erow{flex-wrap:wrap}.row.erow input{flex:1 1 140px;margin:0}
+.swatches .custom{display:grid;place-items:center;position:relative;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)!important;font-size:14px}
+.swatches .custom input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.rmenu>summary{cursor:pointer;display:flex;align-items:center;gap:8px;list-style:none}.rmenu>summary::-webkit-details-marker{display:none}
+.rmenu>summary b{flex:1;font-size:17px}.rmcount{font-size:13px;padding:4px 10px;border-radius:999px;background:rgba(168,85,247,.18)}
+.rmenu[open]>summary{margin-bottom:6px}
+.row.rmrow{flex-wrap:wrap}.row.rmrow .emo{width:64px;flex:none;text-align:center;font-size:18px}.row.rmrow select{flex:1 1 150px;margin:0}.row.rmrow input[type=text]:not(.emo){flex:1 1 150px;margin:0}
+.cal .calhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}.cal .calhead h3{flex:1;text-align:center;font-size:17px;text-transform:capitalize}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.calgrid .cw{text-align:center;font-size:12px;font-weight:700;color:var(--dim)}
+.cd{aspect-ratio:1/1;display:grid;place-items:center;align-content:center;gap:2px;border-radius:14px;border:1px solid transparent;background:rgba(255,255,255,.04);cursor:pointer;padding:0;transition:transform .3s var(--spring),background .2s}
+.cd.empty{background:none;cursor:default}.cd b{font-size:14px;font-weight:700}
+.cd.has{background:rgba(168,85,247,.12)}.cd.today{border-color:rgba(34,211,238,.7)}
+.cd.on{background:var(--grad);color:#fff;transform:scale(1.06);box-shadow:0 8px 20px rgba(124,58,237,.45)}
+.cd .dots{display:flex;gap:2px;height:6px}.cd .dots i{width:6px;height:6px;border-radius:50%;background:#a855f7}.cd .dots i.once{background:#f5b947}
+.cd.on .dots i{background:#fff!important}
+.calday{margin-top:14px}.calday h4{text-transform:capitalize;margin-bottom:8px}
+.item.past{opacity:.6}
+input[type=date]{background:rgba(255,255,255,.06);border:1px solid var(--bub-edge);border-radius:20px;padding:10px 14px;width:100%;color-scheme:dark}
+.tlnums{grid-template-columns:repeat(2,minmax(0,1fr))!important}@media(min-width:640px){.tlnums{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+.tlnums .number b{font-size:26px}.tlnums .number span{font-size:12.5px}
+.timeline li{flex-wrap:wrap}.timeline li b{white-space:nowrap}
+.sticky-pv{position:relative}
+.themes{display:grid;gap:6px;width:100%;margin-bottom:6px}
+.th{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:999px;border:1px solid var(--bub-edge);background:rgba(255,255,255,.04);cursor:pointer;font-size:14px;font-weight:600;transition:transform .3s var(--spring),background .2s}
+.th i{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:0 0 10px currentColor}
+.th-neon i{background:linear-gradient(135deg,#a855f7,#22d3ee);color:#a855f7}.th-red i{background:linear-gradient(135deg,#ef4444,#111);color:#ef4444}.th-light i{background:linear-gradient(135deg,#fff,#e9d5ff);color:#fff}
+.th.on{background:linear-gradient(90deg,rgba(168,85,247,.3),rgba(34,211,238,.08));border-color:rgba(168,85,247,.6)}
+/* Penthouse piros-fekete téma */
+html[data-theme=red]{--window:#ef4444;--window-glow:rgba(239,68,68,.45);--neon:#fb923c;--grad:linear-gradient(135deg,#ef4444,#7f1d1d);--grad-text:linear-gradient(90deg,#fff1f2,#fca5a5 45%,#fb923c)}
+html[data-theme=red] canvas.bg,html[data-theme=red] .aurora{filter:hue-rotate(105deg) saturate(1.15)}
+html[data-theme=red] .progress{filter:hue-rotate(105deg)}
+html[data-theme=red] .side nav button.on,html[data-theme=red] .th.on,html[data-theme=red] .chip.on{background:linear-gradient(90deg,rgba(239,68,68,.32),rgba(251,146,60,.08));border-color:rgba(239,68,68,.55);box-shadow:inset 0 0 0 1px rgba(239,68,68,.45)}
+html[data-theme=red] .toggle input:checked{background:linear-gradient(90deg,#ef4444,#fb923c);box-shadow:0 0 14px rgba(239,68,68,.45)}
+html[data-theme=red] .btn:not(.ghost):not(.danger){box-shadow:0 8px 22px rgba(185,28,28,.4),inset 0 1px 0 rgba(255,255,255,.2)}
+html[data-theme=red] .avatar{box-shadow:0 0 0 2px rgba(239,68,68,.6),0 0 18px rgba(239,68,68,.4)}
+html[data-theme=red] .skyline h1{filter:drop-shadow(0 0 22px rgba(239,68,68,.4))}
+html[data-theme=red] .number::before{filter:hue-rotate(105deg)}
+html[data-theme=red] .osteps span.now,html[data-theme=red] .cd.has{filter:hue-rotate(105deg)}
+html[data-theme=red] .live-badge,html[data-theme=red] .rmcount{filter:hue-rotate(105deg)}
+html[data-theme=red] .field.changed::before{background:linear-gradient(180deg,#ef4444,#fb923c)}
+html[data-theme=red] .emore>summary,html[data-theme=red] .pcard summary{color:#fca5a5}
+/* Fehér téma */
+html[data-theme=light]{--night:#f3f1fa;--text:#1d1a2e;--dim:#615c7a;--edge:rgba(30,20,60,.12);--bub-edge:rgba(30,20,60,.14);--bub:rgba(255,255,255,.7);--grad-text:linear-gradient(90deg,#4c1d95,#7c3aed 50%,#0891b2);--neon:#0891b2;color-scheme:light}
+html[data-theme=light] canvas.bg,html[data-theme=light] .grain{display:none}
+html[data-theme=light] .aurora i{opacity:.28}
+html[data-theme=light] .panel,html[data-theme=light] .number,html[data-theme=light] .item,html[data-theme=light] .person,html[data-theme=light] .note,html[data-theme=light] .lan,html[data-theme=light] .pcard{background:rgba(255,255,255,.72);border-color:rgba(30,20,60,.1);box-shadow:0 14px 34px rgba(60,40,120,.12),inset 0 1px 0 #fff}
+html[data-theme=light] .panel::after,html[data-theme=light] .number::after,html[data-theme=light] .item::after,html[data-theme=light] .note::after{display:none}
+html[data-theme=light] .top,html[data-theme=light] .side,html[data-theme=light] .bar,html[data-theme=light] .dock{background:rgba(255,255,255,.8);border-color:rgba(30,20,60,.1)}
+html[data-theme=light] input[type=text],html[data-theme=light] input[type=number],html[data-theme=light] input[type=time],html[data-theme=light] input[type=date],html[data-theme=light] input[type=search],html[data-theme=light] select,html[data-theme=light] textarea{background:#fff;border-color:rgba(30,20,60,.16);color:var(--text);color-scheme:light}
+html[data-theme=light] .list li,html[data-theme=light] .row,html[data-theme=light] .facts div,html[data-theme=light] .chip,html[data-theme=light] .th,html[data-theme=light] .cd,html[data-theme=light] .osteps span,html[data-theme=light] .emore,html[data-theme=light] .pcard details,html[data-theme=light] .wbar{background:rgba(60,40,120,.06);border-color:rgba(30,20,60,.08)}
+html[data-theme=light] .btn.ghost,html[data-theme=light] .menu-btn{background:rgba(255,255,255,.8);border-color:rgba(30,20,60,.14);color:var(--text)}
+html[data-theme=light] .number i{background:rgba(60,40,120,.06)}
+html[data-theme=light] .toggle input{background:rgba(30,20,60,.18)}
+html[data-theme=light] .emore>summary,html[data-theme=light] .pcard summary{color:#6d28d9}
+html[data-theme=light] .skyline h1{filter:none}
+html[data-theme=light] .toast{background:#1d1a2e;color:#fff}
+html[data-theme=light] .preview{background:#313338}
+html[data-theme=light] .cd.on{color:#fff}
+html[data-theme=light] .page-head h2 .tx{background:linear-gradient(90deg,#4c1d95,#7c3aed,#0891b2,#4c1d95);background-size:300% 100%;-webkit-background-clip:text;background-clip:text}
+html[data-theme=light] .lan-url{color:#5b21b6;background:rgba(124,58,237,.08)}
+html[data-theme=light] .lan-block+.lan-block{border-top-color:rgba(30,20,60,.1)}
+html[data-theme=red] .page-head h2 .tx{background:linear-gradient(90deg,#fff,#fecaca,#fb923c,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text}
+html[data-theme=red] .panel,html[data-theme=red] .number,html[data-theme=red] .item,html[data-theme=red] .pcard,html[data-theme=red] .lan,html[data-theme=red] .note{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03)),rgba(40,8,10,.45)}
+
 /* ===== 2.35.0: shop ===== */
 .stabs button{padding:9px 4px}.stabs .tl{font-size:13px}
 @media (max-width:560px){.stabs .tl{display:none}.stabs button span[aria-hidden]{font-size:18px}}
@@ -632,6 +710,9 @@ function loginPage(error) {
 const SCRIPT = String.raw`
 'use strict';
 let LANG = (navigator.language || '').toLowerCase().startsWith('hu') ? 0 : 1;
+let THEME = 'neon';
+try { const th = localStorage.getItem('theme'); if (['neon', 'red', 'light'].includes(th)) THEME = th; } catch (e) { /* nincs tárhely */ }
+document.documentElement.dataset.theme = THEME;
 try { const saved = localStorage.getItem('lang'); if (saved === 'hu') LANG = 0; if (saved === 'en') LANG = 1; } catch (e) { /* nincs tárhely */ }
 
 const T = {
@@ -791,6 +872,32 @@ const T = {
   sPanelHint: ['A panel magától frissül, ha változik a készlet vagy a kívánságlista. Ha újra kirakod, a régit a bot törli.', 'The panel updates itself when stock or the wishlist changes. Posting again deletes the old one.'],
   sPanelAt: ['Most itt van:', 'Currently in:'],
   rwCost: ['Pont', 'Points'], rwLabel: ['Jutalom, pl. 10% kedvezmény', 'Reward, e.g. 10% off'], rwHint: ['A tagok a /pontok paranccsal váltják be, és kapnak egy kódot, amit rendeléskor megmutatnak.', 'Members redeem with /points and get a code to show when ordering.'],
+  // --- 2.36.0: rangmenü, embed, napló-kereső, naptár, téma ---
+  rmNav: ['Rangmenük', 'Role menus'], rmSub: ['Gombos rangválasztó készítő', 'Button role picker builder'],
+  rmIntro: ['Kattintsd össze a rangválasztó panelt: cím, szöveg, szín, gombok emojival. A bot kirakja, és ha később módosítod, a kint lévő üzenetet frissíti.', 'Build a role picker: title, text, colour, buttons with emoji. The bot posts it, and updates the posted message when you edit it later.'],
+  rmNew: ['Új rangmenü', 'New role menu'], rmEmpty: ['Még nincs rangmenü. Csinálj egyet, pl. színek, értesítések, korosztály!', 'No role menus yet. Make one, e.g. colours, pings, age groups!'],
+  rmChannel: ['Csatorna', 'Channel'], rmSingle: ['Csak egy választható (a többit leveszi)', 'Only one can be picked (removes the others)'],
+  rmButtons: ['Gombok', 'Buttons'], rmAddBtn: ['+ Gomb', '+ Button'], rmLabel: ['Felirat (üres = a rang neve)', 'Label (empty = role name)'],
+  rmStyles: [{ primary: 'Kék', secondary: 'Szürke', success: 'Zöld', danger: 'Piros' }, { primary: 'Blue', secondary: 'Grey', success: 'Green', danger: 'Red' }],
+  rmPublish: ['🚀 Kirakás', '🚀 Post'], rmUpdate: ['🔄 Frissítés', '🔄 Update'], rmPosted: ['Kint van! 🎉', 'Posted! 🎉'], rmDelete: ['Törlés', 'Delete'], rmDeleted: ['Törölve (az üzenet is).', 'Deleted (the message too).'],
+  rmTooHigh: ['Figyelem: ezeket a rangokat a bot nem tudja kiosztani, mert a bot rangja alacsonyabb: {names}. Húzd a bot rangját feljebb a Discord beállításokban.', 'Warning: the bot cannot give these roles because its own role is lower: {names}. Move the bot role higher in Discord settings.'],
+  rmNeed: ['Válassz csatornát, és adj hozzá legalább egy gombot ranggal.', 'Pick a channel and add at least one button with a role.'], rmOn: ['kint van: #{c}', 'posted in #{c}'],
+  embImage: ['Nagy kép linkje (https://…)', 'Large image link (https://…)'], embThumb: ['Kis kép linkje (jobb felül)', 'Small image link (top right)'],
+  embFooter: ['Lábléc', 'Footer'], embAuthor: ['Szerző sor (cím fölött)', 'Author line (above the title)'], embUrl: ['A cím linkje (nem kötelező)', 'Title link (optional)'],
+  embTime: ['Időbélyeg a láblécben', 'Timestamp in the footer'], embFields: ['Mezők', 'Fields'], embAddField: ['+ Mező', '+ Field'], embFieldName: ['Mező címe', 'Field title'], embFieldValue: ['Mező szövege', 'Field text'], embInline: ['egymás mellett', 'side by side'],
+  embButtons: ['Link gombok', 'Link buttons'], embAddButton: ['+ Link gomb', '+ Link button'], embBtnLabel: ['Felirat', 'Label'], embBtnUrl: ['Link (https://…)', 'Link (https://…)'],
+  embMore: ['✨ Kép, mezők, gombok, lábléc', '✨ Image, fields, buttons, footer'], embCustom: ['Saját szín', 'Custom colour'],
+  embTemplates: ['Gyors sablonok', 'Quick templates'], embTpl: [{ event: '🎉 Esemény', update: '📢 Frissítés', drop: '🔥 Limited drop', rules: '📜 Szabály' }, { event: '🎉 Event', update: '📢 Update', drop: '🔥 Limited drop', rules: '📜 Rule' }],
+  calTitle: ['📅 Naptár', '📅 Calendar'], calOnce: ['Egyszeri', 'One-time'], calWeekly: ['Heti', 'Weekly'], calNewOn: ['+ Egyszeri üzenet: {d}', '+ One-time message: {d}'], calNone: ['Erre a napra nincs üzenet.', 'No messages on this day.'],
+  calToday: ['Ma', 'Today'], schMode: ['Mikor', 'When'], schDate: ['Dátum', 'Date'], schSent: ['✓ elküldve', '✓ sent'],
+  months: [['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'], ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']],
+  tlTitle: ['🔎 Minden róla', '🔎 Everything about them'], tlLevel: ['Emelet', 'Floor'], tlRank: ['{n}. helyezett', 'rank #{n}'], tlMsgs: ['{n} üzenet', '{n} messages'], tlVoice: ['{n} perc VC', '{n} min voice'],
+  tlTickets: ['Ticketek', 'Tickets'], tlOrders: ['Rendelések', 'Orders'], tlSpent: ['Költött', 'Spent'], tlPoints: ['Hűségpont', 'Points'], tlAutomod: ['Automod eset', 'Automod hits'],
+  tlApp: [{ pending: '📋 Jelentkezése elbírálásra vár', tgf: '🎤 TGF folyamatban', rejected: '❌ Legutóbbi jelentkezése elutasítva' }, { pending: '📋 Application waiting for review', tgf: '🎤 TGF in progress', rejected: '❌ Last application rejected' }],
+  tlBirthday: ['🎂 Születésnap', '🎂 Birthday'], tlAfk: ['💤 Most AFK', '💤 AFK now'], tlEmpty: ['Még nincs róla esemény.', 'No events yet.'], tlEvents: ['Idővonal', 'Timeline'],
+  tlKinds: [{ ticket: '🎫 Ticket', order: '🛍️ Rendelés', 'automod-link': '🔗 Meghívó törölve', 'automod-word': '🧹 Csúnya szó', 'automod-newAccount': '🕵️ Gyanús új fiók' }, { ticket: '🎫 Ticket', order: '🛍️ Order', 'automod-link': '🔗 Invite deleted', 'automod-word': '🧹 Bad word', 'automod-newAccount': '🕵️ Suspicious account' }],
+  theme: ['Téma', 'Theme'], themes: [{ neon: '💜 Lila neon', red: '❤️ Penthouse piros', light: '🤍 Fehér' }, { neon: '💜 Purple neon', red: '❤️ Penthouse red', light: '🤍 White' }],
+  statusPage: ['🌐 Nyilvános állapotoldal', '🌐 Public status page'], statusHint: ['Ezt bárki megnyithatja jelszó nélkül: látszik, hogy fut-e a bot, és hány tag van. A claude.ai-n lévő weboldal biztonsági okból nem tud élő adatot betölteni, ezért ez a bot saját oldala.', 'Anyone can open this without a password: it shows if the bot runs and the member count. The website on claude.ai cannot load live data for security reasons, so this is the bot\'s own page.'],
   caseNames: [{ kick: 'Kirúgás', ban: 'Kitiltás', unban: 'Feloldás', mute: 'Némítás', autoMute: 'Auto némítás', unmute: 'Némítás vége', warn: 'Figyelmeztetés' },
     { kick: 'Kick', ban: 'Ban', unban: 'Unban', mute: 'Timeout', autoMute: 'Auto timeout', unmute: 'Timeout removed', warn: 'Warning' }],
 };
@@ -965,21 +1072,67 @@ function richText(text, userName) {
   if (last < text.length) out.push(text.slice(last));
   return out;
 }
-function preview({ title, text, pingRoleId, color }) {
+function preview(initial) {
   const box = h('div', { class: 'preview' });
   const draw = (data) => {
     const role = data.pingRoleId && META.guild.roles.find((r) => r.id === data.pingRoleId);
+    const fields = (data.fields || []).filter((f) => f.name && f.value);
+    const buttons = (data.buttons || []).filter((b) => b.label);
+    const img = (src, cls) => (/^https?:\/\//.test(src || '') ? h('img', { class: cls, src, alt: '', loading: 'lazy', onerror: (e) => { e.target.remove(); } }) : null);
     box.replaceChildren(
       META.bot.avatar ? h('img', { class: 'pfp', src: META.bot.avatar, alt: '' }) : h('div', { class: 'pfp' }),
       h('div', { style: 'min-width:0;flex:1' },
         h('div', {}, h('span', { class: 'name' }, (META.bot.tag || 'Bot').split('#')[0]), h('span', { class: 'tag' }, 'BOT')),
         role ? h('div', { class: 'ping' }, h('span', { class: 'mention' }, '@' + role.name)) : null,
-        h('div', { class: 'embed', style: data.color ? 'border-left-color:' + data.color : null }, data.title ? h('b', { class: 't' }, data.title) : null, richText(data.text || '…'))));
+        h('div', { class: 'embed' + (data.thumbnail ? ' has-thumb' : ''), style: data.color ? 'border-left-color:' + data.color : null },
+          img(data.thumbnail, 'ethumb'),
+          data.author ? h('div', { class: 'eauthor' }, data.author) : null,
+          data.title ? h('b', { class: 't' + (data.url ? ' link' : '') }, data.title) : null,
+          data.text ? h('div', {}, richText(data.text)) : (data.title || data.image ? null : h('div', {}, '…')),
+          fields.length ? h('div', { class: 'efields' }, fields.map((f) => h('div', { class: f.inline ? 'inline' : '' }, h('b', {}, f.name), h('div', {}, richText(f.value))))) : null,
+          img(data.image, 'eimage'),
+          data.footer || data.timestamp ? h('div', { class: 'efoot' }, [data.footer, data.timestamp ? (LANG ? 'Today' : 'Ma') + ' ' + new Date().toTimeString().slice(0, 5) : ''].filter(Boolean).join(' • ')) : null),
+        buttons.length ? h('div', { class: 'ebtns' }, buttons.map((b) => h('span', { class: 'ebtn' + (b.style ? ' ' + b.style : '') }, b.emoji ? b.emoji + ' ' : '', b.label, b.url ? ' ↗' : ''))) : null));
   };
-  draw({ title, text, pingRoleId, color });
+  draw(initial || {});
   return { el: h('div', {}, h('div', { class: 'preview-label' }, t('preview')), box), update: draw };
 }
 
+// Embed-szerkesztő extra mezői (kép, kis kép, lábléc, szerző, mezők, link gombok, saját szín).
+function embedExtras(data, refresh) {
+  const lab = (text, el) => h('label', { style: 'display:block' }, h('span', { class: 'hint', style: 'display:block;margin:0 0 4px' }, text), el);
+  const input = (key, label, max) => lab(label, h('input', { type: 'text', value: data[key] || '', maxlength: max || 500, placeholder: label, oninput: (e) => { data[key] = e.target.value; refresh(); } }));
+  const fieldsBox = h('div', { class: 'rows' });
+  const drawFields = () => fieldsBox.replaceChildren(...(data.fields || []).map((f, i) => h('div', { class: 'row erow' },
+    h('input', { type: 'text', value: f.name, maxlength: 256, placeholder: t('embFieldName'), 'aria-label': t('embFieldName'), oninput: (e) => { f.name = e.target.value; refresh(); } }),
+    h('input', { type: 'text', value: f.value, maxlength: 1024, placeholder: t('embFieldValue'), 'aria-label': t('embFieldValue'), oninput: (e) => { f.value = e.target.value; refresh(); } }),
+    h('label', { class: 'chip' + (f.inline ? ' on' : '') }, h('input', { type: 'checkbox', checked: f.inline, onchange: (e) => { f.inline = e.target.checked; e.target.parentNode.classList.toggle('on', f.inline); refresh(); } }), t('embInline')),
+    h('button', { class: 'btn ghost small', type: 'button', onclick: () => { data.fields.splice(i, 1); drawFields(); refresh(); } }, '✕'))));
+  const btnBox = h('div', { class: 'rows' });
+  const drawBtns = () => btnBox.replaceChildren(...(data.buttons || []).map((b, i) => h('div', { class: 'row erow' },
+    h('input', { type: 'text', value: b.emoji || '', maxlength: 16, placeholder: '🔗', 'aria-label': 'Emoji', style: 'max-width:64px;text-align:center' , oninput: (e) => { b.emoji = e.target.value; refresh(); } }),
+    h('input', { type: 'text', value: b.label, maxlength: 80, placeholder: t('embBtnLabel'), 'aria-label': t('embBtnLabel'), oninput: (e) => { b.label = e.target.value; refresh(); } }),
+    h('input', { type: 'text', value: b.url, maxlength: 500, placeholder: t('embBtnUrl'), 'aria-label': t('embBtnUrl'), inputmode: 'url', oninput: (e) => { b.url = e.target.value; refresh(); } }),
+    h('button', { class: 'btn ghost small', type: 'button', onclick: () => { data.buttons.splice(i, 1); drawBtns(); refresh(); } }, '✕'))));
+  drawFields(); drawBtns();
+  return h('details', { class: 'emore' }, h('summary', {}, t('embMore')),
+    h('div', { class: 'two' }, input('image', t('embImage')), input('thumbnail', t('embThumb'))),
+    h('div', { class: 'two' }, input('author', t('embAuthor'), 200), input('url', t('embUrl'))),
+    h('div', { class: 'two' }, input('footer', t('embFooter'), 200), h('label', { class: 'toggle', style: 'align-self:end;padding-bottom:10px' }, h('input', { type: 'checkbox', role: 'switch', checked: data.timestamp, onchange: (e) => { data.timestamp = e.target.checked; refresh(); } }), h('span', {}, t('embTime')))),
+    h('h4', {}, t('embFields')), fieldsBox, h('div', { class: 'actions', style: 'margin:0' }, h('button', { class: 'btn ghost small', type: 'button', onclick: () => { if ((data.fields = data.fields || []).length >= 10) return; data.fields.push({ name: '', value: '', inline: true }); drawFields(); } }, t('embAddField'))),
+    h('h4', {}, t('embButtons')), btnBox, h('div', { class: 'actions', style: 'margin:0' }, h('button', { class: 'btn ghost small', type: 'button', onclick: () => { if ((data.buttons = data.buttons || []).length >= 5) return; data.buttons.push({ label: '', url: 'https://', emoji: '' }); drawBtns(); } }, t('embAddButton'))));
+}
+
+// Színválasztó: gyors színek + saját szín.
+const SWATCH_HEX = [['#a855f7', 'neon'], ['#22d3ee', 'cyan'], ['#ec4899', 'pink'], ['#f5b947', 'amber'], ['#52c98e', 'green'], ['#f06a78', 'red'], ['#5865f2', 'blue']];
+function colorPicker(data, refresh) {
+  const wrap = h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': t('annColor') });
+  const draw = () => wrap.replaceChildren(...SWATCH_HEX.map(([hex, name]) => h('label', { class: data.color === hex ? 'on' : '', style: 'background:' + hex, title: name },
+    h('input', { type: 'radio', name: 'c' + Math.random(), checked: data.color === hex, 'aria-label': name, onchange: () => { data.color = hex; draw(); refresh(); } }))),
+    h('label', { class: 'custom' + (SWATCH_HEX.some(([x]) => x === data.color) ? '' : ' on'), title: t('embCustom') }, h('input', { type: 'color', value: data.color || '#a855f7', 'aria-label': t('embCustom'), oninput: (e) => { data.color = e.target.value; refresh(); }, onchange: () => draw() }), '🎨'));
+  draw();
+  return wrap;
+}
 
 // ---- Üdvözlés előnézet: pontosan úgy, ahogy a bot elküldi ----
 const WELCOME_PATHS = ['welcomeChannelId', 'welcomeTitle', 'welcomeMessage', 'welcomeMessageEn', 'rulesChannelId', 'rolesChannelId', 'welcomeImage'];
@@ -1477,34 +1630,44 @@ function ticketTrend(days) {
     h('div', { class: 'chart' }, bars, tip, list.length ? h('div', { class: 'axis' }, h('span', {}, shortDate(list[0].date)), h('span', {}, shortDate(list[list.length - 1].date))) : null));
 }
 
-// ---- Bejelentés ----
-const SWATCHES = [['amber', '#f5b947'], ['violet', '#9d8cff'], ['green', '#52c98e'], ['red', '#f06a78'], ['blue', '#5865f2']];
+// ---- Bejelentés: embed-szerkesztő élő előnézettel ----
+const EMB_TEMPLATES = {
+  event: { title: '🎉 Esemény ma este 20:00-kor!', text: '**Mi lesz?** Közös VC, nyereményjáték és zene.\n**Hol?** 🛁︱Jacuzzi\n\nGyere el, és hozd a barátaidat is! 💜', color: '#ec4899', fields: [{ name: '🏆 Nyeremény', value: '1000 Robux', inline: true }, { name: '⏰ Kezdés', value: '20:00', inline: true }], footer: 'Penthouse Events', timestamp: true },
+  update: { title: '📢 Frissítés', text: '+ Új funkció\n+ Javítások\n\nKöszönjük, hogy itt vagy! ✨', color: '#a855f7', footer: 'Penthouse', timestamp: true },
+  drop: { title: '🔥 LIMITED DROP', text: '**Csak 10 darab!** Ha elfogy, nincs több.\nRendeléshez nyiss ticketet. 🛍️', color: '#f5b947', fields: [{ name: '💰 Ár', value: '2 990 Ft', inline: true }, { name: '📦 Készlet', value: '10 db', inline: true }] },
+  rules: { title: '📜 Szabályok', text: '**1.** Tiszteld a többieket.\n**2.** Nincs spam és reklám.\n**3.** Nincs NSFW.\n\nA szabályszegés figyelmeztetéssel jár.', color: '#22d3ee', footer: 'Penthouse csapat' },
+};
 function announceView() {
-  const data = { channelId: '', title: '', text: '', pingRoleId: '', color: 'amber' };
-  const colorOf = () => SWATCHES.find(([id]) => id === data.color)[1];
-  const pv = preview({ ...data, color: colorOf() });
-  const refresh = () => pv.update({ ...data, color: colorOf() });
+  const data = { channelId: '', title: '', text: '', pingRoleId: '', color: '#a855f7', fields: [], buttons: [] };
+  const pv = preview(data);
+  const refresh = () => pv.update(data);
   const textEl = h('textarea', { maxlength: 4000, style: 'min-height:140px', 'aria-label': t('annText'), placeholder: t('annText'), oninput: (e) => { data.text = e.target.value; refresh(); } });
   const titleEl = h('input', { type: 'text', maxlength: 256, placeholder: t('annTitle'), 'aria-label': t('annTitle'), oninput: (e) => { data.title = e.target.value; refresh(); } });
-  const swatches = h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': t('annColor') }, SWATCHES.map(([id, hex]) => {
-    const lab = h('label', { class: id === data.color ? 'on' : '', style: 'background:' + hex, title: id }, h('input', { type: 'radio', name: 'color', value: id, checked: id === data.color, 'aria-label': id, onchange: () => { data.color = id; swatches.querySelectorAll('label').forEach((l) => l.classList.toggle('on', l === lab)); refresh(); } }));
-    return lab;
-  }));
+  const extrasSlot = h('div');
+  const colorSlot = h('div');
+  const redraw = () => { titleEl.value = data.title || ''; textEl.value = data.text || ''; colorSlot.replaceChildren(colorPicker(data, refresh)); extrasSlot.replaceChildren(embedExtras(data, refresh)); refresh(); };
+  const templates = h('div', { class: 'chips' }, Object.entries(T.embTpl[LANG]).map(([id, label]) => h('button', { class: 'chip', type: 'button', onclick: () => {
+    Object.assign(data, { image: '', thumbnail: '', footer: '', author: '', url: '', timestamp: false, fields: [], buttons: [] }, JSON.parse(JSON.stringify(EMB_TEMPLATES[id])));
+    redraw(); if (extrasSlot.firstChild && (data.fields.length || data.footer)) extrasSlot.firstChild.open = true;
+  } }, label)));
   let armed = null;
   const sendBtn = h('button', { class: 'btn', type: 'button', onclick: async () => {
-    if (!data.channelId || !data.text.trim()) { toast(t('annMissing'), true); return; }
+    if (!data.channelId || !(data.text.trim() || data.title.trim() || data.image)) { toast(t('annMissing'), true); return; }
     if (!armed) { sendBtn.textContent = t('sendSure'); armed = setTimeout(() => { armed = null; sendBtn.textContent = t('annSend'); }, 3000); return; }
     clearTimeout(armed); armed = null; sendBtn.textContent = t('annSend'); sendBtn.disabled = true;
-    try { await api('/api/announce', data); toast(t('annSent')); data.title = ''; data.text = ''; titleEl.value = ''; textEl.value = ''; refresh(); } catch (e) { toast(t('sendFail'), true); }
+    try { await api('/api/announce', data); toast(t('annSent')); confetti(); } catch (e) { toast(t('sendFail'), true); }
     sendBtn.disabled = false;
   } }, t('annSend'));
   const lab = (text, el) => h('label', { style: 'display:block' }, h('span', { class: 'hint', style: 'display:block;margin:0 0 4px' }, text), el);
+  redraw();
   return h('div', {}, h('div', { class: 'note calm' }, richText(t('annIntro'))),
     h('div', { class: 'item' },
+      h('div', {}, h('span', { class: 'hint', style: 'display:block;margin:0 0 6px' }, t('embTemplates')), templates),
       h('div', { class: 'two' }, lab(t('annChannel'), channelSelect('text', '', (v) => { data.channelId = v; })), lab(t('schPing'), roleSelect('', (v) => { data.pingRoleId = v; refresh(); }))),
       titleEl, textEl,
-      h('div', {}, h('span', { class: 'hint', style: 'display:block;margin:0 0 6px' }, t('annColor')), swatches),
-      pv.el,
+      h('div', {}, h('span', { class: 'hint', style: 'display:block;margin:0 0 6px' }, t('annColor')), colorSlot),
+      extrasSlot,
+      h('div', { class: 'sticky-pv' }, pv.el),
       h('div', { class: 'actions', style: 'margin:0' }, sendBtn)));
 }
 
@@ -1550,6 +1713,7 @@ function membersView() {
           fact(t('warnings'), String(m.warnings))),
         h('h3', { style: 'margin-top:6px' }, t('roles')),
         m.roles.length ? h('div', { class: 'chips', style: 'margin-top:8px' }, m.roles.map((r) => h('span', { class: 'chip', style: 'cursor:default' }, h('span', { class: 'dot', style: 'background:' + roleColor(r) }), r.name))) : h('p', { class: 'hint' }, t('noRoles')),
+        timelineBlock(m),
         h('h3', { style: 'margin-top:16px' }, t('history2')),
         m.cases.length ? h('ul', { class: 'list' }, m.cases.map((c) => h('li', {}, h('b', {}, '#' + c.id), (caseNames[c.type] || c.type) + (c.reason ? ': ' + c.reason : ''), h('span', { class: 'dim' }, duration(Date.now() - c.time)))))
           : h('p', { class: 'hint' }, t('clean')))));
@@ -1558,6 +1722,91 @@ function membersView() {
   area.append(searchBox);
   setTimeout(() => input.focus(), 50);
   return area;
+}
+
+// Napló-kereső: szint, ticketek, rendelések, pontok, automod, jelentkezés, szülinap, AFK és idővonal egy helyen.
+function timelineBlock(m) {
+  const months = T.months[LANG];
+  const kinds = T.tlKinds[LANG];
+  const chip = (text) => h('span', { class: 'chip', style: 'cursor:default' }, text);
+  const lv = m.level;
+  const fmt = new Intl.DateTimeFormat(LANG ? 'en-GB' : 'hu-HU', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return h('div', { class: 'tl' }, h('h3', { style: 'margin-top:16px' }, t('tlTitle')),
+    h('div', { class: 'numbers tlnums' },
+      h('div', { class: 'number' }, h('i', {}, '🏙️'), h('b', {}, lv ? String(lv.level) : '0'), h('span', {}, lv ? lv.floor[LANG] + ' · ' + t('tlRank', { n: lv.rank }) : t('tlLevel'))),
+      h('div', { class: 'number' }, h('i', {}, '🎫'), h('b', {}, String(m.tickets || 0)), h('span', {}, t('tlTickets'))),
+      h('div', { class: 'number' }, h('i', {}, '🛍️'), h('b', {}, String(m.orders ? m.orders.count : 0)), h('span', {}, t('tlOrders') + (m.orders && m.orders.spent ? ' · ' + Number(m.orders.spent).toLocaleString('hu-HU') + ' ' + m.orders.currency : ''))),
+      h('div', { class: 'number' }, h('i', {}, '🎖️'), h('b', {}, String(m.points || 0)), h('span', {}, t('tlPoints')))),
+    h('div', { class: 'chips', style: 'margin:10px 0' },
+      lv ? chip('💬 ' + t('tlMsgs', { n: lv.messages })) : null, lv ? chip('🎙️ ' + t('tlVoice', { n: lv.voiceMinutes })) : null,
+      m.automod ? chip('🧹 ' + t('tlAutomod') + ': ' + m.automod) : null,
+      m.application ? chip(T.tlApp[LANG][m.application]) : null,
+      m.birthday ? chip(t('tlBirthday') + ': ' + months[m.birthday.m - 1] + ' ' + m.birthday.d + (LANG ? '' : '.')) : null,
+      m.afk ? chip(t('tlAfk') + (m.afk.reason ? ': ' + m.afk.reason : '')) : null),
+    h('h4', {}, t('tlEvents')),
+    m.timeline && m.timeline.length ? h('ul', { class: 'list timeline' }, m.timeline.map((e) => h('li', {}, h('b', {}, kinds[e.kind] || e.kind), h('span', {}, e.text), h('span', { class: 'dim' }, fmt.format(e.time))))) : h('p', { class: 'hint' }, t('tlEmpty')));
+}
+
+// ---- Rangmenü-készítő ----
+function roleMenusView() {
+  const root = h('div', {});
+  let menus = [];
+  const load = async () => {
+    try { menus = (await api('/api/rolemenus')).list; } catch (e) { menus = []; }
+    draw();
+  };
+  const editor = (menu, isNew) => {
+    const data = JSON.parse(JSON.stringify(menu));
+    const pv = preview({});
+    const refresh = () => pv.update({ ...data, buttons: data.buttons.map((b) => { const r = META.guild.roles.find((x) => x.id === b.roleId); return { ...b, label: b.label || (r ? r.name : '?') }; }) });
+    const btnRows = h('div', { class: 'rows' });
+    const drawBtns = () => btnRows.replaceChildren(...data.buttons.map((b, i) => h('div', { class: 'row rmrow' },
+      h('input', { type: 'text', value: b.emoji, maxlength: 40, placeholder: '🎨', 'aria-label': 'Emoji', class: 'emo', oninput: (e) => { b.emoji = e.target.value; refresh(); } }),
+      roleSelect(b.roleId, (v) => { b.roleId = v; refresh(); }),
+      h('input', { type: 'text', value: b.label, maxlength: 80, placeholder: t('rmLabel'), 'aria-label': t('rmLabel'), oninput: (e) => { b.label = e.target.value; refresh(); } }),
+      h('select', { 'aria-label': 'Style', onchange: (e) => { b.style = e.target.value; refresh(); } }, Object.entries(T.rmStyles[LANG]).map(([k, v]) => h('option', { value: k, selected: b.style === k }, v))),
+      h('button', { class: 'btn ghost small', type: 'button', onclick: () => { data.buttons.splice(i, 1); drawBtns(); refresh(); } }, '✕'))));
+    drawBtns(); refresh();
+    const pub = h('button', { class: 'btn', type: 'button', onclick: async () => {
+      if (!data.channelId || !data.buttons.some((b) => b.roleId)) { toast(t('rmNeed'), true); return; }
+      pub.disabled = true;
+      try {
+        const r = await api('/api/rolemenus/publish', { menu: data });
+        toast(t('rmPosted')); confetti();
+        if (r.tooHigh && r.tooHigh.length) setTimeout(() => toast(t('rmTooHigh', { names: r.tooHigh.join(', ') }), true), 900);
+        load();
+      } catch (e) { pub.disabled = false; toast(t('sendFail'), true); }
+    } }, data.messageId ? t('rmUpdate') : t('rmPublish'));
+    let armed = null;
+    const del = isNew ? null : h('button', { class: 'btn danger small', type: 'button', onclick: async () => {
+      if (!armed) { del.textContent = t('pRemoveSure'); armed = setTimeout(() => { armed = null; del.textContent = t('rmDelete'); }, 3000); return; }
+      try { await api('/api/rolemenus/remove', { id: data.id }); toast(t('rmDeleted')); load(); } catch (e) { toast(t('error'), true); }
+    } }, t('rmDelete'));
+    const ch = META.guild.channels.find((c) => c.id === data.channelId);
+    return h('details', { class: 'item rmenu', open: isNew },
+      h('summary', {}, h('b', {}, (data.title || t('rmNew'))), h('span', { class: 'dim' }, data.messageId && ch ? ' · ' + t('rmOn', { c: ch.name }) : ''), h('span', { class: 'rmcount' }, '🎛️ ' + data.buttons.length)),
+      h('div', { class: 'two' }, h('label', {}, h('span', { class: 'hint', style: 'display:block;margin:0 0 4px' }, t('rmChannel')), channelSelect('text', data.channelId, (v) => { data.channelId = v; })),
+        h('label', { class: 'toggle', style: 'align-self:end;padding-bottom:10px' }, h('input', { type: 'checkbox', role: 'switch', checked: data.single, onchange: (e) => { data.single = e.target.checked; } }), h('span', {}, t('rmSingle')))),
+      h('input', { type: 'text', value: data.title, maxlength: 256, placeholder: t('annTitle'), 'aria-label': t('annTitle'), oninput: (e) => { data.title = e.target.value; refresh(); } }),
+      h('textarea', { maxlength: 4000, placeholder: t('annText'), 'aria-label': t('annText'), oninput: (e) => { data.text = e.target.value; refresh(); } }, data.text),
+      colorPicker(data, refresh),
+      h('h4', {}, t('rmButtons')), btnRows,
+      h('div', { class: 'actions', style: 'margin:0' }, h('button', { class: 'btn ghost small', type: 'button', onclick: () => { if (data.buttons.length >= 25) return; data.buttons.push({ roleId: '', label: '', emoji: '', style: 'secondary' }); drawBtns(); } }, t('rmAddBtn'))),
+      pv.el,
+      h('div', { class: 'actions', style: 'margin:0' }, pub, del));
+  };
+  const draw = () => {
+    root.replaceChildren(h('div', { class: 'note calm' }, t('rmIntro')),
+      ...(menus.length ? menus.map((m) => editor(m, false)) : [h('div', { class: 'pempty' }, h('b', {}, '🎛️'), h('p', {}, t('rmEmpty')))]),
+      h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'button', onclick: (e) => {
+        const fresh = editor({ id: '', channelId: '', messageId: '', title: '🎨 Válassz színt!', text: 'Nyomd meg a gombot, és megkapod a rangot. Újra megnyomva leveszi.\nPress a button to get the role, press again to remove it.', color: '#a855f7', single: false, buttons: [{ roleId: '', label: '', emoji: '💜', style: 'secondary' }] }, true);
+        e.target.closest('.actions').before(fresh); fresh.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } }, '+ ' + t('rmNew'))));
+    animateIn(root);
+  };
+  root.append(h('div', { class: 'pempty' }, h('b', {}, '⏳')));
+  load();
+  return root;
 }
 
 // ---- Biztonsági mentés ----
@@ -1579,24 +1828,29 @@ function backupView() {
 }
 
 // ---- Listaszerkesztők (parancsok, időzített üzenetek) ----
-function listEditor({ items, intro, empty, newLabel, saveLabel, makeItem, render, save }) {
+function listEditor({ items, intro, empty, newLabel, saveLabel, makeItem, render, save, top }) {
   let list = items.map((x) => ({ ...x }));
   let dirty = false;
+  const listeners = [];
   const box = h('div');
   const saveBtn = h('button', { class: 'btn', type: 'button', disabled: true, onclick: async () => {
     saveBtn.disabled = true;
     try { const r = await save(list); list = r.list.map((x) => ({ ...x })); dirty = false; draw(); toast(t('saved')); } catch (e) { saveBtn.disabled = false; toast(t('error'), true); }
   } }, saveLabel);
-  const touch = () => { dirty = true; saveBtn.disabled = false; };
+  const changed2 = () => listeners.forEach((fn) => fn(list));
+  const touch = () => { dirty = true; saveBtn.disabled = false; changed2(); };
   const draw = () => {
     box.replaceChildren(...(list.length ? list.map((item, index) => render(item, (patch) => { list[index] = { ...list[index], ...patch }; touch(); }, () => { list.splice(index, 1); touch(); draw(); }))
       : [h('div', { class: 'panel empty' }, empty)]));
     saveBtn.disabled = !dirty;
+    changed2();
   };
+  const add = (item) => { list.push(item); touch(); draw(); const last = box.lastElementChild; if (last) { last.scrollIntoView({ behavior: 'smooth', block: 'center' }); last.classList.add('flash'); const inp = last.querySelector('textarea,input[type=text]'); if (inp) inp.focus({ preventScroll: true }); } };
+  const head = top ? top({ list: () => list, add, onChange: (fn) => listeners.push(fn) }) : null;
   draw();
   window.onbeforeunload = () => (dirty || changed().length ? true : undefined);
-  return h('div', {}, h('div', { class: 'note calm' }, intro), box,
-    h('div', { class: 'actions' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => { list.push(makeItem()); touch(); draw(); const last = box.lastElementChild; if (last) { last.scrollIntoView({ behavior: 'smooth', block: 'center' }); const inp = last.querySelector('input,textarea'); if (inp) inp.focus({ preventScroll: true }); } } }, '+ ' + newLabel), saveBtn));
+  return h('div', {}, h('div', { class: 'note calm' }, intro), head, box,
+    h('div', { class: 'actions' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => add(makeItem()) }, '+ ' + newLabel), saveBtn));
 }
 
 function commandsView() {
@@ -1618,19 +1872,76 @@ function commandsView() {
   });
 }
 
+// Naptár: a hónap napjain látszik, mikor milyen heti vagy egyszeri üzenet megy ki.
+const pad2 = (n) => String(n).padStart(2, '0');
+const isoDay = (d) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+function scheduleCalendar(ctl) {
+  const today = new Date();
+  let cursor = new Date(today.getFullYear(), today.getMonth(), 1);
+  let picked = isoDay(today);
+  const box = h('div', { class: 'panel pad cal' });
+  const itemsOn = (date) => {
+    const wd = new Date(date + 'T12:00:00').getDay();
+    return ctl.list().filter((it) => it.enabled !== false && (it.date ? it.date === date : (it.days || []).includes(wd)))
+      .sort((a, b) => String(a.time).localeCompare(String(b.time)));
+  };
+  const draw = () => {
+    const y = cursor.getFullYear(); const mo = cursor.getMonth();
+    const first = (new Date(y, mo, 1).getDay() + 6) % 7; // hétfővel kezd
+    const daysIn = new Date(y, mo + 1, 0).getDate();
+    const cells = [];
+    for (let i = 0; i < first; i += 1) cells.push(h('span', { class: 'cd empty' }));
+    for (let d = 1; d <= daysIn; d += 1) {
+      const date = y + '-' + pad2(mo + 1) + '-' + pad2(d);
+      const its = itemsOn(date);
+      cells.push(h('button', { type: 'button', class: 'cd' + (date === isoDay(today) ? ' today' : '') + (date === picked ? ' on' : '') + (its.length ? ' has' : ''), onclick: () => { picked = date; draw(); } },
+        h('b', {}, String(d)), h('span', { class: 'dots' }, its.slice(0, 4).map((it) => h('i', { class: it.date ? 'once' : 'weekly', style: it.color && /^#/.test(it.color) ? 'background:' + it.color : null })))));
+    }
+    const its = itemsOn(picked);
+    const pd = new Date(picked + 'T12:00:00');
+    const label = LANG ? pd.toLocaleDateString('en-GB', { weekday: 'long', month: 'long', day: 'numeric' }) : pd.toLocaleDateString('hu-HU', { month: 'long', day: 'numeric', weekday: 'long' });
+    box.replaceChildren(
+      h('div', { class: 'calhead' }, h('button', { class: 'btn ghost small', type: 'button', 'aria-label': '‹', onclick: () => { cursor = new Date(y, mo - 1, 1); draw(); } }, '‹'),
+        h('h3', {}, t('calTitle') + ' · ' + y + '. ' + T.months[LANG][mo]),
+        h('button', { class: 'btn ghost small', type: 'button', 'aria-label': '›', onclick: () => { cursor = new Date(y, mo + 1, 1); draw(); } }, '›')),
+      h('div', { class: 'calgrid' }, [1, 2, 3, 4, 5, 6, 0].map((d) => h('span', { class: 'cw' }, T.days[LANG][d])), cells),
+      h('div', { class: 'calday' }, h('h4', {}, label),
+        its.length ? h('ul', { class: 'list' }, its.map((it) => h('li', {}, h('b', {}, it.time), h('span', {}, (it.title || it.text || '').slice(0, 60)), h('span', { class: 'dim' }, it.date ? t('calOnce') : t('calWeekly'))))) : h('p', { class: 'hint' }, t('calNone')),
+        picked >= isoDay(today) ? h('div', { class: 'actions', style: 'margin:10px 0 0' }, h('button', { class: 'btn small', type: 'button', onclick: () => ctl.add({ enabled: true, channelId: '', date: picked, days: [], time: '20:00', title: '', text: '', pingRoleId: '', color: '#a855f7' }) }, t('calNewOn', { d: label }))) : null));
+  };
+  ctl.onChange(() => draw());
+  draw();
+  return box;
+}
+
 function schedulesView() {
   return listEditor({
     items: META.schedules, intro: t('schIntro'), empty: t('schEmpty'), newLabel: t('newSchedule'), saveLabel: t('saveSchedules'),
-    makeItem: () => ({ enabled: true, channelId: '', days: [5], time: '20:00', title: '', text: '', pingRoleId: '' }),
+    top: scheduleCalendar,
+    makeItem: () => ({ enabled: true, channelId: '', days: [5], date: '', time: '20:00', title: '', text: '', pingRoleId: '', color: '#a855f7' }),
     save: (list) => api('/api/schedules', { list }).then((r) => { META.schedules = r.list; return r; }),
     render: (item, update, remove) => {
       const days = new Set(item.days || []);
       const pv = preview(item);
       const patch = (p) => { Object.assign(item, p); update(p); pv.update(item); };
+      const once = () => Boolean(item.date);
       const dayRow = h('div', { class: 'days', role: 'group' }, [1, 2, 3, 4, 5, 6, 0].map((d) => {
         const lab = h('label', { class: days.has(d) ? 'on' : '' }, h('input', { type: 'checkbox', checked: days.has(d), onchange: (e) => { if (e.target.checked) days.add(d); else days.delete(d); lab.classList.toggle('on', e.target.checked); patch({ days: [...days] }); } }), T.days[LANG][d]);
         return lab;
       }));
+      const dateIn = h('input', { type: 'date', value: item.date || isoDay(new Date()), 'aria-label': t('schDate'), oninput: (e) => patch({ date: e.target.value }) });
+      const whenSlot = h('div');
+      const seg = h('div', { class: 'seg' });
+      const drawWhen = () => {
+        seg.replaceChildren(...[['weekly', t('calWeekly')], ['once', t('calOnce')]].map(([id, label]) => h('button', { type: 'button', class: (id === 'once') === once() ? 'on' : '', onclick: () => {
+          if (id === 'once') patch({ date: dateIn.value || isoDay(new Date()), days: [] });
+          else { if (!days.size) days.add(5); patch({ date: '', days: [...days] }); dayRow.querySelectorAll('label').forEach((l, i) => { const d = [1, 2, 3, 4, 5, 6, 0][i]; l.classList.toggle('on', days.has(d)); l.querySelector('input').checked = days.has(d); }); }
+          drawWhen();
+        } }, label)));
+        whenSlot.replaceChildren(once() ? dateIn : dayRow);
+      };
+      drawWhen();
+      const sentAlready = once() && item.date < isoDay(new Date());
       let armed = null;
       const sendBtn = h('button', { class: 'btn ghost small', type: 'button', onclick: async () => {
         if (!armed) { sendBtn.textContent = t('sendSure'); armed = setTimeout(() => { armed = null; sendBtn.textContent = t('sendNow'); }, 3000); return; }
@@ -1638,15 +1949,19 @@ function schedulesView() {
         try { await api('/api/schedules/send', { item }); toast(t('sent')); } catch (e) { toast(t('sendFail'), true); }
         sendBtn.disabled = false;
       } }, t('sendNow'));
-      return h('div', { class: 'item' },
-        h('div', { class: 'head' }, h('label', { class: 'toggle' }, h('input', { type: 'checkbox', role: 'switch', checked: item.enabled !== false, onchange: (e) => patch({ enabled: e.target.checked }) }), h('span', {}, t('schOn'))),
+      const refreshPv = () => { update({ fields: item.fields || [], buttons: item.buttons || [] }); pv.update(item); };
+      const extrasProxy = new Proxy(item, { set: (o, k, v) => { o[k] = v; update({ [k]: v }); return true; } });
+      return h('div', { class: 'item' + (sentAlready ? ' past' : '') },
+        h('div', { class: 'head' }, h('label', { class: 'toggle' }, h('input', { type: 'checkbox', role: 'switch', checked: item.enabled !== false, onchange: (e) => patch({ enabled: e.target.checked }) }), h('span', {}, t('schOn') + (sentAlready ? ' · ' + t('schSent') : ''))),
           h('button', { class: 'btn danger small', type: 'button', onclick: remove }, t('remove'))),
         h('div', { class: 'two' },
           h('label', {}, h('span', { class: 'hint', style: 'display:block;margin:0 0 4px' }, t('schChannel')), channelSelect('text', item.channelId, (v) => patch({ channelId: v }))),
           h('label', {}, h('span', { class: 'hint', style: 'display:block;margin:0 0 4px' }, t('schTime')), h('input', { type: 'time', value: item.time, oninput: (e) => patch({ time: e.target.value }) }))),
-        dayRow,
+        h('div', {}, h('span', { class: 'hint', style: 'display:block;margin:0 0 6px' }, t('schMode')), seg), whenSlot,
         h('input', { type: 'text', value: item.title, maxlength: 100, placeholder: t('schTitle'), 'aria-label': t('schTitle'), oninput: (e) => patch({ title: e.target.value }) }),
         h('textarea', { maxlength: 2000, placeholder: t('schText'), 'aria-label': t('schText'), oninput: (e) => patch({ text: e.target.value }) }, item.text),
+        h('div', {}, h('span', { class: 'hint', style: 'display:block;margin:0 0 6px' }, t('annColor')), colorPicker(extrasProxy, refreshPv)),
+        embedExtras(extrasProxy, refreshPv),
         h('label', {}, h('span', { class: 'hint', style: 'display:block;margin:0 0 4px' }, t('schPing')), roleSelect(item.pingRoleId, (v) => patch({ pingRoleId: v }))),
         pv.el,
         h('div', { class: 'actions', style: 'margin:0' }, sendBtn));
@@ -1862,8 +2177,8 @@ function automodCard() {
     const types = T.amTypes[LANG];
     panel.replaceChildren(h('h3', {}, t('amTitle')),
       h('div', { class: 'numbers', style: 'margin:10px 0 14px' }, num(d.week.link, t('amLinks'), '🔗'), num(d.week.word, t('amWords'), '🧹'), num(d.week.newAccount, t('amNew'), '🕵️')),
-      d.recent.length ? [h('h4', {}, t('amRecent')), h('ul', { class: 'list' }, d.recent.slice(0, 8).map((x) => h('li', {}, types[x.type] || x.type, x.name, h('span', { class: 'dim' }, duration(Date.now() - x.time)))))]
-        : h('p', { class: 'hint' }, t('amNone')));
+      ...(d.recent.length ? [h('h4', {}, t('amRecent')), h('ul', { class: 'list' }, d.recent.slice(0, 8).map((x) => h('li', {}, h('b', {}, types[x.type] || x.type), h('span', {}, x.name), h('span', { class: 'dim' }, duration(Date.now() - x.time)))))]
+        : [h('p', { class: 'hint' }, t('amNone'))]));
     animateIn(panel);
   }).catch(() => { panel.replaceChildren(h('h3', {}, t('amTitle')), h('p', { class: 'hint' }, t('error'))); });
   return box;
@@ -1904,6 +2219,15 @@ function phoneCard(ph) {
     h('li', {}, h('span', { class: 'light' + (n.online ? ' on' : '') }), T.netTypes[LANG][n.type] || n.type, h('span', { class: 'dim' }, n.ping >= 0 ? t('pingLine', { n: n.ping }) : '')),
     h('li', {}, n.disconnects24h ? '⚠️' : '✅', n.disconnects24h ? t('netDrops', { n: n.disconnects24h }) : t('netStable'), n.tailscale ? h('span', { class: 'dim' }, '🔒 Tailscale') : null)));
   return panel;
+}
+
+// ---- Nyilvános állapotoldal linkjei ----
+function statusCard() {
+  const box = h('div', { class: 'panel pad' }, h('h3', {}, t('statusPage')), h('p', { class: 'hint' }, t('statusHint')));
+  const ts = META.tailscale || { urls: [] }; const remote = META.remote || {}; const lan = META.lan || { urls: [] };
+  const base = remote.url || ts.urls[0] || lan.urls[0] || location.origin;
+  box.append(urlRow(base.replace(/\/$/, '') + '/allapot'));
+  return box;
 }
 
 // ---- Modulok: be/ki kapcsolók ----
@@ -1978,6 +2302,7 @@ function historyView() {
 function sectionView(sec) {
   const top = [];
   if (sec.id === 'automod') top.push(automodCard());
+  if (sec.id === 'general') top.push(statusCard());
   if (sec.id === 'notify') top.push(notifyCard(), phoneCard(STATS && STATS.phone));
   if (sec.live) top.push(h('p', { class: 'live-badge' }, t('liveBadge')));
   return h('div', {}, top, h('div', { class: 'panel' }, sec.fields.map(renderField)));
@@ -1993,6 +2318,7 @@ function views() {
     { id: 'shop', group: 2, icon: '🛍️', label: t('shopNav'), sub: t('shopSub'), render: shopView },
     { id: 'partners', group: 2, icon: '🤝', label: t('partnersNav'), sub: t('partnersSub'), render: partnersView },
     { id: 'announce', group: 2, icon: '📣', label: t('announce'), sub: t('announceSub'), render: announceView },
+    { id: 'rolemenus', group: 2, icon: '🎛️', label: t('rmNav'), sub: t('rmSub'), render: roleMenusView },
     { id: 'members', group: 2, icon: '👥', label: t('members2'), sub: t('membersSub'), render: membersView },
     { id: 'modules', group: 2, icon: '🧩', label: t('modulesNav'), sub: t('modulesSub'), render: modulesView },
     { id: 'history', group: 2, icon: '🕓', label: t('historyNav'), sub: t('historySub'), render: historyView },
@@ -2116,6 +2442,12 @@ function build() {
   shell.side = h('aside', { class: 'side' },
     h('div', { class: 'search' }, shell.search), shell.nav,
     h('div', { class: 'foot' },
+      h('div', { class: 'themes', role: 'radiogroup', 'aria-label': t('theme') }, Object.entries(T.themes[LANG]).map(([id, label]) => h('button', { type: 'button', class: 'th th-' + id + (THEME === id ? ' on' : ''), 'aria-pressed': String(THEME === id), title: label, onclick: (e) => {
+        THEME = id; document.documentElement.dataset.theme = id;
+        try { localStorage.setItem('theme', id); } catch (err) { /* mindegy */ }
+        e.target.closest('.themes').querySelectorAll('.th').forEach((b) => { b.classList.toggle('on', b.classList.contains('th-' + id)); b.setAttribute('aria-pressed', String(b.classList.contains('th-' + id))); });
+        toast(label);
+      } }, h('i', { 'aria-hidden': 'true' }), h('span', {}, label)))),
       h('button', { class: 'btn ghost small', type: 'button', onclick: () => { LANG = 1 - LANG; try { localStorage.setItem('lang', LANG ? 'en' : 'hu'); } catch (e) { /* mindegy */ } build(); } }, t('lang')),
       h('form', { method: 'post', action: '/logout' }, h('button', { class: 'btn ghost small', type: 'submit' }, t('logout')))));
   shell.scrim = h('div', { class: 'scrim', onclick: closeMenu });
