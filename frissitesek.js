@@ -5,6 +5,25 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.31.0',
+    cim: 'A partner megkapja a mi partner szövegünket',
+    valtozasok: [
+      '+ Miután a partner elküldte a szövegét, a bot visszaküldi neki privátban a Penthouse partner szövegét, hogy ő is kirakja a szerverére',
+    ],
+    privatValtozasok: [
+      '+ A mi partner szövegünk a vezérlőpulton átírható (Partnerek → Beállítások), alapból a partner-szoveg.md fájlból jön',
+    ],
+    en: {
+      cim: 'Partners get our partner text',
+      valtozasok: [
+        '+ After a partner sends their text, the bot DMs them the Penthouse partner text so they can post it on their server too',
+      ],
+      privatValtozasok: [
+        '+ Our partner text can be edited on the dashboard (Partners → Settings), by default it comes from partner-szoveg.md',
+      ],
+    },
+  },
+  {
     verzio: '2.30.0',
     cim: 'Partner szöveg privátban, kirakás a partner fórumba',
     valtozasok: [

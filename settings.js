@@ -32,6 +32,9 @@ module.exports = {
     // Fórum csatorna (pl. 💰︱partners): elfogadás után a bot privátban elkéri a partner szöveget,
     // és ide rakja ki új bejegyzésként, a szerver képével. Ha üres, és a channelId fórum, azt használja.
     forumChannelId: '',
+    // A mi partner szövegünk, amit a bot elküld a partnernek, hogy ő is kirakja.
+    // Ha üres, a partner-szoveg.md fájl tartalmát küldi (a vezérlőpulton is átírható).
+    ourText: '',
     // Ide jönnek az elbírálandó kérelmek. Ha üres, a napló csatornába.
     reviewChannelId: '',
     // Ezt a rangot kapja az elfogadott partner képviselője (nem kötelező)

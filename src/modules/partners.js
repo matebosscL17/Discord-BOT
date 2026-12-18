@@ -6,6 +6,8 @@ const config = require('../config');
 const settings = require('../../settings');
 const { ephemeral, sendLog } = require('../utils');
 const { readJson, writeJson } = require('../store');
+const fs = require('node:fs');
+const path = require('node:path');
 const { langOf, named, translator } = require('../i18n');
 
 const tr = translator({
@@ -53,6 +55,7 @@ const tr = translator({
     textFailed: 'Hiba történt a kirakáskor. Próbáld újra kicsit később, vagy szólj a csapatnak.',
     dmClosed: '<@{user}> (**{name}**) partnerségét elfogadtuk, de zárva vannak a privát üzenetei, így nem tudtam elkérni a partner szöveget. Kérd meg, hogy nyissa meg a privát üzeneteket, és írjon a botnak.',
     logPosted: '🤝 Partner szöveg kirakva: {name}',
+    ourTextIntro: '🤝 Kérlek, rakd ki te is a szervereden a mi partner szövegünket! Itt van alatta, csak másold ki az egészet. Köszönjük!',
     dmRejected: 'A(z) **{name}** partnerkérelmedet sajnos elutasítottuk a(z) **{guild}** szerveren.',
     dmReason: 'Indok: {reason}',
     listTitle: '🤝 Partnereink ({count})',
@@ -108,6 +111,7 @@ const tr = translator({
     textFailed: 'Something went wrong while posting. Please try again a bit later or tell the team.',
     dmClosed: 'The partnership of <@{user}> (**{name}**) was accepted, but their DMs are closed, so I could not ask for the partner text. Ask them to open DMs and write to the bot.',
     logPosted: '🤝 Partner text posted: {name}',
+    ourTextIntro: '🤝 Please post our partner text on your server too! It is right below, just copy the whole thing. Thank you!',
     dmRejected: 'Unfortunately your partner request for **{name}** was rejected on **{guild}**.',
     dmReason: 'Reason: {reason}',
     listTitle: '🤝 Our partners ({count})',
@@ -409,6 +413,17 @@ async function remove(interaction) {
   await interaction.reply(ephemeral(t('removed', { name: partner?.name ?? found.name })));
 }
 
+// A mi partner szövegünk: a vezérlőpulton átírt változat, vagy a partner-szoveg.md fájl.
+function ourPartnerText() {
+  const custom = String(partnerSettings.ourText ?? '').trim();
+  if (custom) return custom.slice(0, 2000);
+  try {
+    return fs.readFileSync(path.join(__dirname, '..', '..', 'partner-szoveg.md'), 'utf8').trim().slice(0, 2000);
+  } catch {
+    return '';
+  }
+}
+
 // A partner fórum: a beállított fórum csatorna, vagy ha a partner csatorna maga is fórum, az.
 async function forumChannel(guild) {
   for (const id of [partnerSettings.forumChannelId, partnerSettings.channelId]) {
@@ -463,6 +478,12 @@ async function onDirectMessage(message) {
   delete data.awaiting[message.author.id];
   save(data);
   await message.reply(both('textPosted', { link: thread.url })).catch(() => {});
+  // Viszonzásul a mi partner szövegünk, hogy ők is kirakják. Külön üzenetben, hogy egyben ki tudják másolni.
+  const ours = ourPartnerText();
+  if (ours) {
+    await message.channel.send(both('ourTextIntro')).catch(() => {});
+    await message.channel.send({ content: ours, allowedMentions: { parse: [] } }).catch(() => {});
+  }
   await sendLog(guild, { title: tr.server('logPosted', { name: partner.name }), description: `<#${thread.id}>`, color: settings.successColor });
 }
 
