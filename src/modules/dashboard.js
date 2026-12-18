@@ -22,7 +22,7 @@ const ticketStats = require('../ticketStats');
 const { readJson, writeJson } = require('../store');
 const { version } = require('../../package.json');
 const { welcomeImage } = require('../welcomeImage');
-const { lanAddresses } = require('../lanAddress');
+const { lanAddresses, tailscaleAddresses } = require('../lanAddress');
 const tunnel = require('../tunnel');
 
 // Webes vezérlőpult. Bekapcsolás: a .env fájlba (vagy a hosting panelre) írd be a DASHBOARD_PASSWORD sort.
@@ -34,6 +34,14 @@ const PORT = Number(process.env.DASHBOARD_PORT) || 3000;
 const HOST = process.env.DASHBOARD_HOST?.trim() || (settings.dashboardLan === false ? '127.0.0.1' : '0.0.0.0');
 const lanOn = () => HOST === '0.0.0.0';
 const lanUrls = () => (lanOn() ? lanAddresses().map((item) => `http://${item.address}:${PORT}`) : []);
+// Tailscale: állandó link a saját eszközeidről, bárhonnan (pl. http://penthouse:3000). A név a vezérlőpulton állítható.
+const tsName = () => String(settings.tailscaleName ?? '').trim().toLowerCase().replace(/[^a-z0-9.-]/g, '');
+const tsUrls = () => {
+  if (!lanOn()) return [];
+  const list = tsName() ? [`http://${tsName()}:${PORT}`] : [];
+  for (const ip of tailscaleAddresses()) list.push(`http://${ip}:${PORT}`);
+  return list;
+};
 const SESSION_MS = 7 * 24 * 3600000;
 const MAX_BODY = 200 * 1024;
 const MAX_ATTEMPTS = 5;
@@ -436,12 +444,14 @@ async function handleApi(req, res, client, path, url) {
       startupError,
       lan: { on: lanOn(), urls: lanUrls(), port: PORT, fromEnv: Boolean(process.env.DASHBOARD_HOST?.trim()) },
       remote: remoteInfo(),
+      tailscale: { on: lanOn(), name: tsName(), urls: tsUrls(), ips: tailscaleAddresses(), port: PORT },
       bot: { tag: client.user?.tag, ping: Math.round(client.ws?.ping ?? 0), uptime: client.uptime ?? 0 },
     });
   }
   if (req.method === 'GET' && path === '/api/lan-qr') {
     // QR kód a helyi címhez, hogy egy másik telefonnal be lehessen olvasni.
-    const target = url.searchParams.get('i') === 'r' ? tunnel.info().url : lanUrls()[Number(url.searchParams.get('i')) || 0];
+    const which = url.searchParams.get('i');
+    const target = which === 'r' ? tunnel.info().url : which === 't' ? tsUrls()[0] : lanUrls()[Number(which) || 0];
     let svg = null;
     try {
       if (target) svg = await require('qrcode').toString(target, { type: 'svg', margin: 1, color: { dark: '#0b0b14', light: '#ffffff' } });
@@ -627,6 +637,7 @@ function start(client) {
   server.on('error', (error) => console.error(`Vezérlőpult: nem sikerült elindítani (${error.code ?? error.message}).`));
   server.listen(PORT, HOST, () => {
     console.log(`Vezérlőpult ezen a telefonon: http://localhost:${PORT}`);
+    for (const link of tsUrls()) console.log(`Vezérlőpult Tailscale-en (állandó link): ${link}`);
     startRemote(client);
     if (!lanOn()) return void (HOST !== '127.0.0.1' && console.log(`Vezérlőpult: http://${HOST}:${PORT}`));
     const urls = lanUrls();
@@ -685,6 +696,7 @@ async function dashboardLink(interaction) {
     lines.push(hu ? `💻 **Másik eszközről:** http://<a telefon IP-címe>:${PORT}\nAz IP-címet a telefon Wi-Fi beállításaiban találod (a hálózat adatainál).`
       : `💻 **From another device:** http://<the phone's IP address>:${PORT}\nYou can find the IP in the phone's Wi-Fi settings (network details).`);
   }
+  if (tsUrls().length) lines.push(hu ? '🔒 **Tailscale (állandó link, a te eszközeidről bárhonnan):**' : '🔒 **Tailscale (fixed link, from your devices anywhere):**', ...tsUrls().map((u) => `╰ ${u}`));
   const remote = remoteInfo();
   if (remote.url) lines.push(hu ? `🌍 **Bárhonnan (interneten):** ${remote.url}` : `🌍 **From anywhere (internet):** ${remote.url}`);
   else if (remote.status === 'missing') lines.push(hu ? '🌍 Bárhonnan: telepítsd Termuxban: `pkg install cloudflared`, majd indítsd újra a botot.' : '🌍 From anywhere: install in Termux: `pkg install cloudflared`, then restart the bot.');

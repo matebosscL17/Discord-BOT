@@ -634,6 +634,10 @@ const T = {
   pPanelTitle: ['Partner panel kirakása', 'Post the partner panel'], pPanelHint: ['Válaszd ki a csatornát, és a bot kirakja a kétnyelvű partnerkérelem panelt.', 'Pick a channel and the bot posts the bilingual partner request panel.'], pPanelBtn: ['Panel kirakása', 'Post panel'], pPanelDone: ['A panel kikerült!', 'Panel posted!'],
   pSearch: ['Keresés a partnerek között', 'Search partners'],
   lanTitle: ['📱 Megnyitás másik eszközön', '📱 Open on another device'],
+  tsTitle: ['🔒 Tailscale – állandó link', '🔒 Tailscale – fixed link'],
+  tsHint: ['Ez a link soha nem változik. Bárhonnan megnyílik azokon az eszközökön, amiken be van kapcsolva a Tailscale app ugyanazzal a fiókkal.', 'This link never changes. It opens from anywhere on devices that have the Tailscale app on with the same account.'],
+  tsNoIp: ['Ha a név nem nyílik meg, kapcsold be a MagicDNS-t a Tailscale admin oldalon, vagy használd a Tailscale appban látható 100.x.x.x címet.', 'If the name does not open, turn on MagicDNS in the Tailscale admin page, or use the 100.x.x.x address shown in the Tailscale app.'],
+  tsSetup: ['Még nincs beállítva. 1) Telepítsd a Tailscale appot a bot telefonjára és a másik eszközre, ugyanazzal a fiókkal. 2) A Tailscale admin oldalon nevezd át a bot telefonját (pl. penthouse). 3) Írd be ezt a nevet lent a „Tailscale név” mezőbe, ments, és indítsd újra a botot.', 'Not set up yet. 1) Install the Tailscale app on the bot phone and the other device, same account. 2) Rename the bot phone in the Tailscale admin page (e.g. penthouse). 3) Type that name in the "Tailscale name" field below, save and restart the bot.'],
   remoteTitle: ['🌍 Bárhonnan, interneten', '🌍 From anywhere, over the internet'], lanSub: ['📶 Ugyanazon a Wi-Fi-n', '📶 On the same Wi-Fi'],
   remoteHint: ['Ez a cím bármilyen netről működik (mobilnet, másik Wi-Fi). A cím a bot újraindításakor megváltozik, az újat a bot privátban elküldi a szerver tulajdonosának.', 'This address works from any network (mobile data, another Wi-Fi). It changes when the bot restarts; the bot DMs the new one to the server owner.'],
   remoteMissing: ['Ehhez egy ingyenes program kell. Írd be a Termuxba, majd indítsd újra a botot:', 'This needs a free program. Type this in Termux, then restart the bot:'],
@@ -1166,7 +1170,17 @@ function qrImg(index, url) {
 function lanCard(overviewMode) {
   const lan = META.lan || { on: false, urls: [] };
   const remote = META.remote || { on: false, status: 'off' };
+  const ts = META.tailscale || { urls: [], ips: [] };
   const box = h('div', { class: 'panel pad lan' }, h('h3', {}, t('lanTitle')));
+  // Tailscale: állandó link
+  const tb = h('div', { class: 'lan-block' }, h('h4', {}, t('tsTitle')));
+  if (ts.urls.length) {
+    tb.append(h('p', { class: 'hint' }, t('tsHint')));
+    ts.urls.forEach((url) => tb.append(urlRow(url)));
+    tb.append(...qrImg('t', ts.urls[0]));
+    if (!ts.ips.length) tb.append(h('p', { class: 'hint' }, t('tsNoIp')));
+  } else tb.append(h('p', { class: 'hint' }, t('tsSetup')));
+  box.append(tb);
   // Interneten, bárhonnan
   const r = h('div', { class: 'lan-block' }, h('h4', {}, t('remoteTitle')));
   if (remote.url) r.append(h('p', { class: 'hint' }, t('remoteHint')), urlRow(remote.url), ...qrImg('r', remote.url));

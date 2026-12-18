@@ -5,6 +5,23 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.33.0',
+    cim: 'Állandó link a vezérlőpulthoz Tailscale-lel',
+    privatValtozasok: [
+      '+ Tailscale támogatás: állandó, soha nem változó link a vezérlőpulthoz (pl. http://penthouse:3001), bárhonnan, a saját eszközeidről',
+      '+ Új mező az Általános oldalon: „Tailscale név” – ide írd a bot telefonjának nevét a Tailscale-ben',
+      '+ A link ott van a vezérlőpulton (másolás gombbal, QR kóddal), a /vezerlopult parancsnál és a bot indulásakor a Termuxban',
+    ],
+    en: {
+      cim: 'Fixed dashboard link with Tailscale',
+      privatValtozasok: [
+        '+ Tailscale support: a fixed link to the dashboard that never changes (e.g. http://penthouse:3001), from anywhere, on your own devices',
+        '+ New field on the General page: "Tailscale name" – the bot phone name in Tailscale',
+        '+ The link is shown on the dashboard (with copy button and QR code), in /dashboard and in Termux when the bot starts',
+      ],
+    },
+  },
+  {
     verzio: '2.32.0',
     cim: 'Vezérlőpult bárhonnan, interneten is',
     privatValtozasok: [
