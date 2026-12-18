@@ -5,6 +5,19 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.31.2',
+    cim: 'Két meghívó link a partner szövegben',
+    privatValtozasok: [
+      '+ A mi partner szövegünk végén most mindkét meghívó link szerepel',
+    ],
+    en: {
+      cim: 'Two invite links in the partner text',
+      privatValtozasok: [
+        '+ Both invite links are now at the end of our partner text',
+      ],
+    },
+  },
+  {
     verzio: '2.31.1',
     cim: 'Könnyebb másolás a partner szövegnél',
     valtozasok: [

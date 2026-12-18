@@ -47,4 +47,5 @@ Get your product or server in front of a real, active audience.
 Come **chill** with us, or **work** with us! The choice is yours, and the door is always open. 🚪✨
 
 🔗 **Join now:** https://discord.gg/eqbM5XGjks
+🔗 **Or here:** https://discord.gg/manager
 @everyone
