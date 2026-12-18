@@ -5,6 +5,21 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.31.1',
+    cim: 'Könnyebb másolás a partner szövegnél',
+    valtozasok: [
+      '+ A bot leírja magyarul és angolul, hogyan kell kimásolni a partner szövegünket úgy, hogy a **, *, # jelek is megmaradjanak',
+      '+ A partner szövegünket fájlban (Penthouse_partner.txt) is elküldi, így biztosan pontosan másolható',
+    ],
+    en: {
+      cim: 'Easier copying of the partner text',
+      valtozasok: [
+        '+ The bot explains in Hungarian and English how to copy our partner text so the **, *, # marks stay',
+        '+ Our partner text is also sent as a file (Penthouse_partner.txt), so it can be copied exactly',
+      ],
+    },
+  },
+  {
     verzio: '2.31.0',
     cim: 'A partner megkapja a mi partner szövegünket',
     valtozasok: [

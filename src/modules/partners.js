@@ -55,7 +55,7 @@ const tr = translator({
     textFailed: 'Hiba történt a kirakáskor. Próbáld újra kicsit később, vagy szólj a csapatnak.',
     dmClosed: '<@{user}> (**{name}**) partnerségét elfogadtuk, de zárva vannak a privát üzenetei, így nem tudtam elkérni a partner szöveget. Kérd meg, hogy nyissa meg a privát üzeneteket, és írjon a botnak.',
     logPosted: '🤝 Partner szöveg kirakva: {name}',
-    ourTextIntro: '🤝 Kérlek, rakd ki te is a szervereden a mi partner szövegünket! Itt van alatta, csak másold ki az egészet. Köszönjük!',
+    ourTextIntro: '🤝 **Kérlek, rakd ki te is a mi partner szövegünket a szerveredre!** Itt van alatta egy külön üzenetben: nyomd hosszan, és válaszd a **Szöveg másolása** lehetőséget (gépen: jobb klikk → Szöveg másolása), majd illeszd be. Így a **, *, # jelek is megmaradnak, és ugyanígy fog kinézni. Fájlban is csatoltam. Köszönjük! 💜',
     dmRejected: 'A(z) **{name}** partnerkérelmedet sajnos elutasítottuk a(z) **{guild}** szerveren.',
     dmReason: 'Indok: {reason}',
     listTitle: '🤝 Partnereink ({count})',
@@ -111,7 +111,7 @@ const tr = translator({
     textFailed: 'Something went wrong while posting. Please try again a bit later or tell the team.',
     dmClosed: 'The partnership of <@{user}> (**{name}**) was accepted, but their DMs are closed, so I could not ask for the partner text. Ask them to open DMs and write to the bot.',
     logPosted: '🤝 Partner text posted: {name}',
-    ourTextIntro: '🤝 Please post our partner text on your server too! It is right below, just copy the whole thing. Thank you!',
+    ourTextIntro: '🤝 **Please post our partner text on your server too!** It is right below in a separate message: long-press it and choose **Copy Text** (desktop: right-click → Copy Text), then paste it. That way the **, *, # marks stay and it looks exactly the same. It is also attached as a file. Thank you! 💜',
     dmRejected: 'Unfortunately your partner request for **{name}** was rejected on **{guild}**.',
     dmReason: 'Reason: {reason}',
     listTitle: '🤝 Our partners ({count})',
@@ -481,7 +481,10 @@ async function onDirectMessage(message) {
   // Viszonzásul a mi partner szövegünk, hogy ők is kirakják. Külön üzenetben, hogy egyben ki tudják másolni.
   const ours = ourPartnerText();
   if (ours) {
-    await message.channel.send(both('ourTextIntro')).catch(() => {});
+    await message.channel.send({
+      content: both('ourTextIntro'),
+      files: [new AttachmentBuilder(Buffer.from(ours, 'utf8'), { name: 'Penthouse_partner.txt' })],
+    }).catch(() => {});
     await message.channel.send({ content: ours, allowedMentions: { parse: [] } }).catch(() => {});
   }
   await sendLog(guild, { title: tr.server('logPosted', { name: partner.name }), description: `<#${thread.id}>`, color: settings.successColor });
