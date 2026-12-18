@@ -83,7 +83,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--neon);outline:none}
 .preview .wembed{border-left-color:#a855f7;white-space:normal}.preview .wembed::after{content:"";display:table;clear:both}
 .preview .wtext{white-space:pre-wrap}.preview .wthumb{float:right;margin:0 0 8px 10px;width:52px;height:52px;border-radius:6px;background:linear-gradient(135deg,#7c3aed,#06b6d4)}
 .preview .wfoot{font-size:12px;color:#949ba4;margin-top:8px}
-.lan{margin-bottom:14px}.lan-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.lan-url{font-size:17px;color:#d8b4fe;background:rgba(168,85,247,.12);padding:8px 12px;border-radius:10px;overflow-wrap:anywhere}.lan-qr{display:block;margin-top:8px;border-radius:14px;background:#fff;padding:8px;box-shadow:0 0 24px rgba(168,85,247,.35)}
+.lan{margin-bottom:14px}.lan-block+.lan-block{margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.08)}.lan-block h4{font-size:15px;margin:0 0 6px}.lan-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.lan-url{font-size:17px;color:#d8b4fe;background:rgba(168,85,247,.12);padding:8px 12px;border-radius:10px;overflow-wrap:anywhere}.lan-qr{display:block;margin-top:8px;border-radius:14px;background:#fff;padding:8px;box-shadow:0 0 24px rgba(168,85,247,.35)}
 .toggle{display:flex;align-items:center;gap:14px;cursor:pointer;font-weight:600}
 .toggle input{appearance:none;flex:none;width:46px;height:28px;border-radius:999px;background:var(--rail);position:relative;cursor:pointer;transition:background .15s;margin:0}
 .toggle input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--text);transition:transform .15s}
@@ -634,6 +634,12 @@ const T = {
   pPanelTitle: ['Partner panel kirakása', 'Post the partner panel'], pPanelHint: ['Válaszd ki a csatornát, és a bot kirakja a kétnyelvű partnerkérelem panelt.', 'Pick a channel and the bot posts the bilingual partner request panel.'], pPanelBtn: ['Panel kirakása', 'Post panel'], pPanelDone: ['A panel kikerült!', 'Panel posted!'],
   pSearch: ['Keresés a partnerek között', 'Search partners'],
   lanTitle: ['📱 Megnyitás másik eszközön', '📱 Open on another device'],
+  remoteTitle: ['🌍 Bárhonnan, interneten', '🌍 From anywhere, over the internet'], lanSub: ['📶 Ugyanazon a Wi-Fi-n', '📶 On the same Wi-Fi'],
+  remoteHint: ['Ez a cím bármilyen netről működik (mobilnet, másik Wi-Fi). A cím a bot újraindításakor megváltozik, az újat a bot privátban elküldi a szerver tulajdonosának.', 'This address works from any network (mobile data, another Wi-Fi). It changes when the bot restarts; the bot DMs the new one to the server owner.'],
+  remoteMissing: ['Ehhez egy ingyenes program kell. Írd be a Termuxba, majd indítsd újra a botot:', 'This needs a free program. Type this in Termux, then restart the bot:'],
+  remoteWeak: ['Az internetes eléréshez legalább {n} karakteres jelszó kell. Írd át a .env fájlban a DASHBOARD_PASSWORD sort, majd indítsd újra a botot.', 'Internet access needs a password of at least {n} characters. Change DASHBOARD_PASSWORD in .env, then restart the bot.'],
+  remoteOff: ['Kikapcsolva. Bekapcsolás: Általános → „Vezérlőpult bárhonnan”, ments, és indítsd újra a botot.', 'Off. Turn on: General → "Dashboard from anywhere", save and restart the bot.'],
+  remoteStarting: ['Az alagút épp indul, pár másodperc múlva frissítsd az oldalt.', 'The tunnel is starting, refresh the page in a few seconds.'],
   lanHint: ['Nyisd meg ezt a címet egy gépen vagy telefonon, ami ugyanarra a Wi-Fi-re csatlakozik, mint a bot telefonja. Ugyanez a jelszó kell.', 'Open this address on a computer or phone on the same Wi-Fi as the bot phone. Use the same password.'],
   lanQr: ['Vagy olvasd be a QR kódot a másik telefon kamerájával.', 'Or scan the QR code with the other phone camera.'],
   lanQrMissing: ['A QR kódhoz futtasd a Termuxban: npm install, majd indítsd újra a botot.', 'For the QR code run npm install in Termux, then restart the bot.'],
@@ -1041,7 +1047,7 @@ function renderField(field) {
       body = h('div', { class: 'field-head', style: 'margin:0' }, h('label', { class: 'toggle' }, h('input', { type: 'checkbox', role: 'switch', checked: Boolean(value), onchange: (e) => set(e.target.checked) }), h('span', {}, label)), revert);
       wrap.append(body);
       if (path === 'welcomeImage') wrap.append(welcomePreview());
-      if (path === 'dashboardLan') wrap.append(lanCard(false));
+      if (path === 'dashboardRemote') wrap.append(lanCard(false));
       break;
     case 'text':
       wrap.append(head(id), h('input', { id, type: 'text', value: value ?? '', maxlength: field.max || 200, oninput: (e) => set(e.target.value) }));
@@ -1143,30 +1149,43 @@ function greeting() {
   return (LANG ? en : hu) + ' 👋';
 }
 
-// Másik eszközről: a telefon helyi címe, másolás gombbal és QR kóddal.
+// Másik eszközről: a telefon helyi címe (Wi-Fi) és az internetes cím (Cloudflare alagút), másolással és QR kóddal.
+function urlRow(url) {
+  const btn = h('button', { class: 'btn ghost small', type: 'button' }, t('copy'));
+  btn.addEventListener('click', () => {
+    try { navigator.clipboard.writeText(url).then(() => { btn.textContent = t('copied'); }); } catch (e) { /* nincs vágólap */ }
+  });
+  return h('div', { class: 'lan-row' }, h('code', { class: 'lan-url' }, url), btn);
+}
+function qrImg(index, url) {
+  const hint = h('p', { class: 'hint', style: 'margin-top:12px' }, t('lanQr'));
+  const img = h('img', { class: 'lan-qr', alt: 'QR: ' + url, src: '/api/lan-qr?i=' + index, width: 180, height: 180 });
+  img.addEventListener('error', () => { img.remove(); hint.textContent = t('lanQrMissing'); });
+  return [hint, img];
+}
 function lanCard(overviewMode) {
   const lan = META.lan || { on: false, urls: [] };
+  const remote = META.remote || { on: false, status: 'off' };
   const box = h('div', { class: 'panel pad lan' }, h('h3', {}, t('lanTitle')));
-  if (!lan.on) {
-    box.append(h('p', { class: 'hint' }, t(overviewMode ? 'lanOffOverview' : 'lanOff')));
-    if (lan.fromEnv) box.append(h('p', { class: 'hint' }, t('lanEnv')));
-    return box;
+  // Interneten, bárhonnan
+  const r = h('div', { class: 'lan-block' }, h('h4', {}, t('remoteTitle')));
+  if (remote.url) r.append(h('p', { class: 'hint' }, t('remoteHint')), urlRow(remote.url), ...qrImg('r', remote.url));
+  else if (remote.status === 'missing') r.append(h('p', { class: 'hint' }, t('remoteMissing')), h('code', { class: 'lan-url' }, 'pkg install cloudflared'));
+  else if (remote.status === 'weak') r.append(h('p', { class: 'hint' }, t('remoteWeak', { n: remote.min })));
+  else if (!remote.on) r.append(h('p', { class: 'hint' }, t('remoteOff')));
+  else r.append(h('p', { class: 'hint' }, t('remoteStarting')));
+  box.append(r);
+  // Ugyanazon a Wi-Fi-n
+  const l = h('div', { class: 'lan-block' }, h('h4', {}, t('lanSub')));
+  if (!lan.on) l.append(h('p', { class: 'hint' }, t(overviewMode ? 'lanOffOverview' : 'lanOff')));
+  else if (!lan.urls.length) l.append(h('p', { class: 'hint' }, t('lanNoIp', { port: lan.port })));
+  else {
+    l.append(h('p', { class: 'hint' }, t('lanHint')));
+    lan.urls.forEach((url) => l.append(urlRow(url)));
+    if (!overviewMode || !remote.url) l.append(...qrImg(0, lan.urls[0]));
   }
-  if (!lan.urls.length) { box.append(h('p', { class: 'hint' }, t('lanNoIp', { port: lan.port }))); return box; }
-  box.append(h('p', { class: 'hint' }, t('lanHint')));
-  lan.urls.forEach((url) => {
-    const btn = h('button', { class: 'btn ghost small', type: 'button' }, t('copy'));
-    btn.addEventListener('click', () => {
-      try { navigator.clipboard.writeText(url).then(() => { btn.textContent = t('copied'); }); } catch (e) { /* nincs vágólap */ }
-    });
-    box.append(h('div', { class: 'lan-row' }, h('code', { class: 'lan-url' }, url), btn));
-  });
-  // QR kód: a másik telefonnal beolvasva rögtön megnyílik a vezérlőpult. Ha a qrcode csomag hiányzik, szól.
-  const qrHint = h('p', { class: 'hint', style: 'margin-top:12px' }, t('lanQr'));
-  const qr = h('img', { class: 'lan-qr', alt: 'QR: ' + lan.urls[0], src: '/api/lan-qr?i=0', width: 180, height: 180 });
-  qr.addEventListener('error', () => { qr.remove(); qrHint.textContent = t('lanQrMissing'); });
-  box.append(qrHint, qr);
-  if (lan.fromEnv) box.append(h('p', { class: 'hint' }, t('lanEnv')));
+  if (lan.fromEnv) l.append(h('p', { class: 'hint' }, t('lanEnv')));
+  box.append(l);
   return box;
 }
 

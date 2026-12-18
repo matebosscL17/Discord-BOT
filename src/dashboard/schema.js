@@ -6,6 +6,7 @@ const sections = [
     label: ['⚙️ Általános', '⚙️ General'],
     fields: [
       { path: 'language', type: 'select', options: [['hu', 'Magyar'], ['en', 'English']], label: ['Közös üzenetek nyelve', 'Language of shared messages'] },
+      { path: 'dashboardRemote', type: 'bool', label: ['Vezérlőpult bárhonnan, interneten is (Cloudflare alagút)', 'Dashboard from anywhere, over the internet (Cloudflare tunnel)'] },
       { path: 'dashboardLan', type: 'bool', label: ['Más eszközről is elérhető a vezérlőpult (ugyanazon a Wi-Fi-n)', 'Dashboard reachable from other devices (same Wi-Fi)'] },
       { path: 'status', type: 'text', max: 100, label: ['A bot állapota („Nézi: …”)', 'Bot status ("Watching …")'] },
       { path: 'logChannelId', type: 'channel', kind: 'text', label: ['Napló csatorna', 'Log channel'] },

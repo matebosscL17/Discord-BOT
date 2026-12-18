@@ -23,6 +23,7 @@ const { readJson, writeJson } = require('../store');
 const { version } = require('../../package.json');
 const { welcomeImage } = require('../welcomeImage');
 const { lanAddresses } = require('../lanAddress');
+const tunnel = require('../tunnel');
 
 // Webes vezérlőpult. Bekapcsolás: a .env fájlba (vagy a hosting panelre) írd be a DASHBOARD_PASSWORD sort.
 // Telefonon a böngészőben: http://localhost:3000  (a port a DASHBOARD_PORT-tal állítható)
@@ -134,7 +135,10 @@ function tooManyAttempts(ip) {
   const now = Date.now();
   const list = (attempts.get(ip) ?? []).filter((time) => now - time < ATTEMPT_WINDOW_MS);
   attempts.set(ip, list);
-  return list.length >= MAX_ATTEMPTS;
+  // Ha az internetről sokan próbálkoznak, egy időre mindenkinek leáll a belépés (próbálgatás ellen).
+  let total = 0;
+  for (const times of attempts.values()) total += times.filter((time) => now - time < ATTEMPT_WINDOW_MS).length;
+  return list.length >= MAX_ATTEMPTS || total >= 40;
 }
 
 // A jelenlegi értékek: a futó beállítások, rajta a még újraindítás előtt mentett módosításokkal.
@@ -431,12 +435,13 @@ async function handleApi(req, res, client, path, url) {
       savedSinceStart,
       startupError,
       lan: { on: lanOn(), urls: lanUrls(), port: PORT, fromEnv: Boolean(process.env.DASHBOARD_HOST?.trim()) },
+      remote: remoteInfo(),
       bot: { tag: client.user?.tag, ping: Math.round(client.ws?.ping ?? 0), uptime: client.uptime ?? 0 },
     });
   }
   if (req.method === 'GET' && path === '/api/lan-qr') {
     // QR kód a helyi címhez, hogy egy másik telefonnal be lehessen olvasni.
-    const target = lanUrls()[Number(url.searchParams.get('i')) || 0];
+    const target = url.searchParams.get('i') === 'r' ? tunnel.info().url : lanUrls()[Number(url.searchParams.get('i')) || 0];
     let svg = null;
     try {
       if (target) svg = await require('qrcode').toString(target, { type: 'svg', margin: 1, color: { dark: '#0b0b14', light: '#ffffff' } });
@@ -567,7 +572,10 @@ function createServer(client) {
     try {
       const url = new URL(req.url, 'http://localhost');
       const path = url.pathname;
-      const ip = req.socket.remoteAddress ?? '?';
+      // Az alagúton (Cloudflare) érkező kéréseknél a valódi IP a fejlécben van; csak helyi kapcsolatnál hiszünk neki.
+      const local = /^(::1|127\.|::ffff:127\.)/.test(req.socket.remoteAddress ?? '');
+      const ip = (local && req.headers['cf-connecting-ip']) || req.socket.remoteAddress || '?';
+      const secure = local && (req.headers['x-forwarded-proto'] === 'https' || Boolean(req.headers['cf-connecting-ip']));
 
       // A telepíthető alkalmazás fájljai (nincs bennük titok, belépés nélkül is elérhetők).
       if (path === '/manifest.webmanifest') return send(res, 200, MANIFEST, 'application/manifest+json');
@@ -583,7 +591,7 @@ function createServer(client) {
         sessions.set(token, Date.now() + SESSION_MS);
         return send(res, 303, '', 'text/plain', {
           Location: '/',
-          'Set-Cookie': `sid=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_MS / 1000}`,
+          'Set-Cookie': `sid=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${SESSION_MS / 1000}${secure ? '; Secure' : ''}`,
         });
       }
       if (path === '/logout' && req.method === 'POST') {
@@ -619,12 +627,35 @@ function start(client) {
   server.on('error', (error) => console.error(`Vezérlőpult: nem sikerült elindítani (${error.code ?? error.message}).`));
   server.listen(PORT, HOST, () => {
     console.log(`Vezérlőpult ezen a telefonon: http://localhost:${PORT}`);
+    startRemote(client);
     if (!lanOn()) return void (HOST !== '127.0.0.1' && console.log(`Vezérlőpult: http://${HOST}:${PORT}`));
     const urls = lanUrls();
     if (urls.length) for (const url of urls) console.log(`Vezérlőpult másik eszközről (ugyanazon a Wi-Fi-n): ${url}`);
     else console.log(`Vezérlőpult másik eszközről: http://<a telefon IP-címe>:${PORT} (Wi-Fi beállítások → a hálózat adatai → IP-cím)`);
   });
 }
+
+// Elérés bárhonnan (Cloudflare alagút). Csak elég erős jelszóval indul, mert így az internetről is elérhető.
+const remoteOn = () => settings.dashboardRemote !== false;
+const REMOTE_MIN_PASSWORD = 10;
+function startRemote(client) {
+  if (!remoteOn()) return;
+  if (PASSWORD.length < REMOTE_MIN_PASSWORD) {
+    console.warn(`Elérés bárhonnan kikapcsolva: ehhez legalább ${REMOTE_MIN_PASSWORD} karakteres DASHBOARD_PASSWORD kell.`);
+    return;
+  }
+  tunnel.start(PORT, async (address) => {
+    // Az új címet privátban elküldi a szerver tulajdonosának (a cím minden indításkor más).
+    const guild = client.guilds?.cache?.get(config.guildId);
+    if (!guild?.ownerId) return;
+    await client.users.send(guild.ownerId, `🌍 **Vezérlőpult bárhonnan / Dashboard from anywhere:**\n${address}\n-# Ugyanaz a jelszó kell. A cím a bot újraindításakor megváltozik. / Same password. The address changes when the bot restarts.`).catch(() => {});
+  });
+}
+const remoteInfo = () => {
+  if (!remoteOn()) return { on: false, status: 'off' };
+  if (PASSWORD && PASSWORD.length < REMOTE_MIN_PASSWORD) return { on: true, status: 'weak', min: REMOTE_MIN_PASSWORD };
+  return { on: true, ...tunnel.info() };
+};
 
 // Mentőmód: ha a bot nem tud belépni (pl. a vezérlőpulton bekapcsolt funkcióhoz hiányzik egy intent),
 // a vezérlőpult akkor is elindul, így ott vissza lehet állítani a beállítást.
@@ -654,7 +685,12 @@ async function dashboardLink(interaction) {
     lines.push(hu ? `💻 **Másik eszközről:** http://<a telefon IP-címe>:${PORT}\nAz IP-címet a telefon Wi-Fi beállításaiban találod (a hálózat adatainál).`
       : `💻 **From another device:** http://<the phone's IP address>:${PORT}\nYou can find the IP in the phone's Wi-Fi settings (network details).`);
   }
-  lines.push(hu ? '-# Csak az éri el, aki ugyanazon a hálózaton van, és tudja a jelszót.' : '-# Only people on the same network who know the password can open it.');
+  const remote = remoteInfo();
+  if (remote.url) lines.push(hu ? `🌍 **Bárhonnan (interneten):** ${remote.url}` : `🌍 **From anywhere (internet):** ${remote.url}`);
+  else if (remote.status === 'missing') lines.push(hu ? '🌍 Bárhonnan: telepítsd Termuxban: `pkg install cloudflared`, majd indítsd újra a botot.' : '🌍 From anywhere: install in Termux: `pkg install cloudflared`, then restart the bot.');
+  else if (remote.status === 'weak') lines.push(hu ? `🌍 Bárhonnan: ehhez legalább ${remote.min} karakteres jelszó kell (DASHBOARD_PASSWORD).` : `🌍 From anywhere: needs a password of at least ${remote.min} characters.`);
+  else if (remote.on) lines.push(hu ? '🌍 Bárhonnan: az alagút épp indul, próbáld újra fél perc múlva.' : '🌍 From anywhere: the tunnel is starting, try again in 30 seconds.');
+  lines.push(hu ? '-# A belépéshez mindig kell a jelszó. Ne oszd meg senkivel.' : '-# The password is always needed. Do not share it.');
   return reply(lines.join('\n'));
 }
 

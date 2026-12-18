@@ -324,6 +324,9 @@ module.exports = {
   // true = a vezérlőpult más eszközről is megnyitható ugyanazon a Wi-Fi-n (pl. http://192.168.1.20:3000).
   // false = csak azon a telefonon, amin a bot fut. Változtatás után újraindítás kell.
   dashboardLan: true,
+  // true = bárhonnan elérhető az interneten is, egy ingyenes Cloudflare alagúton (Termuxban: pkg install cloudflared).
+  // Csak legalább 10 karakteres DASHBOARD_PASSWORD esetén indul. A cím minden indításkor új (a bot elküldi privátban).
+  dashboardRemote: true,
 
   // ===== Játékos részek =====
   // Csapatkereső (/lfg), Most játszik panel és játékrangok. false = kikapcsolva (a kód megmarad).

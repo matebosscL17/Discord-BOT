@@ -5,6 +5,27 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.32.0',
+    cim: 'Vezérlőpult bárhonnan, interneten is',
+    privatValtozasok: [
+      '+ A vezérlőpult most már bármilyen netről megnyitható (mobilnet, másik Wi-Fi), egy ingyenes Cloudflare alagúton át',
+      '+ Az internetes cím ott van a vezérlőpulton (másolás gombbal és QR kóddal), a /vezerlopult parancsnál, és a bot privátban elküldi a szerver tulajdonosának',
+      '+ Védelem: csak legalább 10 karakteres jelszóval indul, a belépés titkosított (https), és túl sok rossz jelszó után egy időre leáll a belépés',
+      '+ Az Általános oldalon kikapcsolható: „Vezérlőpult bárhonnan”',
+      '! Egyszer telepíteni kell Termuxban: pkg install cloudflared',
+    ],
+    en: {
+      cim: 'Dashboard from anywhere, over the internet',
+      privatValtozasok: [
+        '+ The dashboard can now be opened from any network (mobile data, another Wi-Fi) through a free Cloudflare tunnel',
+        '+ The internet address is on the dashboard (with copy button and QR code), in /dashboard, and the bot DMs it to the server owner',
+        '+ Protection: it only starts with a password of at least 10 characters, the login is encrypted (https), and login pauses after too many wrong passwords',
+        '+ It can be turned off on the General page: "Dashboard from anywhere"',
+        '! Install once in Termux: pkg install cloudflared',
+      ],
+    },
+  },
+  {
     verzio: '2.31.2',
     cim: 'Két meghívó link a partner szövegben',
     privatValtozasok: [
