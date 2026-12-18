@@ -319,6 +319,62 @@ main.enter .skyline svg rect{animation:rise2 .7s var(--spring) both}
 @keyframes wiggle{30%{transform:translateX(3px)}60%{transform:translateX(-2px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
+/* ===== ULTRA réteg: aurora, reflektor, forgó neon keret, dokk, dinamikus sziget, konfetti ===== */
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+.aurora{position:fixed;inset:-20%;z-index:-1;pointer-events:none;overflow:hidden}
+.aurora i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;opacity:.55;will-change:transform}
+.aurora i:nth-child(1){left:-10%;top:-10%;background:radial-gradient(circle,rgba(168,85,247,.55),transparent 62%);animation:drift1 22s ease-in-out infinite alternate}
+.aurora i:nth-child(2){right:-15%;top:20%;background:radial-gradient(circle,rgba(34,211,238,.42),transparent 62%);animation:drift2 26s ease-in-out infinite alternate}
+.aurora i:nth-child(3){left:20%;bottom:-25%;background:radial-gradient(circle,rgba(236,72,153,.38),transparent 62%);animation:drift3 30s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(18vw,14vh) scale(1.15)}}@keyframes drift2{to{transform:translate(-20vw,10vh) scale(.9)}}@keyframes drift3{to{transform:translate(10vw,-18vh) scale(1.2)}}
+.grain{position:fixed;inset:0;z-index:100;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:60;transform-origin:0 50%;transform:scaleX(var(--p,0));background:linear-gradient(90deg,#a855f7,#22d3ee,#ec4899);box-shadow:0 0 12px rgba(168,85,247,.8)}
+/* reflektor: a kártyán a mutató alatt felgyúl a fény */
+.panel,.number,.item{background:radial-gradient(420px circle at var(--mx,50%) var(--my,-30%),rgba(168,85,247,.16),transparent 45%),linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.045))}
+/* forgó neon keret */
+.panel::before,.number::before,.item::before,.btn.main-glow::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--ang),#a855f7,#22d3ee,#ec4899,#a855f7);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .4s;animation:spin 4s linear infinite;pointer-events:none}
+.number::before{inset:-1px;width:auto;height:auto;background:conic-gradient(from var(--ang),#a855f7,#22d3ee,#ec4899,#a855f7)}
+@keyframes spin{to{--ang:360deg}}
+@media(hover:hover){.panel:hover::before,.number:hover::before,.item:hover::before{opacity:1}}
+.panel:active::before,.number:active::before,.lan::before{opacity:.9}
+.tilt{transform-style:preserve-3d}
+/* avatar forgó gyűrű */
+.avatar{position:relative;box-shadow:none;outline:2px solid transparent}
+.top .avatar-wrap{position:relative;padding:2px;border-radius:16px;background:conic-gradient(from var(--ang),#a855f7,#22d3ee,#ec4899,#a855f7);animation:spin 5s linear infinite}
+.top .avatar-wrap .avatar{display:grid;border-radius:14px;background:#0b0b14}
+/* címek */
+.page-head h2 .tx{background:linear-gradient(90deg,#fff,#e9d5ff,#67e8f9,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}.page-head h2 .em{display:inline-block;animation:bob 3s ease-in-out infinite}
+.page-head h2::after{content:"";display:block;height:3px;width:64px;margin-top:10px;border-radius:3px;background:linear-gradient(90deg,#a855f7,#22d3ee);box-shadow:0 0 14px rgba(168,85,247,.8);animation:grow2 .9s var(--spring) both}
+@keyframes grow2{from{width:0}}
+/* gomb csillanás */
+.btn:not(.ghost):not(.danger){position:relative;overflow:hidden}
+.btn:not(.ghost):not(.danger)::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:sheen 3.2s ease-in-out infinite}
+@keyframes sheen{0%,60%{left:-60%}100%{left:130%}}
+/* lebegő dokk telefonon */
+.dock{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));z-index:18;display:flex;gap:4px;padding:6px;border-radius:999px;transform:translateX(-50%);background:rgba(20,18,36,.62);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.22);transition:transform .45s var(--spring),opacity .3s}
+.dock button{position:relative;display:grid;justify-items:center;gap:1px;min-width:58px;padding:7px 8px 6px;border:0;border-radius:999px;background:none;color:var(--dim);font-size:10.5px;font-weight:700;cursor:pointer;transition:transform .35s var(--spring),color .2s}
+.dock button b{font-size:20px;line-height:1;transition:transform .45s var(--spring)}
+.dock button.on{color:#fff;background:linear-gradient(135deg,rgba(168,85,247,.55),rgba(34,211,238,.3));box-shadow:0 6px 18px rgba(124,58,237,.45),inset 0 1px 0 rgba(255,255,255,.3)}
+.dock button.on b{transform:translateY(-2px) scale(1.15)}
+.dock button:active{transform:scale(.9)}
+body:has(.bar.show) .dock{transform:translate(-50%,160%);opacity:0}
+main{padding-bottom:170px}
+@media(min-width:960px){.dock{display:none}}
+/* dinamikus sziget értesítés */
+.toasts{top:calc(10px + env(safe-area-inset-top));bottom:auto}
+.toast{display:flex;align-items:center;gap:10px;background:rgba(8,8,14,.92);color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:10px 18px 10px 12px;box-shadow:0 14px 36px rgba(0,0,0,.5),0 0 0 1px rgba(168,85,247,.25);animation:island .6s var(--spring)}
+.toast.bad{background:rgba(60,10,18,.94)}
+.toast::before{content:"✓";display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#22d3ee);font-weight:900}
+.toast.bad::before{content:"!";background:linear-gradient(135deg,#f43f5e,#f97316)}
+@keyframes island{from{opacity:0;transform:translateY(-20px) scaleX(.4)}60%{transform:translateY(0) scaleX(1.05)}}
+.confetti{position:fixed;z-index:90;pointer-events:none;width:10px;height:15px;border-radius:3px;top:0;left:0;box-shadow:0 0 8px currentColor}
+@keyframes boom{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+/* mezők neon fókusz */
+input:focus,select:focus,textarea:focus{border-color:transparent;box-shadow:0 0 0 2px rgba(168,85,247,.9),0 0 22px rgba(34,211,238,.35)}
+.toggle input:checked{box-shadow:0 0 18px rgba(34,211,238,.6)}
+.number b{font-size:36px}
+@media (prefers-reduced-motion:reduce){.aurora,.grain{display:none}*,*::before,*::after{animation:none!important;transition:none!important}}
+
 `;
 
 // Animált háttér: csillagos ég, hold, hullócsillag és egy város, ahol lassan fel-le kapcsolnak az ablakok.
@@ -622,9 +678,55 @@ function animateIn(main) {
   });
 }
 
+// Lebegő dokk telefonon: a leggyakoribb oldalak egy érintésre.
+const DOCK = [['overview', '🌃', 'Áttekintő', 'Overview'], ['general', '⚙️', 'Általános', 'General'], ['levels', '🏙️', 'Emeletek', 'Floors'], ['applications', '📋', 'Lapok', 'Forms'], ['menu', '☰', 'Menü', 'Menu']];
+
+// Konfetti sikeres mentéskor.
+function confetti() {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['#a855f7', '#22d3ee', '#ec4899', '#facc15', '#ffffff'];
+  const x0 = innerWidth / 2; const y0 = 40;
+  for (let i = 0; i < 46; i += 1) {
+    const el = document.createElement('i');
+    el.className = 'confetti';
+    const angle = Math.random() * Math.PI; const dist = 120 + Math.random() * 260;
+    el.style.cssText = 'left:' + x0 + 'px;top:' + y0 + 'px;background:' + colors[i % colors.length] + ';--dx:' + (Math.cos(angle) * dist * (Math.random() < 0.5 ? -1 : 1)) + 'px;--dy:' + (Math.sin(angle) * dist + 120) + 'px;--r:' + (Math.random() * 720 - 360) + 'deg;animation:boom ' + (0.9 + Math.random() * 0.8) + 's cubic-bezier(.2,.8,.3,1) forwards';
+    document.body.append(el);
+    setTimeout(() => el.remove(), 1900);
+  }
+}
+
+// Reflektor és 3D döntés a kártyákon (csak egérrel), plusz görgetési csík.
+function wireFx() {
+  const fine = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.addEventListener('pointermove', (e) => {
+    const card = e.target.closest && e.target.closest('.panel,.number,.item');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    if (fine && !reduce && card.classList.contains('number')) {
+      const rx = ((e.clientY - r.top) / r.height - 0.5) * -10; const ry = ((e.clientX - r.left) / r.width - 0.5) * 10;
+      card.style.transform = 'perspective(700px) rotateX(' + rx + 'deg) rotateY(' + ry + 'deg) translateY(-3px)';
+    }
+  }, { passive: true });
+  document.addEventListener('pointerout', (e) => {
+    const card = e.target.closest && e.target.closest('.number');
+    if (card && !card.contains(e.relatedTarget)) card.style.transform = '';
+  });
+  const onScroll = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    if (shell.progress) shell.progress.style.setProperty('--p', max > 0 ? (scrollY / max).toFixed(3) : 0);
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+}
+wireFx();
+
 function toast(text, bad) {
   const el = h('div', { class: 'toast' + (bad ? ' bad' : ''), role: 'status' }, text);
   document.querySelector('.toasts').append(el);
+  if (!bad) confetti();
   setTimeout(() => el.remove(), 3200);
 }
 
@@ -1255,9 +1357,10 @@ function go(id, focusPath) {
   timers.forEach((x) => clearInterval(x)); timers.clear();
   fieldEls.clear();
   window.onbeforeunload = () => (changed().length ? true : undefined);
-  shell.main.replaceChildren(...[view.id === 'overview' ? null : h('header', { class: 'page-head' }, h('h2', {}, view.icon + ' ' + view.label), h('p', {}, view.sub)), view.render()].filter(Boolean));
+  shell.main.replaceChildren(...[view.id === 'overview' ? null : h('header', { class: 'page-head' }, h('h2', {}, h('span', { class: 'em', 'aria-hidden': 'true' }, view.icon), ' ', h('span', { class: 'tx' }, view.label)), h('p', {}, view.sub)), view.render()].filter(Boolean));
   animateIn(shell.main);
   shell.nav.querySelectorAll('button[data-id]').forEach((b) => { b.classList.toggle('on', b.dataset.id === view.id); if (b.dataset.id === view.id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  if (shell.dock) shell.dock.querySelectorAll('button[data-dock]').forEach((b) => b.classList.toggle('on', b.dataset.dock === view.id));
   closeMenu();
   if (view.id === 'overview') timers.add(setInterval(refreshStats, 20000));
   if (focusPath && fieldEls.get(focusPath)) {
@@ -1359,9 +1462,14 @@ function build() {
   bar.restart = h('button', { class: 'btn', type: 'button', onclick: () => saveSettings(true) }, t('saveRestart'));
   bar.el = h('div', { class: 'bar' }, bar.msg, bar.save, bar.restart);
   document.documentElement.lang = LANG ? 'en' : 'hu';
+  shell.dock = h('nav', { class: 'dock', 'aria-label': 'Gyors menü' }, DOCK.map(([id, icon, hu, en]) => h('button', {
+    type: 'button', 'data-dock': id, onclick: () => (id === 'menu' ? openMenu() : go(id)),
+  }, h('b', { 'aria-hidden': 'true' }, icon), LANG ? en : hu)));
+  shell.progress = h('div', { class: 'progress', 'aria-hidden': 'true' });
   document.body.replaceChildren(...[window.BG_CANVAS || null,
-    h('header', { class: 'top' }, h('button', { class: 'menu-btn', type: 'button', 'aria-label': 'Menu', onclick: openMenu }, h('i')), shell.avatar, shell.who),
-    shell.side, shell.scrim, shell.main, h('div', { class: 'toasts' }), bar.el].filter(Boolean));
+    h('div', { class: 'aurora', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('div', { class: 'grain', 'aria-hidden': 'true' }), shell.progress,
+    h('header', { class: 'top' }, h('button', { class: 'menu-btn', type: 'button', 'aria-label': 'Menu', onclick: openMenu }, h('i')), h('span', { class: 'avatar-wrap' }, shell.avatar), shell.who),
+    shell.side, shell.scrim, shell.main, shell.dock, h('div', { class: 'toasts' }), bar.el].filter(Boolean));
   drawNav(); paintHeader(); updateBar();
   go(VIEW);
 }

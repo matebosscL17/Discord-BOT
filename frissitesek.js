@@ -5,6 +5,27 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.28.0',
+    cim: 'ULTRA vezérlőpult',
+    privatValtozasok: [
+      '+ Lebegő dokk telefonon (mint az iPhone-on): Áttekintő, Általános, Emeletek, Lapok és Menü egy érintésre',
+      '+ Dinamikus sziget: a „Mentve” értesítés fent ugrik elő egy fekete kapszulában, és konfetti robban',
+      '+ Mozgó aurora a háttérben, finom filmszemcse, és egy neon csík a tetején, ami görgetéskor töltődik',
+      '+ Reflektor a kártyákon: ahol a mutató van, ott felgyúl a fény; rámutatáskor forgó neon keret',
+      '+ 3D döntés a szám-csempéken, forgó színes gyűrű a szerver ikonja körül, csillanó gombok, csillogó címek',
+    ],
+    en: {
+      cim: 'ULTRA dashboard',
+      privatValtozasok: [
+        '+ Floating dock on phones (like on iPhone): Overview, General, Floors, Forms and Menu in one tap',
+        '+ Dynamic island: the "Saved" notice pops out at the top in a black pill, with confetti',
+        '+ Moving aurora in the background, subtle film grain, and a neon bar at the top that fills as you scroll',
+        '+ Spotlight on cards: light follows the pointer; a spinning neon border on hover',
+        '+ 3D tilt on number tiles, a spinning colour ring around the server icon, shining buttons, shimmering titles',
+      ],
+    },
+  },
+  {
     verzio: '2.27.1',
     cim: 'Javítva: a TGF csatorna törlése',
     privatValtozasok: [
