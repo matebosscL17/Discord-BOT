@@ -40,7 +40,7 @@ const tr = translator({
 });
 
 const bumpSettings = settings.bump ?? {};
-const enabled = () => bumpSettings.enabled !== false;
+const enabled = () => bumpSettings.enabled !== false && require('../moduleSwitch').isOn('bump.js');
 const INTERVAL_MS = (bumpSettings.intervalMinutes ?? 120) * 60000;
 const FILE = 'bump';
 const MEDALS = ['🥇', '🥈', '🥉'];

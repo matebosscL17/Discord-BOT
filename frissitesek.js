@@ -5,6 +5,43 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.34.0',
+    cim: 'Automod, push értesítések és modul kapcsolók',
+    valtozasok: [
+      '+ Linkszűrő: más szerverek meghívóját csak a partner csatornában lehet küldeni',
+      '+ Csúnya szó szűrő magyar és angol szavakkal',
+      '! Aki sokszor kap figyelmeztetést, azt a bot magától némítja, majd kirúgja',
+    ],
+    privatValtozasok: [
+      '+ Új Automod oldal a vezérlőpulton: linkszűrő, szószűrő, figyelmeztetés-lépcső, gyanús új fiókok – mind kapcsolható, és mentés után azonnal él',
+      '+ Gyanús új fiók: a nagyon friss fiókokat a bot jelzi Rendben / Kirúgás / Kitiltás gombokkal, kérésre némítja is őket',
+      '+ Push értesítés a telefonra az ingyenes ntfy appal: új ticket, partnerkérelem, jelentkezés, gyanús fiók, ha a bot leáll, ha lemerül a telefon',
+      '+ Modulok oldal: minden funkció egy kapcsolóval ki- és bekapcsolható, újraindítás nélkül',
+      '+ Változásnapló: látod, melyik eszközről ki mit állított át és mikor, és egy gombbal visszacsinálhatod',
+      '+ Akkumulátor- és netfigyelő: a vezérlőpult mutatja a bot telefonjának töltöttségét és a kapcsolatot, és szól, ha 15% alá esik',
+      '! A szűrőkhöz kapcsold be a MESSAGE CONTENT INTENT-et a Discord fejlesztői oldalán (Bot fül)',
+      '! Az akkumulátorhoz Termuxban: pkg install termux-api, és a Termux:API app',
+    ],
+    en: {
+      cim: 'Automod, push notifications and module switches',
+      valtozasok: [
+        '+ Link filter: invites to other servers are only allowed in the partner channel',
+        '+ Bad word filter with Hungarian and English words',
+        '! Members who get many warnings are timed out, then kicked by the bot automatically',
+      ],
+      privatValtozasok: [
+        '+ New Automod page on the dashboard: link filter, word filter, warning ladder, suspicious new accounts – all switchable and live right after saving',
+        '+ Suspicious new accounts: very new accounts are flagged with Fine / Kick / Ban buttons, and can be timed out too',
+        '+ Push notifications to your phone with the free ntfy app: new ticket, partner request, application, suspicious account, bot stopped, low battery',
+        '+ Modules page: turn any feature on or off with one switch, no restart',
+        '+ Change log: see which device changed what and when, and undo it with one button',
+        '+ Battery and network monitor: the dashboard shows the bot phone battery and connection, and warns below 15%',
+        '! Turn on MESSAGE CONTENT INTENT in the Discord developer portal (Bot tab) for the filters',
+        '! For the battery, run in Termux: pkg install termux-api, and install the Termux:API app',
+      ],
+    },
+  },
+  {
     verzio: '2.33.0',
     cim: 'Állandó link a vezérlőpulthoz Tailscale-lel',
     privatValtozasok: [

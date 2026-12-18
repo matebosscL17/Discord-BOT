@@ -53,7 +53,7 @@ async function start(client) {
   // A taglétszám pontos bontásához egyszer betölti a tagokat (ehhez SERVER MEMBERS INTENT kell, a védelem miatt már be van kapcsolva).
   const guild = await client.guilds.fetch(config.guildId).catch(() => null);
   await guild?.members.fetch().catch(() => {});
-  const run = () => update(client).catch((error) => console.error('Számlálók:', error.message));
+  const run = () => !require('../moduleSwitch').isOn('counters.js') ? null : update(client).catch((error) => console.error('Számlálók:', error.message));
   run();
   setInterval(run, INTERVAL_MS).unref?.();
 }

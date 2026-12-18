@@ -428,6 +428,28 @@ a.btn{text-decoration:none}
 .btn,.dock button,.side nav button,.chip,.ptabs button{position:relative;overflow:hidden}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none!important}.pcard{animation:none!important}}
 
+/* ===== 2.34.0: modulok, változásnapló, telefon ===== */
+.modgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.item.mod{display:flex;align-items:center;gap:14px;margin:0;cursor:pointer;transition:opacity .3s,filter .3s,transform .35s var(--spring)}
+.item.mod.off{opacity:.55;filter:saturate(.3)}
+.mod-ico{font-size:28px;width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:rgba(168,85,247,.16);box-shadow:inset 0 0 0 1px rgba(168,85,247,.35);flex:none}
+.item.mod.off .mod-ico{background:rgba(255,255,255,.06);box-shadow:none}
+.mod-tx{flex:1;display:grid;gap:2px;min-width:0}.mod-tx small{color:var(--dim,#a9a3c9);font-size:13px}
+.mod-tx .state{font-weight:700;color:#52c98e}.item.mod.off .state{color:#f06a78}
+.item.mod .toggle{flex:none}
+.live-badge{display:inline-block;margin:0 0 10px;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;background:linear-gradient(90deg,rgba(34,211,238,.18),rgba(168,85,247,.18));border:1px solid rgba(34,211,238,.4)}
+.hist-item .list li{flex-wrap:wrap}.hist-item .hl{font-weight:600}.hist-item .diff{margin-left:auto;font-size:14px}
+.hist-item .diff s{opacity:.55}.hist-item.undone{opacity:.6}
+.battery{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:18px}
+.battery .cell{position:relative;width:86px;height:34px;border-radius:9px;border:2px solid rgba(255,255,255,.55);padding:3px}
+.battery .cell::after{content:"";position:absolute;right:-7px;top:10px;width:4px;height:10px;border-radius:0 3px 3px 0;background:rgba(255,255,255,.55)}
+.battery .cell i{display:block;height:100%;border-radius:5px;transition:width .8s var(--spring);box-shadow:0 0 14px currentColor}
+.battery.charging .cell i{animation:charge 1.6s ease-in-out infinite}
+.battery.low .cell{animation:lowpulse 1.2s ease-in-out infinite}
+@keyframes charge{50%{filter:brightness(1.5)}}
+@keyframes lowpulse{50%{border-color:#f06a78;box-shadow:0 0 16px rgba(240,106,120,.6)}}
+@media (prefers-reduced-motion:reduce){.battery .cell i,.battery.low .cell{animation:none}}
+
 `;
 
 // Animált háttér: csillagos ég, hold, hullócsillag és egy város, ahol lassan fel-le kapcsolnak az ablakok.
@@ -687,6 +709,32 @@ const T = {
   logsIntro: ['A bot utolsó 300 naplósora. Magától frissül, amíg nyitva van.', 'The last 300 log lines. Refreshes by itself while open.'],
   all: ['Mind', 'All'], errors: ['Hibák', 'Errors'], noLogs: ['Még nincs naplósor.', 'No log lines yet.'], noErrors: ['Nincs hiba. 👌', 'No errors. 👌'],
   min: ['perc', 'min'], hour: ['óra', 'h'], day: ['nap', 'd'],
+  // --- 2.34.0: automod, értesítések, modulok, változásnapló, telefon ---
+  modulesNav: ['Modulok', 'Modules'], modulesSub: ['Funkciók be és ki, újraindítás nélkül', 'Features on and off, no restart'],
+  modIntro: ['Kapcsold ki, amire most nincs szükség. Azonnal életbe lép, újraindítás nélkül. A kikapcsolt funkció parancsaira a bot azt írja, hogy most ki van kapcsolva.', 'Turn off what you do not need right now. Takes effect instantly, no restart. Commands of a turned-off feature reply that it is off.'],
+  modOn: ['Bekapcsolva', 'On'], modOff: ['Kikapcsolva', 'Off'], modDone: ['{name}: {state}', '{name}: {state}'],
+  historyNav: ['Változásnapló', 'Change log'], historySub: ['Ki mit állított át, visszacsinálás', 'Who changed what, undo'],
+  histIntro: ['Itt látod, melyik eszközről, mikor és mit állítottak át a vezérlőpulton. A Visszacsinálás gomb visszaállítja a régi értéket.', 'See which device changed what and when on the dashboard. Undo puts the old value back.'],
+  histEmpty: ['Még nem volt módosítás.', 'No changes yet.'], histUndo: ['Visszacsinálás', 'Undo'], histUndoSure: ['Biztos? Nyomd meg újra', 'Sure? Press again'],
+  histUndone: ['Visszacsinálva', 'Undone'], histUndoOk: ['Visszacsinálva! ', 'Undone! '], histNeedRestart: ['Egy része újraindítás után él.', 'Part of it applies after a restart.'],
+  histKinds: [{ settings: 'Beállítás', module: 'Modul', undo: 'Visszacsinálás' }, { settings: 'Setting', module: 'Module', undo: 'Undo' }],
+  histVia: [{ local: 'a bot telefonján', wifi: 'Wi-Fi-n', tailscale: 'Tailscale-en', internet: 'interneten' }, { local: 'on the bot phone', wifi: 'over Wi-Fi', tailscale: 'over Tailscale', internet: 'over the internet' }],
+  yes: ['be', 'on'], no: ['ki', 'off'], empty: ['(üres)', '(empty)'], items: ['{n} elem', '{n} items'],
+  liveSaved: ['Elmentve, már él ✓', 'Saved, already live ✓'], liveBadge: ['⚡ azonnal él', '⚡ instant'],
+  amTitle: ['🧹 Automod az elmúlt 7 napban', '🧹 Automod in the last 7 days'], amLinks: ['meghívó törölve', 'invites deleted'], amWords: ['csúnya szó törölve', 'bad words deleted'], amNew: ['gyanús új fiók', 'suspicious accounts'],
+  amRecent: ['Legutóbbi esetek', 'Recent cases'], amNone: ['Még nem volt automod eset. 👌', 'No automod cases yet. 👌'],
+  amTypes: [{ link: '🔗 Meghívó', word: '🧹 Csúnya szó', newAccount: '🕵️ Új fiók' }, { link: '🔗 Invite', word: '🧹 Bad word', newAccount: '🕵️ New account' }],
+  amIntent: ['⚠️ A link- és szószűrőhöz be kell kapcsolni a MESSAGE CONTENT INTENT-et: discord.com/developers → az alkalmazásod → Bot fül → Message Content Intent. Utána nyomd meg ezt a gombot:', '⚠️ The link and word filters need MESSAGE CONTENT INTENT: discord.com/developers → your app → Bot tab → Message Content Intent. Then press this button:'],
+  amRetry: ['Újrapróbálás (újraindítás)', 'Try again (restart)'],
+  ntfySteps: ['Így kapsz értesítést a telefonodra: 1) Telepítsd az ingyenes ntfy appot (Play Áruház / App Store). 2) Az appban nyomd meg a + gombot, és írj be egy egyedi témanevet, pl. penthouse-x7k2q9 (ezt senki ne tudja kitalálni). 3) Írd be ugyanezt lent a „ntfy téma” mezőbe, kapcsold be, és ments. 4) Nyomd meg a Teszt gombot.', 'Get notifications on your phone: 1) Install the free ntfy app (Play Store / App Store). 2) In the app press + and type a unique topic name, e.g. penthouse-x7k2q9 (nobody should guess it). 3) Type the same in the "ntfy topic" field below, turn it on and save. 4) Press Test.'],
+  ntfyTest: ['🔔 Teszt értesítés', '🔔 Test notification'], ntfyOk: ['Elküldve! Nézd meg a telefonod.', 'Sent! Check your phone.'], ntfyFail: ['Nem ment ki. Elmentetted a témát? Van net?', 'Not sent. Did you save the topic? Is there internet?'],
+  ntfyRandom: ['🎲 Egyedi téma generálása', '🎲 Generate a unique topic'],
+  phoneTitle: ['📱 A bot telefonja', '📱 The bot phone'], battery: ['Akkumulátor', 'Battery'], charging: ['tölt ⚡', 'charging ⚡'], notCharging: ['nem tölt', 'not charging'],
+  batteryUnknown: ['Az akkumulátor kijelzéséhez Termuxban: pkg install termux-api, és telepítsd a Termux:API appot is.', 'To show the battery, run in Termux: pkg install termux-api, and install the Termux:API app too.'],
+  batteryLow: ['🪫 Lemerülőben! Dugd be a telefont.', '🪫 Battery low! Plug in the phone.'],
+  netTitle: ['Kapcsolat', 'Connection'], netTypes: [{ wifi: '📶 Wi-Fi', mobile: '📡 Mobilnet', unknown: '❔ Ismeretlen' }, { wifi: '📶 Wi-Fi', mobile: '📡 Mobile data', unknown: '❔ Unknown' }],
+  netDrops: ['{n} kapcsolatszakadás az elmúlt 24 órában', '{n} disconnects in the last 24 hours'], netStable: ['Stabil kapcsolat az elmúlt 24 órában ✓', 'Stable connection in the last 24 hours ✓'],
+  pingLine: ['{n} ms válaszidő', '{n} ms latency'],
   caseNames: [{ kick: 'Kirúgás', ban: 'Kitiltás', unban: 'Feloldás', mute: 'Némítás', autoMute: 'Auto némítás', unmute: 'Némítás vége', warn: 'Figyelmeztetés' },
     { kick: 'Kick', ban: 'Ban', unban: 'Unban', mute: 'Timeout', autoMute: 'Auto timeout', unmute: 'Timeout removed', warn: 'Warning' }],
 };
@@ -697,6 +745,7 @@ const SECTION_SUB = {
   general: ['Nyelv, napló, üdvözlés', 'Language, log, welcome'], channels: ['Hová posztol a bot', 'Where the bot posts'],
   tickets: ['Ticket, csapatkereső, figyelmeztetés', 'Tickets, group finder, warnings'], invites: ['Követés és jutalmak', 'Tracking and rewards'],
   security: ['Raid, spam, anti-nuke', 'Raid, spam, anti-nuke'], extras: ['Játszók és számlálók', 'Players and counters'],
+  automod: ['Linkszűrő, szavak, új fiókok, lépcső', 'Links, words, new accounts, ladder'], notify: ['ntfy push, akkumulátor', 'ntfy push, battery'],
 };
 const t = (key, vars) => { const v = T[key][LANG]; return typeof v === 'string' ? v.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m)) : v; };
 
@@ -1088,6 +1137,17 @@ function renderField(field) {
       })));
       break;
     }
+    case 'channels': {
+      const selected = new Set((value || []).map(String));
+      const list = META.guild.channels.filter((c) => !field.kind || c.kind === field.kind);
+      wrap.append(head(), h('div', { class: 'chips' }, list.map((c) => {
+        const chip = h('label', { class: 'chip' + (selected.has(c.id) ? ' on' : '') },
+          h('input', { type: 'checkbox', checked: selected.has(c.id), onchange: (e) => { if (e.target.checked) selected.add(c.id); else selected.delete(c.id); chip.classList.toggle('on', e.target.checked); set([...selected]); } }),
+          (KIND_PREFIX[c.kind] || '') + c.name);
+        return chip;
+      })));
+      break;
+    }
     case 'list':
       wrap.append(head(id), h('textarea', { id, oninput: (e) => set(e.target.value.split('\n').map((x) => x.trim()).filter(Boolean)) }, (value || []).join('\n')), h('p', { class: 'hint' }, t('listHint')));
       break;
@@ -1263,6 +1323,7 @@ function overview() {
 
   const num = (value, label, icon) => h('div', { class: 'number' }, h('i', { 'aria-hidden': 'true' }, icon), h('b', {}, value === null || value === undefined ? '–' : String(value)), h('span', {}, label));
   parts.push(lanCard(true));
+  if (st.phone) parts.push(phoneCard(st.phone));
   parts.push(h('div', { class: 'numbers' }, num(st.guild && st.guild.members, t('members'), '👥'), num(st.guild && st.guild.online, t('online'), '🟢'), num(st.guild && st.guild.boosts, t('boosts'), '💎'), num(st.version, t('version'), '🏷️')));
 
   const tk = st.tickets;
@@ -1542,16 +1603,153 @@ function logsView() {
   return h('div', {}, h('div', { class: 'actions', style: 'margin:0 0 12px' }, seg), box);
 }
 
+// ---- Automod összefoglaló (az Automod oldal tetején) ----
+function automodCard() {
+  const box = h('div', {});
+  if (META.contentBlocked) {
+    box.append(h('div', { class: 'note bad' }, h('p', {}, t('amIntent')),
+      h('div', { class: 'actions' }, h('button', { class: 'btn small', type: 'button', onclick: () => restart('/api/automod/retry', {}) }, t('amRetry')))));
+  }
+  const panel = h('div', { class: 'panel pad' }, h('h3', {}, t('amTitle')), h('p', { class: 'dim' }, '…'));
+  box.append(panel);
+  api('/api/automod').then((d) => {
+    const num = (v, label, icon) => h('div', { class: 'number' }, h('i', { 'aria-hidden': 'true' }, icon), h('b', {}, String(v)), h('span', {}, label));
+    const types = T.amTypes[LANG];
+    panel.replaceChildren(h('h3', {}, t('amTitle')),
+      h('div', { class: 'numbers', style: 'margin:10px 0 14px' }, num(d.week.link, t('amLinks'), '🔗'), num(d.week.word, t('amWords'), '🧹'), num(d.week.newAccount, t('amNew'), '🕵️')),
+      d.recent.length ? [h('h4', {}, t('amRecent')), h('ul', { class: 'list' }, d.recent.slice(0, 8).map((x) => h('li', {}, types[x.type] || x.type, x.name, h('span', { class: 'dim' }, duration(Date.now() - x.time)))))]
+        : h('p', { class: 'hint' }, t('amNone')));
+    animateIn(panel);
+  }).catch(() => { panel.replaceChildren(h('h3', {}, t('amTitle')), h('p', { class: 'hint' }, t('error'))); });
+  return box;
+}
+
+// ---- Értesítések: ntfy útmutató és teszt ----
+function notifyCard() {
+  const testBtn = h('button', { class: 'btn small', type: 'button', onclick: async () => {
+    testBtn.disabled = true;
+    try { await api('/api/notify/test', {}); toast(t('ntfyOk')); confetti(); } catch (e) { toast(t('ntfyFail'), true); }
+    testBtn.disabled = false;
+  } }, t('ntfyTest'));
+  const randomBtn = h('button', { class: 'btn ghost small', type: 'button', onclick: () => {
+    const abc = 'abcdefghjkmnpqrstuvwxyz23456789'; let code = '';
+    const bytes = new Uint8Array(10); crypto.getRandomValues(bytes); bytes.forEach((b) => { code += abc[b % abc.length]; });
+    const topic = 'penthouse-' + code;
+    setValue('notify.topic', topic);
+    const el = fieldEls.get('notify.topic'); if (el) { const inp = el.querySelector('input'); if (inp) inp.value = topic; el.classList.add('flash'); }
+  } }, t('ntfyRandom'));
+  return h('div', { class: 'note calm' }, h('p', {}, t('ntfySteps')), h('div', { class: 'actions' }, randomBtn, testBtn));
+}
+
+// ---- A bot telefonja: akkumulátor és net ----
+function phoneCard(ph) {
+  const panel = h('div', { class: 'panel pad phone' }, h('h3', {}, t('phoneTitle')));
+  if (!ph) { panel.append(h('p', { class: 'dim' }, '…')); return panel; }
+  const b = ph.battery || {};
+  if (b.known) {
+    const low = !b.charging && b.percent <= b.warnAt;
+    const color = low ? 'var(--bad, #f06a78)' : b.percent < 40 ? '#f5b947' : '#52c98e';
+    panel.append(h('div', { class: 'battery' + (b.charging ? ' charging' : '') + (low ? ' low' : '') },
+      h('div', { class: 'cell' }, h('i', { style: 'width:' + Math.max(3, b.percent) + '%;background:' + color })),
+      h('b', {}, b.percent + '%'), h('span', { class: 'dim' }, b.charging ? t('charging') : t('notCharging'), b.temperature ? ' · ' + b.temperature + '°C' : '')));
+    if (low) panel.append(h('p', { class: 'hint', style: 'color:#f06a78' }, t('batteryLow')));
+  } else panel.append(h('p', { class: 'hint' }, t('batteryUnknown')));
+  const n = ph.network || {};
+  panel.append(h('ul', { class: 'list', style: 'margin-top:10px' },
+    h('li', {}, h('span', { class: 'light' + (n.online ? ' on' : '') }), T.netTypes[LANG][n.type] || n.type, h('span', { class: 'dim' }, n.ping >= 0 ? t('pingLine', { n: n.ping }) : '')),
+    h('li', {}, n.disconnects24h ? '⚠️' : '✅', n.disconnects24h ? t('netDrops', { n: n.disconnects24h }) : t('netStable'), n.tailscale ? h('span', { class: 'dim' }, '🔒 Tailscale') : null)));
+  return panel;
+}
+
+// ---- Modulok: be/ki kapcsolók ----
+function modulesView() {
+  const grid = h('div', { class: 'modgrid' });
+  const draw = () => grid.replaceChildren(...META.modules.map((m) => {
+    const input = h('input', { type: 'checkbox', role: 'switch', checked: m.on, 'aria-label': m.name[LANG], onchange: async (e) => {
+      const on = e.target.checked; input.disabled = true;
+      try {
+        const r = await api('/api/modules', { file: m.file, on });
+        META.modules = r.modules; card.classList.toggle('off', !on);
+        state.textContent = on ? t('modOn') : t('modOff');
+        toast(t('modDone', { name: m.name[LANG], state: on ? t('modOn') : t('modOff') }));
+      } catch (err) { e.target.checked = !on; toast(t('error'), true); }
+      input.disabled = false;
+    } });
+    const state = h('small', { class: 'state' }, m.on ? t('modOn') : t('modOff'));
+    const card = h('label', { class: 'item mod' + (m.on ? '' : ' off') },
+      h('span', { class: 'mod-ico', 'aria-hidden': 'true' }, m.icon),
+      h('span', { class: 'mod-tx' }, h('b', {}, m.name[LANG]), h('small', {}, m.desc[LANG]), state),
+      h('span', { class: 'toggle' }, input));
+    return card;
+  }));
+  draw();
+  return h('div', {}, h('div', { class: 'note calm' }, t('modIntro')), grid);
+}
+
+// ---- Változásnapló ----
+function showValue(v) {
+  if (v === true) return t('yes');
+  if (v === false) return t('no');
+  if (v === null || v === undefined || v === '') return t('empty');
+  if (Array.isArray(v)) return v.length > 3 ? t('items', { n: v.length }) : v.map(showValue).join(', ') || t('empty');
+  if (typeof v === 'object') return '{…}';
+  const text = String(v);
+  if (/^\d{15,22}$/.test(text)) {
+    const c = META.guild.channels.find((x) => x.id === text); if (c) return (KIND_PREFIX[c.kind] || '') + c.name;
+    const r = META.guild.roles.find((x) => x.id === text); if (r) return '@' + r.name;
+  }
+  return text.length > 60 ? text.slice(0, 60) + '…' : text;
+}
+function historyView() {
+  const box = h('div', { class: 'hist' }, h('p', { class: 'dim' }, '…'));
+  const fmt = new Intl.DateTimeFormat(LANG ? 'en-GB' : 'hu-HU', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const load = async () => {
+    let d;
+    try { d = await api('/api/history'); } catch (e) { box.replaceChildren(h('p', { class: 'hint' }, t('error'))); return; }
+    if (!d.list.length) { box.replaceChildren(h('div', { class: 'panel empty' }, t('histEmpty'))); return; }
+    box.replaceChildren(...d.list.map((e) => {
+      let armed = null;
+      const undoBtn = e.kind === 'undo' ? null : h('button', { class: 'btn ghost small', type: 'button', disabled: Boolean(e.undoneBy), onclick: async () => {
+        if (!armed) { undoBtn.textContent = t('histUndoSure'); armed = setTimeout(() => { armed = null; undoBtn.textContent = t('histUndo'); }, 3000); return; }
+        clearTimeout(armed); undoBtn.disabled = true;
+        try {
+          const r = await api('/api/history/undo', { id: e.id });
+          toast(t('histUndoOk') + (r.needsRestart ? t('histNeedRestart') : ''));
+          if (r.needsRestart) META.savedSinceStart = true;
+          const meta = await api('/api/meta'); META = meta; VALUES = JSON.parse(JSON.stringify(meta.values)); ORIGINAL = JSON.parse(JSON.stringify(meta.values)); updateBar();
+          load();
+        } catch (err) { toast(t('error'), true); undoBtn.disabled = false; }
+      } }, e.undoneBy ? t('histUndone') : t('histUndo'));
+      return h('div', { class: 'item hist-item' + (e.undoneBy ? ' undone' : '') },
+        h('div', { class: 'head' }, h('span', {}, h('b', {}, (T.histKinds[LANG][e.kind] || e.kind)), h('span', { class: 'dim' }, ' · ' + fmt.format(e.time) + ' · ' + (e.by ? e.by.device + ', ' + (T.histVia[LANG][e.by.via] || e.by.via) : ''))), undoBtn),
+        h('ul', { class: 'list' }, e.changes.map((c) => h('li', {}, h('span', { class: 'hl' }, c.label[LANG]), h('span', { class: 'diff' }, h('s', {}, showValue(c.from)), ' → ', h('b', {}, showValue(c.to)))))));
+    }));
+    animateIn(box);
+  };
+  load();
+  return h('div', {}, h('div', { class: 'note calm' }, t('histIntro')), box);
+}
+
+function sectionView(sec) {
+  const top = [];
+  if (sec.id === 'automod') top.push(automodCard());
+  if (sec.id === 'notify') top.push(notifyCard(), phoneCard(STATS && STATS.phone));
+  if (sec.live) top.push(h('p', { class: 'live-badge' }, t('liveBadge')));
+  return h('div', {}, top, h('div', { class: 'panel' }, sec.fields.map(renderField)));
+}
+
 // ---- Navigáció ----
 function views() {
   return [
     { id: 'overview', group: 0, icon: '🌃', label: t('overview'), sub: t('overviewSub'), render: overview },
-    ...META.sections.map((sec) => ({ id: sec.id, group: 1, icon: sec.label[LANG].split(' ')[0], label: sec.label[LANG].split(' ').slice(1).join(' '), sub: ((!META.gameFeatures && NO_GAME_SUB[sec.id]) || SECTION_SUB[sec.id] || ['', ''])[LANG], render: () => h('div', { class: 'panel' }, sec.fields.map(renderField)) })),
+    ...META.sections.map((sec) => ({ id: sec.id, group: 1, icon: sec.label[LANG].split(' ')[0], label: sec.label[LANG].split(' ').slice(1).join(' '), sub: ((!META.gameFeatures && NO_GAME_SUB[sec.id]) || SECTION_SUB[sec.id] || ['', ''])[LANG], render: () => sectionView(sec) })),
     { id: 'commands', group: 2, icon: '⌨️', label: t('commands'), sub: t('commandsSub'), render: commandsView },
     { id: 'schedules', group: 2, icon: '⏰', label: t('schedules'), sub: t('schedulesSub'), render: schedulesView },
     { id: 'partners', group: 2, icon: '🤝', label: t('partnersNav'), sub: t('partnersSub'), render: partnersView },
     { id: 'announce', group: 2, icon: '📣', label: t('announce'), sub: t('announceSub'), render: announceView },
     { id: 'members', group: 2, icon: '👥', label: t('members2'), sub: t('membersSub'), render: membersView },
+    { id: 'modules', group: 2, icon: '🧩', label: t('modulesNav'), sub: t('modulesSub'), render: modulesView },
+    { id: 'history', group: 2, icon: '🕓', label: t('historyNav'), sub: t('historySub'), render: historyView },
     { id: 'logs', group: 2, icon: '📜', label: t('logs'), sub: t('logsSub'), render: logsView },
     { id: 'backup', group: 2, icon: '💾', label: t('backup'), sub: t('backupSub'), render: backupView },
   ];
@@ -1654,9 +1852,10 @@ async function saveSettings(withRestart) {
   try {
     if (withRestart) { await restart('/api/settings', { values, restart: true }); return; }
     await api('/api/settings', { values, restart: false });
-    ORIGINAL = JSON.parse(JSON.stringify(VALUES)); META.savedSinceStart = true;
+    const allLive = Object.keys(values).every((k) => (META.livePaths || []).includes(k));
+    ORIGINAL = JSON.parse(JSON.stringify(VALUES)); if (!allLive) META.savedSinceStart = true;
     fieldEls.forEach((el) => { el.classList.remove('changed'); const b = el.querySelector('.revert'); if (b) b.hidden = true; });
-    updateBar(); toast(t('saved'));
+    updateBar(); toast(allLive ? t('liveSaved') : t('saved'));
   } catch (e) {
     const fields = e.data && e.data.fields;
     toast(fields ? t('invalid') + fields.map((p) => { const f = META.sections.flatMap((x) => x.fields).find((x) => x.path === p); return f ? f.label[LANG] : p; }).join(', ') : t('error'), true);

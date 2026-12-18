@@ -24,6 +24,11 @@ const { version } = require('../../package.json');
 const { welcomeImage } = require('../welcomeImage');
 const { lanAddresses, tailscaleAddresses } = require('../lanAddress');
 const tunnel = require('../tunnel');
+const changeLog = require('../dashboard/history');
+const moduleSwitch = require('../moduleSwitch');
+const { notify } = require('../notify');
+const phone = require('./phone');
+const automod = require('./automod');
 
 // Webes vezérlőpult. Bekapcsolás: a .env fájlba (vagy a hosting panelre) írd be a DASHBOARD_PASSWORD sort.
 // Telefonon a böngészőben: http://localhost:3000  (a port a DASHBOARD_PORT-tal állítható)
@@ -240,6 +245,7 @@ async function liveStats(client) {
     history: Object.entries(history).sort(([a], [b]) => a.localeCompare(b)).slice(-30)
       .map(([date, item]) => ({ date, members: item.members, online: item.online ?? null })),
     ticketDays,
+    phone: phone.status(client),
     ...penthouseStats(guild, nameOf),
   };
 }
@@ -429,7 +435,33 @@ function visibleSections() {
   })).filter((section) => section.fields.length);
 }
 
-async function handleApi(req, res, client, path, url) {
+// Az élő szakaszok (automod, értesítések) beállításai mentés után azonnal életbe lépnek.
+const LIVE_PATHS = new Set(schema.sections.filter((section) => section.live).flatMap((section) => section.fields.map((field) => field.path)));
+function applyLive(values) {
+  for (const [dotted, value] of Object.entries(values)) {
+    if (!LIVE_PATHS.has(dotted)) continue;
+    const keys = dotted.split('.');
+    let node = settings;
+    for (const key of keys.slice(0, -1)) {
+      if (node[key] === null || typeof node[key] !== 'object') node[key] = {};
+      node = node[key];
+    }
+    node[keys.at(-1)] = value;
+  }
+}
+
+// Beállítások mentése a változásnaplóval együtt.
+function saveValues(values, by, kind = 'settings') {
+  const before = currentValues();
+  const changes = Object.entries(values)
+    .filter(([key, value]) => JSON.stringify(before[key]) !== JSON.stringify(value))
+    .map(([key, value]) => ({ path: key, from: before[key] ?? null, to: value }));
+  overrides.setValues(values);
+  applyLive(values);
+  return changeLog.record(by, kind, changes);
+}
+
+async function handleApi(req, res, client, path, url, by) {
   if (req.method === 'GET' && path === '/api/meta') {
     const guild = await guildData(client);
     return json(res, 200, {
@@ -445,6 +477,9 @@ async function handleApi(req, res, client, path, url) {
       lan: { on: lanOn(), urls: lanUrls(), port: PORT, fromEnv: Boolean(process.env.DASHBOARD_HOST?.trim()) },
       remote: remoteInfo(),
       tailscale: { on: lanOn(), name: tsName(), urls: tsUrls(), ips: tailscaleAddresses(), port: PORT },
+      livePaths: [...LIVE_PATHS],
+      modules: moduleSwitch.list(),
+      contentBlocked: automod.contentBlocked(),
       bot: { tag: client.user?.tag, ping: Math.round(client.ws?.ping ?? 0), uptime: client.uptime ?? 0 },
     });
   }
@@ -484,6 +519,28 @@ async function handleApi(req, res, client, path, url) {
     });
   }
   if (req.method === 'GET' && path === '/api/logs') return json(res, 200, { lines: logs });
+  if (req.method === 'GET' && path === '/api/history') {
+    const labelOf = new Map(schema.fields.map((field) => [field.path, field.label]));
+    const moduleNames = Object.fromEntries(moduleSwitch.list().map((item) => [`module:${item.file}`, item.name]));
+    return json(res, 200, {
+      list: changeLog.list(150).map((entry) => ({
+        ...entry,
+        changes: entry.changes.map((change) => ({ ...change, label: labelOf.get(change.path) ?? moduleNames[change.path] ?? [change.path, change.path] })),
+      })),
+    });
+  }
+  if (req.method === 'GET' && path === '/api/phone') return json(res, 200, phone.status(client));
+  if (req.method === 'GET' && path === '/api/automod') {
+    const guild = await client.guilds.fetch(config.guildId).catch(() => null);
+    const nameOf = (id) => guild?.members?.cache?.get(id)?.displayName ?? client.users?.cache?.get(id)?.username ?? id;
+    const list = automod.hits();
+    const week = Date.now() - 7 * DAY_MS;
+    return json(res, 200, {
+      week: { link: list.filter((h) => h.type === 'link' && h.time > week).length, word: list.filter((h) => h.type === 'word' && h.time > week).length, newAccount: list.filter((h) => h.type === 'newAccount' && h.time > week).length },
+      recent: list.slice(-25).reverse().map((h) => ({ ...h, name: nameOf(h.userId), text: h.type === 'word' ? '•••' : h.text })),
+      contentBlocked: automod.contentBlocked(),
+    });
+  }
   if (req.method === 'GET' && path === '/api/members') return json(res, 200, { list: await searchMembers(client, url.searchParams.get('q')?.trim().slice(0, 50)) });
   if (req.method === 'GET' && path === '/api/member') {
     const details = await memberDetails(client, url.searchParams.get('id'));
@@ -515,13 +572,56 @@ async function handleApi(req, res, client, path, url) {
       else values[key] = cleaned;
     }
     if (errors.length) return json(res, 400, { error: 'invalid', fields: errors });
-    overrides.setValues(values);
-    savedSinceStart = true;
+    saveValues(values, by);
+    // Ha minden módosítás élő szakaszban volt, nem kell újraindítás.
+    if (Object.keys(values).some((key) => !LIVE_PATHS.has(key))) savedSinceStart = true;
     json(res, 200, { ok: true, restarting: Boolean(body.restart) });
     if (body.restart) {
       console.log('Vezérlőpult: beállítások mentve, újraindítás...');
       setTimeout(() => process.exit(0), 800).unref?.();
     }
+    return undefined;
+  }
+  if (path === '/api/history/undo') {
+    const entry = changeLog.find(Number(body.id));
+    if (!entry || entry.undoneBy) return json(res, 400, { error: 'invalid' });
+    const values = {};
+    const moduleChanges = [];
+    for (const change of entry.changes) {
+      if (change.path.startsWith('module:')) moduleChanges.push(change);
+      else if (schema.byPath.has(change.path)) values[change.path] = change.from;
+    }
+    // A régi érték néha üres (null) volt: ilyenkor a settings.js alapértéke kerül vissza.
+    const restorable = Object.fromEntries(Object.entries(values).filter(([, value]) => value !== null && value !== undefined));
+    const undo = saveValues(restorable, by, 'undo') ?? changeLog.record(by, 'undo', []);
+    for (const change of moduleChanges) {
+      const file = change.path.slice('module:'.length);
+      moduleSwitch.set(file, change.from === true);
+      changeLog.record(by, 'undo', [{ path: change.path, from: change.to, to: change.from }]);
+    }
+    changeLog.markUndone(entry.id, undo?.id ?? true);
+    const needsRestart = Object.keys(restorable).some((key) => !LIVE_PATHS.has(key));
+    if (needsRestart) savedSinceStart = true;
+    return json(res, 200, { ok: true, needsRestart });
+  }
+  if (path === '/api/modules') {
+    const file = String(body.file ?? '');
+    const on = body.on === true;
+    if (!moduleSwitch.MODULES[file]) return json(res, 400, { error: 'invalid' });
+    const was = moduleSwitch.isOn(file);
+    moduleSwitch.set(file, on);
+    if (was !== on) changeLog.record(by, 'module', [{ path: `module:${file}`, from: was, to: on }]);
+    return json(res, 200, { ok: true, modules: moduleSwitch.list() });
+  }
+  if (path === '/api/notify/test') {
+    const ok = await notify('test', '🔔 Penthouse bot', 'Működik! Innen kapod az értesítéseket. / It works! Notifications will arrive here.', { tags: ['bell'], force: true });
+    return json(res, ok ? 200 : 400, { ok });
+  }
+  if (path === '/api/automod/retry') {
+    writeJson(automod.FALLBACK_FILE, { noContent: false });
+    json(res, 200, { ok: true });
+    console.log('Vezérlőpult: MESSAGE CONTENT INTENT újrapróbálása, újraindítás...');
+    setTimeout(() => process.exit(0), 800).unref?.();
     return undefined;
   }
   if (path === '/api/commands') {
@@ -612,7 +712,7 @@ function createServer(client) {
         if (path.startsWith('/api/')) return json(res, 401, { error: 'login' });
         return send(res, 200, loginPage());
       }
-      if (path.startsWith('/api/')) return await handleApi(req, res, client, path, url);
+      if (path.startsWith('/api/')) return await handleApi(req, res, client, path, url, changeLog.who(req, ip));
       if (path === '/' && req.method === 'GET') return send(res, 200, appPage());
       return send(res, 404, 'Not found', 'text/plain');
     } catch (error) {

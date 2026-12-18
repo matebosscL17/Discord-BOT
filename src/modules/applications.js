@@ -6,6 +6,7 @@ const {
   PermissionFlagsBits, SlashCommandBuilder, TextInputBuilder, TextInputStyle,
 } = require('discord.js');
 const settings = require('../../settings');
+const { notify } = require('../notify');
 const config = require('../config');
 const overrides = require('../overrides');
 const { ephemeral, sendLog } = require('../utils');
@@ -284,6 +285,7 @@ async function submitForm(interaction, [position]) {
   };
   save(data);
   await interaction.editReply(t('sent'));
+  notify('applications', '📋 Új jelentkezés', `${interaction.user.username} • ${T(position)}`, { tags: ['clipboard'], priority: 4 });
   await sendLog(interaction.guild, {
     title: T('logSent', { position: T(position) }),
     description: `<@${interaction.user.id}> → <#${channel.id}>`,

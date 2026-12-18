@@ -35,7 +35,7 @@ const tr = translator({
 });
 
 const cfg = () => settings.birthdays ?? {};
-const enabled = () => cfg().enabled !== false;
+const enabled = () => cfg().enabled !== false && require('../moduleSwitch').isOn('birthdays.js');
 const FILE = 'birthdays';
 const load = () => readJson(FILE, { users: {}, lastDay: '', celebrating: [] });
 const save = (data) => writeJson(FILE, data);

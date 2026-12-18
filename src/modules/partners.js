@@ -4,6 +4,7 @@ const {
 } = require('discord.js');
 const config = require('../config');
 const settings = require('../../settings');
+const { notify } = require('../notify');
 const { ephemeral, sendLog } = require('../utils');
 const { readJson, writeJson } = require('../store');
 const fs = require('node:fs');
@@ -251,6 +252,7 @@ async function submitRequest(interaction) {
   data.requests[id] = request;
   save(data);
   await interaction.editReply(t('sent'));
+  notify('partners', '🤝 Új partnerkérelem', `${interaction.user.username} • ${request.guildName ?? request.name ?? ''}`.trim(), { tags: ['handshake'], priority: 4 });
 }
 
 async function notifyRequester(client, request, lines) {

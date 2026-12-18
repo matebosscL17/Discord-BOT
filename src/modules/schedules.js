@@ -87,7 +87,7 @@ async function check(client) {
 }
 
 function start(client) {
-  const run = () => check(client).catch((error) => console.error('Időzített üzenetek:', error.message));
+  const run = () => !require('../moduleSwitch').isOn('schedules.js') ? null : check(client).catch((error) => console.error('Időzített üzenetek:', error.message));
   run();
   setInterval(run, CHECK_MS).unref?.();
 }

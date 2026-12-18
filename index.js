@@ -4,6 +4,8 @@ const { ActivityType, Client, Events, GatewayIntentBits, MessageFlags, Partials 
 const config = require('./src/config');
 const settings = require('./settings');
 const { errorMessage } = require('./src/utils');
+const moduleSwitch = require('./src/moduleSwitch');
+const { notify } = require('./src/notify');
 
 // Minden .js fájl a src/modules mappából automatikusan betöltődik.
 // Ha egy modul hibás, a többi akkor is elindul.
@@ -21,10 +23,12 @@ for (const file of fs.readdirSync(modulesDir).filter((name) => name.endsWith('.j
 }
 
 const handlers = new Map();
+const handlerOwner = new Map(); // kezelő → modul fájl (a modul kapcsolókhoz)
 for (const { file, handlers: moduleHandlers = {} } of modules) {
   for (const [key, handler] of Object.entries(moduleHandlers)) {
     if (handlers.has(key)) console.warn(`Ütközés: a(z) "${key}" kétszer szerepel (${file}).`);
     handlers.set(key, handler);
+    handlerOwner.set(handler, file);
   }
 }
 const commandGroups = modules.map((module) => ({
@@ -78,6 +82,13 @@ client.on(Events.InteractionCreate, async (interaction) => {
   if (!id || !interaction.inGuild()) return;
   const match = resolveHandler(id);
   if (!match) return;
+  // A vezérlőpulton kikapcsolt modul nem válaszol érdemben.
+  const owner = handlerOwner.get(match.handler);
+  if (owner && !moduleSwitch.isOn(owner)) {
+    const hu = !String(interaction.locale ?? '').startsWith('en');
+    await interaction.reply({ content: hu ? '⏸️ Ez a funkció most ki van kapcsolva.' : '⏸️ This feature is turned off right now.', flags: MessageFlags.Ephemeral }).catch(() => {});
+    return;
+  }
 
   try {
     await match.handler(interaction, match.args, context);
@@ -96,17 +107,31 @@ client.on(Events.InteractionCreate, async (interaction) => {
   }
 });
 
-for (const { events = {} } of modules) {
+for (const { file, events = {} } of modules) {
   for (const [event, listener] of Object.entries(events)) {
-    client.on(event, (...args) => Promise.resolve(listener(...args)).catch(console.error));
+    // Az indulás (ready) mindig lefut, a többi esemény csak bekapcsolt modulnál.
+    client.on(event, (...args) => {
+      if (event !== Events.ClientReady && !moduleSwitch.isOn(file)) return;
+      Promise.resolve(listener(...args)).catch(console.error);
+    });
   }
 }
 
 client.on(Events.Error, console.error);
 process.on('unhandledRejection', console.error);
 
+// Push értesítés, ha a bot elindul, leáll vagy elveszti a kapcsolatot.
+client.once(Events.ClientReady, () => notify('bot', '✅ Penthouse bot', 'A bot elindult és fut. / The bot is running.', { tags: ['white_check_mark'], priority: 2 }));
+client.on(Events.ShardDisconnect, () => notify('bot', '⚠️ Penthouse bot', 'A bot elvesztette a kapcsolatot a Discorddal. / The bot lost its Discord connection.', { tags: ['warning'], priority: 4 }));
+process.on('uncaughtException', async (error) => {
+  console.error('Váratlan hiba, a bot leáll:', error);
+  await notify('bot', '🛑 Penthouse bot leállt', `Váratlan hiba / Crash: ${error?.message ?? error}`, { tags: ['rotating_light'], priority: 5 });
+  process.exit(1);
+});
+
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.once(signal, async () => {
+    await notify('bot', '⏹️ Penthouse bot', 'A bot leállt vagy újraindul. / The bot stopped or is restarting.', { tags: ['stop_button'], priority: 3 });
     await client.destroy();
     process.exit(0);
   });
@@ -117,6 +142,16 @@ client.login(config.token).catch((error) => {
     console.error('Be kell kapcsolni egy intentet a Discord fejlesztői oldalán, a Bot fülön: '
       + 'SERVER MEMBERS INTENT (védelem, meghívások, üdvözlés), PRESENCE INTENT (Most játszik panel) '
       + 'vagy MESSAGE CONTENT INTENT (ticket mentéshez).');
+    // Ha az automod kérte a MESSAGE CONTENT INTENT-et, a bot újraindul nélküle (a vezérlőpult jelzi, mit kell bekapcsolni).
+    const automod = modules.find((module) => module.file === 'automod.js');
+    const { writeJson } = require('./src/store');
+    if (automod && intents.has(GatewayIntentBits.MessageContent) && !automod.contentBlocked()) {
+      writeJson(automod.FALLBACK_FILE, { noContent: true, time: Date.now() });
+      console.error('A MESSAGE CONTENT INTENT nincs bekapcsolva, ezért a link- és szószűrő nélkül indulok újra. '
+        + 'Kapcsold be a fejlesztői oldal Bot fülén, majd a vezérlőpulton az Automod oldalon nyomd meg az "Újrapróbálás" gombot.');
+      setTimeout(() => process.exit(1), 500);
+      return;
+    }
     // Ha be van kapcsolva a vezérlőpult, az tovább fut, így ott ki lehet kapcsolni a funkciót.
     const dashboard = modules.find((module) => module.file === 'dashboard.js');
     if (dashboard?.rescue?.(client, 'intents')) return;

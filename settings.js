@@ -186,9 +186,70 @@ module.exports = {
   // A lenti szövegeket (kategóriák, kérdések, üdvözlés) ehhez igazítva írd át, ha 'en'-re váltasz.
   language: 'hu',
 
-  // Ennyi figyelmeztetés után a bot automatikusan némít (minden 3., 6., 9. ... figyelmeztetésnél).
-  // Kikapcsolás: warnAutoMute: null,
+  // Régi beállítás (a warnLadder felülírja). Ennyi figyelmeztetés után a bot automatikusan némít.
   warnAutoMute: { count: 3, minutes: 60 },
+
+  // ===== Figyelmeztetés-lépcső =====
+  // muteAt: minden ennyiedik figyelmeztetésnél némítás (muteMinutes percre). kickAt: ennyinél kirúgás.
+  // banAt: ennyinél kitiltás. 0 = az a lépcsőfok ki van kapcsolva.
+  warnLadder: { enabled: true, muteAt: 3, muteMinutes: 60, kickAt: 5, banAt: 0 },
+
+  // ===== Automod =====
+  // Ehhez a Discord fejlesztői oldalán (Bot fül) kapcsold be a MESSAGE CONTENT INTENT-et.
+  // A tulajokra, a megbízható listára és az üzenetkezelő joggal rendelkezőkre nem vonatkozik.
+  automod: {
+    links: {
+      enabled: true,
+      // Itt szabad idegen meghívót küldeni (a partner csatornák mindig engedélyezettek)
+      allowedChannelIds: [],
+      // A saját szerver meghívója mindenhol mehet
+      allowOwnInvites: true,
+      // Kapjon-e figyelmeztetést is (a figyelmeztetés-lépcső szerint)
+      warn: false,
+    },
+    words: {
+      enabled: true,
+      // Kapjon-e figyelmeztetést is
+      warn: true,
+      // Ékezet és kis-nagybetű nem számít, a k4rv4 és kuuurva írásmódot is felismeri.
+      // 3 betűig csak egész szóként, 4 betűnél szó elejeként, 5-től bárhol a szóban számít.
+      list: [
+        'kurva', 'geci', 'fasz', 'buzi', 'picsa', 'pina', 'basz', 'kibasz', 'elbasz', 'bazdmeg', 'kocsog', 'csicska', 'anyadat', 'anyadba', 'nyomorek',
+        'nigger', 'nigga', 'faggot', 'retard', 'whore', 'cunt', 'kys',
+      ],
+    },
+    newAccounts: {
+      // Gyanús új fiók: ennél fiatalabb fiók belépésekor jelez
+      enabled: true,
+      days: 1,
+      // 'alert' = csak jelez, 'timeout' = némítja is, amíg át nem nézed
+      action: 'alert',
+      timeoutHours: 24,
+      // Ide küldi a jelzést gombokkal (Rendben / Kirúgás / Kitiltás). Üres = a napló csatornába.
+      channelId: '',
+    },
+  },
+
+  // ===== Push értesítés a telefonra (ntfy app) =====
+  // Telepítsd az ntfy appot, iratkozz fel egy egyedi témára (pl. penthouse-x7k2q9), és írd be ide.
+  notify: {
+    enabled: false,
+    topic: '',
+    tickets: true,
+    partners: true,
+    applications: true,
+    bot: true,
+    battery: true,
+    automod: true,
+    shop: true,
+  },
+
+  // ===== Akkumulátor figyelő =====
+  // Ennyi százalék alatt szól (privátban és push értesítésben), ha a telefon nem tölt.
+  battery: { warnAt: 15, alert: true },
+
+  // A vezérlőpulton kikapcsolt modulok (a Modulok oldalon kapcsolható).
+  disabledModules: [],
 
   // A bot neve alatt megjelenő szöveg: "Nézi: ..."
   status: 'a szervert',

@@ -1,5 +1,6 @@
 // A vezérlőpulton állítható beállítások. Minden mező: path (a settings.js-beli útvonal), type, label [hu, en].
-// Típusok: text, textarea, number, bool, select, channel, role, roles, list, rewards, counters
+// Típusok: text, textarea, number, bool, select, channel, channels, role, roles, list, rewards, counters
+// live: true = a szakasz beállításai mentés után azonnal, újraindítás nélkül életbe lépnek.
 const sections = [
   {
     id: 'general',
@@ -84,8 +85,6 @@ const sections = [
       { path: 'ticketInactivity.closeHours', type: 'number', min: 1, max: 720, label: ['Lezárás az emlékeztető után ennyi órával', 'Close this many hours after the reminder'] },
       { path: 'lfgExpiryHours', type: 'number', min: 1, max: 48, label: ['Csapatkereső kártya lejárata (óra)', 'Group finder card expiry (hours)'] },
       { path: 'lfgMaxReserves', type: 'number', min: 0, max: 20, label: ['Tartalékok száma kártyánként', 'Reserves per card'] },
-      { path: 'warnAutoMute.count', type: 'number', min: 1, max: 50, label: ['Automatikus némítás ennyi figyelmeztetés után', 'Automatic timeout after this many warnings'] },
-      { path: 'warnAutoMute.minutes', type: 'number', min: 1, max: 40320, label: ['Automatikus némítás hossza (perc)', 'Automatic timeout length (minutes)'] },
     ],
   },
   {
@@ -98,6 +97,47 @@ const sections = [
     ],
   },
   {
+    id: 'automod',
+    label: ['🧹 Automod és figyelmeztetés', '🧹 Automod and warnings'],
+    live: true,
+    fields: [
+      { path: 'automod.links.enabled', type: 'bool', label: ['Linkszűrő: idegen Discord meghívók törlése', 'Link filter: delete invites to other servers'] },
+      { path: 'automod.links.allowOwnInvites', type: 'bool', label: ['A saját szerver meghívója mindenhol mehet', 'Our own server invite is allowed everywhere'] },
+      { path: 'automod.links.allowedChannelIds', type: 'channels', kind: 'text', label: ['Itt szabad idegen meghívót küldeni (a partner csatornák mindig)', 'Invites allowed here (partner channels always)'] },
+      { path: 'automod.links.warn', type: 'bool', label: ['Meghívóért figyelmeztetés is jár', 'Also warn for an invite'] },
+      { path: 'automod.words.enabled', type: 'bool', label: ['Csúnya szó szűrő', 'Bad word filter'] },
+      { path: 'automod.words.warn', type: 'bool', label: ['Csúnya szóért figyelmeztetés is jár', 'Also warn for a bad word'] },
+      { path: 'automod.words.list', type: 'list', label: ['Tiltott szavak (magyar és angol, ékezet nem számít)', 'Banned words (Hungarian and English, accents ignored)'] },
+      { path: 'automod.newAccounts.enabled', type: 'bool', label: ['Gyanús új fiók jelzése', 'Flag suspicious new accounts'] },
+      { path: 'automod.newAccounts.days', type: 'number', min: 1, max: 90, label: ['Ennél fiatalabb fiók gyanús (nap)', 'Accounts younger than this are suspicious (days)'] },
+      { path: 'automod.newAccounts.action', type: 'select', options: [['alert', 'Csak jelzés / Alert only'], ['timeout', 'Némítás, amíg át nem nézed / Timeout until reviewed']], label: ['Mit csináljon a bot', 'What the bot does'] },
+      { path: 'automod.newAccounts.timeoutHours', type: 'number', min: 1, max: 672, label: ['Némítás hossza (óra)', 'Timeout length (hours)'] },
+      { path: 'automod.newAccounts.channelId', type: 'channel', kind: 'text', label: ['Ide jön a jelzés gombokkal (üres = napló)', 'Alerts with buttons go here (empty = log)'] },
+      { path: 'warnLadder.enabled', type: 'bool', label: ['Figyelmeztetés-lépcső bekapcsolva', 'Warning ladder on'] },
+      { path: 'warnLadder.muteAt', type: 'number', min: 0, max: 50, label: ['Némítás minden ennyiedik figyelmeztetésnél (0 = ki)', 'Timeout at every Nth warning (0 = off)'] },
+      { path: 'warnLadder.muteMinutes', type: 'number', min: 1, max: 40320, label: ['Némítás hossza (perc)', 'Timeout length (minutes)'] },
+      { path: 'warnLadder.kickAt', type: 'number', min: 0, max: 50, label: ['Kirúgás ennyi figyelmeztetésnél (0 = ki)', 'Kick at this many warnings (0 = off)'] },
+      { path: 'warnLadder.banAt', type: 'number', min: 0, max: 50, label: ['Kitiltás ennyi figyelmeztetésnél (0 = ki)', 'Ban at this many warnings (0 = off)'] },
+    ],
+  },
+  {
+    id: 'notify',
+    label: ['🔔 Értesítések és telefon', '🔔 Notifications and phone'],
+    live: true,
+    fields: [
+      { path: 'notify.enabled', type: 'bool', label: ['Push értesítés a telefonra (ntfy app)', 'Push notifications to your phone (ntfy app)'] },
+      { path: 'notify.topic', type: 'text', max: 64, label: ['ntfy téma (egyedi név, pl. penthouse-x7k2q9)', 'ntfy topic (unique name, e.g. penthouse-x7k2q9)'] },
+      { path: 'notify.tickets', type: 'bool', label: ['Új ticket', 'New ticket'] },
+      { path: 'notify.partners', type: 'bool', label: ['Új partnerkérelem', 'New partner request'] },
+      { path: 'notify.applications', type: 'bool', label: ['Új jelentkezés (admin / moderátor lap)', 'New application (admin / moderator form)'] },
+      { path: 'notify.shop', type: 'bool', label: ['Shop: új rendelés, vouch', 'Shop: new order, vouch'] },
+      { path: 'notify.automod', type: 'bool', label: ['Gyanús új fiók', 'Suspicious new account'] },
+      { path: 'notify.bot', type: 'bool', label: ['A bot elindult, leállt vagy elvesztette a kapcsolatot', 'The bot started, stopped or lost connection'] },
+      { path: 'notify.battery', type: 'bool', label: ['Lemerülőben a telefon', 'Phone battery low'] },
+      { path: 'battery.warnAt', type: 'number', min: 1, max: 90, label: ['Akkumulátor figyelmeztetés ennyi % alatt', 'Battery warning below this %'] },
+    ],
+  },
+  {
     id: 'security',
     label: ['🛡️ Védelem', '🛡️ Protection'],
     fields: [
@@ -107,7 +147,7 @@ const sections = [
       { path: 'security.nuke.trustedRoles', type: 'roles', label: ['Megbízható rangok (és ami fölöttük van)', 'Trusted roles (and everything above)'] },
       { path: 'security.nuke.punishment', type: 'select', options: [['strip', 'Rangok elvétele / Remove roles'], ['kick', 'Kirúgás / Kick'], ['ban', 'Kitiltás / Ban']], label: ['Büntetés', 'Punishment'] },
       { path: 'security.nuke.blockBots', type: 'bool', label: ['Idegen botok kirúgása', 'Kick unapproved bots'] },
-      { path: 'security.whitelist', type: 'list', label: ['Megbízható tagok, botok vagy rangok azonosítói', 'Trusted member, bot or role IDs'] },
+      { path: 'security.whitelist', type: 'list', maxItems: 50, label: ['Megbízható tagok, botok vagy rangok azonosítói', 'Trusted member, bot or role IDs'] },
       { path: 'security.raid.enabled', type: 'bool', label: ['Raidvédelem bekapcsolva', 'Raid protection on'] },
       { path: 'security.raid.joinThreshold', type: 'number', min: 2, max: 100, label: ['Raid: ennyi belépés…', 'Raid: this many joins…'] },
       { path: 'security.raid.joinWindowSeconds', type: 'number', min: 1, max: 300, label: ['…ennyi másodpercen belül', '…within this many seconds'] },
@@ -161,7 +201,9 @@ function validate(field, value) {
       return Array.isArray(value) && value.every((item) => typeof item === 'string' && item.trim() && item.length <= 100)
         ? value.map((item) => item.trim()).slice(0, 25) : null;
     case 'list':
-      return Array.isArray(value) ? value.map((item) => clean(item, 100).trim()).filter(Boolean).slice(0, 50) : null;
+      return Array.isArray(value) ? value.map((item) => clean(item, 100).trim()).filter(Boolean).slice(0, field.maxItems ?? 300) : null;
+    case 'channels':
+      return Array.isArray(value) && value.every((item) => SNOWFLAKE.test(String(item))) ? value.map(String).slice(0, 50) : null;
     case 'rewards':
       if (!Array.isArray(value)) return null;
       return value.filter((item) => SNOWFLAKE.test(String(item?.roleId)) && Number(item?.count) > 0)

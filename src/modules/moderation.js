@@ -36,6 +36,9 @@ const tr = translator({
     badId: 'Ez nem érvényes felhasználó-azonosító.',
     warned: '⚠️ **{name}** figyelmeztetve (eset #{id}). Ez a(z) {count}. figyelmeztetése.',
     autoMuted: '🔇 Elérte a(z) {count} figyelmeztetést, ezért a bot {minutes} percre némította.',
+    autoKicked: '👢 Elérte a(z) {count} figyelmeztetést, ezért a bot kirúgta.',
+    autoBanned: '🔨 Elérte a(z) {count} figyelmeztetést, ezért a bot kitiltotta.',
+    ladderReason: 'Figyelmeztetés-lépcső: {count} figyelmeztetés',
     noWarnings: '**{name}** még nem kapott figyelmeztetést.',
     warningsTitle: '⚠️ {name} figyelmeztetései ({count})',
     warningsMore: 'A legutóbbi 10 látszik.',
@@ -79,6 +82,9 @@ const tr = translator({
     badId: 'This is not a valid user ID.',
     warned: '⚠️ **{name}** was warned (case #{id}). This is their warning #{count}.',
     autoMuted: '🔇 They reached {count} warnings, so the bot timed them out for {minutes} minutes.',
+    autoKicked: '👢 They reached {count} warnings, so the bot kicked them.',
+    autoBanned: '🔨 They reached {count} warnings, so the bot banned them.',
+    ladderReason: 'Warning ladder: {count} warnings',
     noWarnings: '**{name}** has no warnings yet.',
     warningsTitle: "⚠️ {name}'s warnings ({count})",
     warningsMore: 'Showing the latest 10.',
@@ -267,6 +273,45 @@ async function untimeout(interaction) {
   await logCase(interaction.guild, record, target.user);
 }
 
+// A figyelmeztetés-lépcső beállításai. A régi warnAutoMute beállítást is érti.
+function ladder() {
+  const cfg = settings.warnLadder;
+  if (cfg) return cfg.enabled === false ? {} : cfg;
+  const old = settings.warnAutoMute ?? {};
+  return { muteAt: old.count, muteMinutes: old.minutes };
+}
+
+// Figyelmeztetés kiosztása (a /figyelmeztet parancs és az automod is ezt használja).
+// Visszaadja az esetet, a darabszámot, és hogy a lépcső mit csinált (mute / kick / ban).
+async function applyWarning(guild, target, modId, reason) {
+  const record = addCase({ type: 'warn', userId: target.id, modId, reason });
+  const count = activeWarnings(target.id).length;
+  await notify(target, 'dmTitleWarn', guild, record, tr.server('dmWarnCount', { count }));
+  await logCase(guild, record, target.user);
+
+  const { muteAt, muteMinutes, kickAt, banAt } = ladder();
+  const why = tr.server('ladderReason', { count });
+  let step = null;
+  if (banAt && count >= banAt && target.bannable) {
+    const r = addCase({ type: 'ban', userId: target.id, modId: null, reason: why });
+    await notify(target, 'dmTitleBan', guild, r);
+    await target.ban({ reason: `#${r.id} ${why}` }).then(() => { step = { type: 'ban' }; }).catch(() => {});
+    await logCase(guild, r, target.user);
+  } else if (kickAt && count >= kickAt && target.kickable) {
+    const r = addCase({ type: 'kick', userId: target.id, modId: null, reason: why });
+    await notify(target, 'dmTitleKick', guild, r);
+    await target.kick(`#${r.id} ${why}`).then(() => { step = { type: 'kick' }; }).catch(() => {});
+    await logCase(guild, r, target.user);
+  } else if (muteAt && muteMinutes && count >= muteAt && count % muteAt === 0 && target.moderatable) {
+    const minutes = Math.min(MAX_TIMEOUT_MINUTES, muteMinutes);
+    const r = addCase({ type: 'autoMute', userId: target.id, modId: null, reason: why, minutes });
+    await target.timeout(minutes * 60000, `#${r.id} ${why}`).then(() => { step = { type: 'mute', minutes }; }).catch(() => {});
+    await notify(target, 'dmTitleMute', guild, r);
+    await logCase(guild, r, target.user);
+  }
+  return { record, count, step };
+}
+
 async function warn(interaction) {
   const t = tr.user(interaction);
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
@@ -275,25 +320,11 @@ async function warn(interaction) {
   const problem = blockReason(interaction, target, true);
   if (problem) return void (await interaction.editReply(t(problem)));
 
-  const record = addCase({
-    type: 'warn', userId: target.id, modId: interaction.user.id, reason: interaction.options.getString('reason', true),
-  });
-  const count = activeWarnings(target.id).length;
-  await notify(target, 'dmTitleWarn', interaction.guild, record, tr.server('dmWarnCount', { count }));
+  const { record, count, step } = await applyWarning(interaction.guild, target, interaction.user.id, interaction.options.getString('reason', true));
   const lines = [t('warned', { name: target.user.username, id: record.id, count })];
-  await logCase(interaction.guild, record, target.user);
-
-  // Ha eléri a beállított számot, a bot automatikusan némítja.
-  const { count: limit, minutes } = settings.warnAutoMute ?? {};
-  if (limit && minutes && count >= limit && count % limit === 0 && target.moderatable) {
-    const muteRecord = addCase({
-      type: 'autoMute', userId: target.id, modId: null, reason: tr.server('dmWarnCount', { count }), minutes,
-    });
-    await target.timeout(minutes * 60000, `#${muteRecord.id} ${muteRecord.reason}`);
-    await notify(target, 'dmTitleMute', interaction.guild, muteRecord);
-    await logCase(interaction.guild, muteRecord, target.user);
-    lines.push(t('autoMuted', { count, minutes }));
-  }
+  if (step?.type === 'mute') lines.push(t('autoMuted', { count, minutes: step.minutes }));
+  if (step?.type === 'kick') lines.push(t('autoKicked', { count }));
+  if (step?.type === 'ban') lines.push(t('autoBanned', { count }));
   await interaction.editReply(lines.join('\n'));
 }
 
@@ -413,4 +444,6 @@ module.exports = {
   handlers: {
     kick, ban, unban, mute: timeout, unmute: untimeout, warn, warnings, clearwarns: clearWarns, purge,
   },
+  applyWarning,
+  activeWarnings,
 };

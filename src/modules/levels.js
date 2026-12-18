@@ -43,7 +43,7 @@ const tr = translator({
 });
 
 const cfg = () => settings.levels ?? {};
-const enabled = () => cfg().enabled !== false;
+const enabled = () => cfg().enabled !== false && require('../moduleSwitch').isOn('levels.js');
 const FILE = 'levels';
 let cache = null;
 let dirty = false;

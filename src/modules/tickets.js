@@ -5,6 +5,7 @@ const {
 } = require('discord.js');
 const config = require('../config');
 const settings = require('../../settings');
+const { notify } = require('../notify');
 const { ephemeral, sendLog } = require('../utils');
 const { buildTranscript } = require('../ticketTranscript');
 const { nextTicketNumber, record, summarize } = require('../ticketStats');
@@ -346,6 +347,7 @@ async function createTicket(interaction, [categoryId]) {
     record({
       type: 'open', ticket: number, category: category.id, userId: user.id,
     });
+    notify('tickets', `🎫 Új ticket #${pad(number)}`, `${user.username} • ${categoryLabel(category)}`, { tags: ['ticket'], priority: 4 });
     await sendLog(guild, {
       title: tr.server('logNew', { ticket: `#${pad(number)}` }),
       description: tr.server('logNewBody', { user: user.id, type: categoryLabel(category), channel: channel.id }),
