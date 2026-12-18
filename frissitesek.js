@@ -5,6 +5,21 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.36.1',
+    cim: 'Szivárvány téma a vezérlőpulton',
+    privatValtozasok: [
+      '+ Új 🌈 Szivárvány téma a vezérlőpulton (menü alja): folyamatosan körbefutó színek a gombokon, kereteken, számokon és a háttérben',
+      '- Javítva: a profilkép körüli forgó neon keret újra rendesen működik',
+    ],
+    en: {
+      cim: 'Rainbow theme on the dashboard',
+      privatValtozasok: [
+        '+ New 🌈 Rainbow theme on the dashboard (bottom of the menu): colours flowing around buttons, borders, numbers and the background',
+        '- Fixed: the spinning neon ring around the avatar works again',
+      ],
+    },
+  },
+  {
     verzio: '2.36.0',
     cim: 'Rangmenük, szebb bejelentések, naptár, témák',
     valtozasok: [

@@ -506,6 +506,29 @@ html[data-theme=light] .lan-block+.lan-block{border-top-color:rgba(30,20,60,.1)}
 html[data-theme=red] .page-head h2 .tx{background:linear-gradient(90deg,#fff,#fecaca,#fb923c,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text}
 html[data-theme=red] .panel,html[data-theme=red] .number,html[data-theme=red] .item,html[data-theme=red] .pcard,html[data-theme=red] .lan,html[data-theme=red] .note{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03)),rgba(40,8,10,.45)}
 
+/* Szivárvány téma: folyamatosan körbefutó színek mindenhol */
+html[data-theme=rainbow]{--rb:linear-gradient(90deg,#ff3b3b,#ff9f1a,#ffe14d,#3ddc84,#22d3ee,#4f7dff,#a855f7,#ff4fd8,#ff3b3b);--grad:var(--rb);--grad-text:var(--rb);--window:#ff4fd8;--neon:#22d3ee}
+@property --rbh{syntax:'<angle>';inherits:true;initial-value:0deg}
+html[data-theme=rainbow]{animation:rbHue 12s linear infinite}
+@keyframes rbHue{to{--rbh:360deg}}
+@keyframes rbFlow{to{background-position:200% 50%}}
+html[data-theme=rainbow] canvas.bg,html[data-theme=rainbow] .aurora,html[data-theme=rainbow] .progress{filter:hue-rotate(var(--rbh)) saturate(1.4)}
+html[data-theme=rainbow] .aurora i{opacity:.7}
+html[data-theme=rainbow] .btn:not(.ghost):not(.danger),html[data-theme=rainbow] .seg button.on,html[data-theme=rainbow] .ptabs button.on,html[data-theme=rainbow] .days label.on,html[data-theme=rainbow] .cd.on,html[data-theme=rainbow] .onum,html[data-theme=rainbow] .side nav button.on .ico,html[data-theme=rainbow] .toggle input:checked,html[data-theme=rainbow] .wbar i,html[data-theme=rainbow] .battery .cell i,html[data-theme=rainbow] .live-badge{background:var(--rb)!important;background-size:200% 100%!important;animation:rbFlow 3s linear infinite!important;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+html[data-theme=rainbow] .number b,html[data-theme=rainbow] .skyline h1,html[data-theme=rainbow] .page-head h2 .tx,html[data-theme=rainbow] .vbig>b{background:var(--rb)!important;background-size:200% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;animation:rbFlow 4s linear infinite!important;filter:drop-shadow(0 0 14px rgba(255,255,255,.25))}
+html[data-theme=rainbow] .panel,html[data-theme=rainbow] .number,html[data-theme=rainbow] .item,html[data-theme=rainbow] .pcard,html[data-theme=rainbow] .lan,html[data-theme=rainbow] .note{border:1.5px solid transparent;background:linear-gradient(180deg,rgba(24,18,40,.82),rgba(14,12,26,.86)) padding-box,conic-gradient(from var(--rbh),#ff3b3b,#ff9f1a,#ffe14d,#3ddc84,#22d3ee,#4f7dff,#a855f7,#ff4fd8,#ff3b3b) border-box}
+html[data-theme=rainbow] .panel:hover,html[data-theme=rainbow] .pcard:hover,html[data-theme=rainbow] .item:hover{box-shadow:0 0 28px hsl(calc(var(--rbh) + 0deg) 90% 60% / .45),0 20px 44px rgba(0,0,0,.45)}
+html[data-theme=rainbow] .avatar,html[data-theme=rainbow] .dock,html[data-theme=rainbow] .top{box-shadow:0 0 0 2px hsl(var(--rbh) 95% 62%),0 0 26px hsl(var(--rbh) 95% 60% / .55)}
+html[data-theme=rainbow] .dock button.on{background:var(--rb)!important;background-size:200% 100%!important;animation:rbFlow 3s linear infinite!important}
+html[data-theme=rainbow] .side nav button.on,html[data-theme=rainbow] .chip.on,html[data-theme=rainbow] .th.on{background:linear-gradient(90deg,hsl(var(--rbh) 90% 55% / .35),hsl(calc(var(--rbh) + 120deg) 90% 55% / .15));border-color:hsl(var(--rbh) 90% 62%)}
+html[data-theme=rainbow] .light.on,html[data-theme=rainbow] .status .light{background:hsl(var(--rbh) 95% 60%)!important;box-shadow:0 0 12px hsl(var(--rbh) 95% 60%)}
+html[data-theme=rainbow] .field.changed::before{background:var(--rb)}
+html[data-theme=rainbow] .emore>summary,html[data-theme=rainbow] .pcard summary{color:hsl(var(--rbh) 95% 75%)}
+html[data-theme=rainbow] .osteps span.now{background:linear-gradient(180deg,hsl(var(--rbh) 90% 55% / .45),hsl(calc(var(--rbh) + 90deg) 90% 55% / .2));box-shadow:0 0 0 1px hsl(var(--rbh) 90% 62%),0 8px 22px hsl(var(--rbh) 90% 50% / .45)}
+.th-rainbow i{background:conic-gradient(#ff3b3b,#ff9f1a,#ffe14d,#3ddc84,#22d3ee,#4f7dff,#a855f7,#ff4fd8,#ff3b3b);color:#ff4fd8;animation:rbSpin 3s linear infinite}
+@keyframes rbSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){html[data-theme=rainbow],html[data-theme=rainbow] *,.th-rainbow i{animation:none!important}}
+
 /* ===== 2.35.0: shop ===== */
 .stabs button{padding:9px 4px}.stabs .tl{font-size:13px}
 @media (max-width:560px){.stabs .tl{display:none}.stabs button span[aria-hidden]{font-size:18px}}
@@ -711,7 +734,7 @@ const SCRIPT = String.raw`
 'use strict';
 let LANG = (navigator.language || '').toLowerCase().startsWith('hu') ? 0 : 1;
 let THEME = 'neon';
-try { const th = localStorage.getItem('theme'); if (['neon', 'red', 'light'].includes(th)) THEME = th; } catch (e) { /* nincs tárhely */ }
+try { const th = localStorage.getItem('theme'); if (['neon', 'red', 'light', 'rainbow'].includes(th)) THEME = th; } catch (e) { /* nincs tárhely */ }
 document.documentElement.dataset.theme = THEME;
 try { const saved = localStorage.getItem('lang'); if (saved === 'hu') LANG = 0; if (saved === 'en') LANG = 1; } catch (e) { /* nincs tárhely */ }
 
@@ -896,7 +919,7 @@ const T = {
   tlApp: [{ pending: '📋 Jelentkezése elbírálásra vár', tgf: '🎤 TGF folyamatban', rejected: '❌ Legutóbbi jelentkezése elutasítva' }, { pending: '📋 Application waiting for review', tgf: '🎤 TGF in progress', rejected: '❌ Last application rejected' }],
   tlBirthday: ['🎂 Születésnap', '🎂 Birthday'], tlAfk: ['💤 Most AFK', '💤 AFK now'], tlEmpty: ['Még nincs róla esemény.', 'No events yet.'], tlEvents: ['Idővonal', 'Timeline'],
   tlKinds: [{ ticket: '🎫 Ticket', order: '🛍️ Rendelés', 'automod-link': '🔗 Meghívó törölve', 'automod-word': '🧹 Csúnya szó', 'automod-newAccount': '🕵️ Gyanús új fiók' }, { ticket: '🎫 Ticket', order: '🛍️ Order', 'automod-link': '🔗 Invite deleted', 'automod-word': '🧹 Bad word', 'automod-newAccount': '🕵️ Suspicious account' }],
-  theme: ['Téma', 'Theme'], themes: [{ neon: '💜 Lila neon', red: '❤️ Penthouse piros', light: '🤍 Fehér' }, { neon: '💜 Purple neon', red: '❤️ Penthouse red', light: '🤍 White' }],
+  theme: ['Téma', 'Theme'], themes: [{ neon: '💜 Lila neon', red: '❤️ Penthouse piros', light: '🤍 Fehér', rainbow: '🌈 Szivárvány' }, { neon: '💜 Purple neon', red: '❤️ Penthouse red', light: '🤍 White', rainbow: '🌈 Rainbow' }],
   statusPage: ['🌐 Nyilvános állapotoldal', '🌐 Public status page'], statusHint: ['Ezt bárki megnyithatja jelszó nélkül: látszik, hogy fut-e a bot, és hány tag van. A claude.ai-n lévő weboldal biztonsági okból nem tud élő adatot betölteni, ezért ez a bot saját oldala.', 'Anyone can open this without a password: it shows if the bot runs and the member count. The website on claude.ai cannot load live data for security reasons, so this is the bot\'s own page.'],
   caseNames: [{ kick: 'Kirúgás', ban: 'Kitiltás', unban: 'Feloldás', mute: 'Némítás', autoMute: 'Auto némítás', unmute: 'Némítás vége', warn: 'Figyelmeztetés' },
     { kick: 'Kick', ban: 'Ban', unban: 'Unban', mute: 'Timeout', autoMute: 'Auto timeout', unmute: 'Timeout removed', warn: 'Warning' }],
