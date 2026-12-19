@@ -32,6 +32,7 @@ const automod = require('./automod');
 const shop = require('./shop');
 const embedMessage = require('../embedMessage');
 const roleMenus = require('./rolemenus');
+const applications = require('./applications');
 
 // Webes vezérlőpult. Bekapcsolás: a .env fájlba (vagy a hosting panelre) írd be a DASHBOARD_PASSWORD sort.
 // Telefonon a böngészőben: http://localhost:3000  (a port a DASHBOARD_PORT-tal állítható)
@@ -469,7 +470,7 @@ function visibleSections() {
 }
 
 // Az élő szakaszok (automod, értesítések) beállításai mentés után azonnal életbe lépnek.
-const LIVE_PATHS = new Set(schema.sections.filter((section) => section.live).flatMap((section) => section.fields.map((field) => field.path)));
+const LIVE_PATHS = new Set(schema.sections.flatMap((section) => section.fields.filter((field) => section.live || field.live).map((field) => field.path)));
 function applyLive(values) {
   for (const [dotted, value] of Object.entries(values)) {
     if (!LIVE_PATHS.has(dotted)) continue;
@@ -513,6 +514,7 @@ async function handleApi(req, res, client, path, url, by) {
       livePaths: [...LIVE_PATHS],
       modules: moduleSwitch.list(),
       contentBlocked: automod.contentBlocked(),
+      appWindows: { moderator: applications.windowOf('moderator'), admin: applications.windowOf('admin') },
       bot: { tag: client.user?.tag, ping: Math.round(client.ws?.ping ?? 0), uptime: client.uptime ?? 0 },
     });
   }
@@ -662,6 +664,11 @@ async function handleApi(req, res, client, path, url, by) {
     console.log('Vezérlőpult: MESSAGE CONTENT INTENT újrapróbálása, újraindítás...');
     setTimeout(() => process.exit(0), 800).unref?.();
     return undefined;
+  }
+  if (path === '/api/applications/panel') {
+    if (!SNOWFLAKE.test(String(body.channelId ?? ''))) return json(res, 400, { error: 'invalid' });
+    try { await applications.postPanelTo(client, String(body.channelId)); } catch { return json(res, 400, { error: 'failed' }); }
+    return json(res, 200, { ok: true });
   }
   if (path === '/api/rolemenus/publish') {
     const result = await roleMenus.publish(client, body.menu ?? {});

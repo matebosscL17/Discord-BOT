@@ -529,6 +529,15 @@ html[data-theme=rainbow] .osteps span.now{background:linear-gradient(180deg,hsl(
 @keyframes rbSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){html[data-theme=rainbow],html[data-theme=rainbow] *,.th-rainbow i{animation:none!important}}
 
+/* ===== 2.39.0: időre szóló jelentkezés ===== */
+input[type=datetime-local]{background:rgba(255,255,255,.06);border:1px solid var(--bub-edge);border-radius:20px;padding:10px 14px;width:100%;color:inherit;font:inherit;color-scheme:dark;margin:0}
+html[data-theme=light] input[type=datetime-local]{background:#fff;color-scheme:light}
+.row.dtrow,.item.pmitem .row,.row.erow,.row.rmrow{display:flex;align-items:center}.row.dtrow>*:first-child,.item.pmitem .row>*:first-child,.row.erow>*:first-child,.row.rmrow>*:first-child{grid-column:auto}
+.row.dtrow{padding:0;background:none;border:0;flex-wrap:nowrap}.row.dtrow input{flex:1;min-width:0}.row.dtrow .btn{flex:none;width:auto}
+.aw-list li{flex-wrap:wrap}
+.aw{font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.aw-open{background:rgba(34,197,94,.18);color:#86efac}.aw-notYet{background:rgba(245,185,71,.18);color:#fcd34d}.aw-ended,.aw-off{background:rgba(240,106,120,.18);color:#fda4af}
+
 /* ===== 2.38.0: igazi termékek ===== */
 .oship{margin-top:10px;background:rgba(0,0,0,.18);border-radius:18px;padding:10px 14px}.oship summary{cursor:pointer;font-weight:700;font-size:14px;color:#d8b4fe}
 .oship p{margin-top:6px;white-space:pre-wrap;font-size:15px}
@@ -907,6 +916,10 @@ const T = {
   sPanels: ['🚀 Panelek kirakása', '🚀 Post panels'], sPanelPrice: ['Árlista és készlet panel', 'Price list and stock panel'], sPanelWish: ['Kívánságlista panel', 'Wishlist panel'], sPanelPost: ['Kirakás', 'Post'], sPanelOk: ['A panel kikerült, és magától frissül!', 'Posted, and it updates by itself!'],
   sPanelHint: ['A panel magától frissül, ha változik a készlet vagy a kívánságlista. Ha újra kirakod, a régit a bot törli.', 'The panel updates itself when stock or the wishlist changes. Posting again deletes the old one.'],
   sPanelAt: ['Most itt van:', 'Currently in:'],
+  awTitle: ['⏳ Jelentkezések most', '⏳ Applications right now'], awPost: ['🚀 Panel kirakása ide', '🚀 Post the panel here'], awPosted: ['A panel kikerült! Magától frissül, ha egy jelentkezés nyílik vagy zárul.', 'Posted! It updates itself when applications open or close.'],
+  awHint: ['Az időpontok magyar idő szerint értendők. Határidő után a gomb a panelen magától lezárul 🔒, kezdéskor magától kinyílik (percenként ellenőrzi). Discordban: /jelentkezes-ido. A régi panel is frissül, ha valaki egyszer rányomott.', 'Times are Hungarian time. After the deadline the button locks itself 🔒, and opens at the start time (checked every minute). In Discord: /application-time. The old panel updates too once someone has pressed it.'],
+  awStates: [{ open: '🟢 Nyitva', notYet: '⏳ Még nem nyílt meg', ended: '🔴 Lezárult', off: '🔴 Zárva' }, { open: '🟢 Open', notYet: '⏳ Not open yet', ended: '🔴 Ended', off: '🔴 Closed' }],
+  awUntil: ['lezárul: {d}', 'closes: {d}'], awFrom: ['nyílik: {d}', 'opens: {d}'],
   pmEmoji: ['Emoji', 'Emoji'], pmLabel: ['Név, pl. PayPal', 'Name, e.g. PayPal'], pmDetails: ['Mit csináljon a vevő, pl. Küldd barátnak: valami@gmail.com', 'What the buyer does, e.g. Send as friend: someone@gmail.com'], pmUrl: ['Link (nem kötelező) – gomb lesz belőle', 'Link (optional) – becomes a button'],
   pmHint: ['A vevő rendelés után pontosan ezt látja, a rendelés számával együtt. Ne írj ide jelszót vagy titkos adatot. Fizetés után a vevő a Kifizettem gombbal jelez, te pedig a Folyamatban gombbal indítod.', 'The buyer sees exactly this after ordering, with the order number. Never put passwords or secrets here. After paying, the buyer presses I paid, and you start it with In progress.'],
   sPaid: ['💸 Fizetett – ellenőrizd!', '💸 Paid – check it!'], sSelf: ['🛒 közvetlen', '🛒 direct'],
@@ -1399,6 +1412,11 @@ function renderField(field) {
           (KIND_PREFIX[c.kind] || '') + c.name);
         return chip;
       })));
+      break;
+    }
+    case 'datetime': {
+      const input = h('input', { type: 'datetime-local', id, value: value || '', oninput: (e) => set(e.target.value) });
+      wrap.append(head(id), h('div', { class: 'row dtrow' }, input, h('button', { class: 'btn ghost small', type: 'button', onclick: () => { input.value = ''; set(''); } }, '✕')));
       break;
     }
     case 'deliverymethods': {
@@ -2307,6 +2325,28 @@ function phoneCard(ph) {
   return panel;
 }
 
+// ---- Jelentkezések: nyitva / zárva / határidő ----
+function appWindowCard() {
+  const fmt = new Intl.DateTimeFormat(LANG ? 'en-GB' : 'hu-HU', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Budapest' });
+  const w = META.appWindows || {};
+  const line = (id, icon, name) => {
+    const x = w[id] || { state: 'open' };
+    const extra = x.state === 'open' && x.until ? t('awUntil', { d: fmt.format(x.until) }) : x.state === 'notYet' && x.from ? t('awFrom', { d: fmt.format(x.from) }) : '';
+    return h('li', {}, icon, h('b', {}, name), h('span', { class: 'aw aw-' + x.state }, T.awStates[LANG][x.state]), extra ? h('span', { class: 'dim' }, extra) : null);
+  };
+  let target = '';
+  const btn = h('button', { class: 'btn small', type: 'button', onclick: async () => {
+    if (!target) { toast(t('annMissing'), true); return; }
+    btn.disabled = true;
+    try { await api('/api/applications/panel', { channelId: target }); toast(t('awPosted')); confetti(); } catch (e) { toast(t('sendFail'), true); }
+    btn.disabled = false;
+  } }, t('awPost'));
+  return h('div', { class: 'panel pad' }, h('h3', {}, t('awTitle')),
+    h('ul', { class: 'list aw-list', style: 'margin:10px 0' }, line('moderator', '🛡️', LANG ? 'Moderator' : 'Moderátor'), line('admin', '👑', 'Admin')),
+    h('p', { class: 'hint' }, t('awHint')),
+    h('div', { class: 'row' }, channelSelect('text', '', (v) => { target = v; }), btn));
+}
+
 // ---- Nyilvános állapotoldal linkjei ----
 function statusCard() {
   const box = h('div', { class: 'panel pad' }, h('h3', {}, t('statusPage')), h('p', { class: 'hint' }, t('statusHint')));
@@ -2389,6 +2429,7 @@ function sectionView(sec) {
   const top = [];
   if (sec.id === 'automod') top.push(automodCard());
   if (sec.id === 'general') top.push(statusCard());
+  if (sec.id === 'applications') top.push(appWindowCard());
   if (sec.id === 'notify') top.push(notifyCard(), phoneCard(STATS && STATS.phone));
   if (sec.live) top.push(h('p', { class: 'live-badge' }, t('liveBadge')));
   return h('div', {}, top, h('div', { class: 'panel' }, sec.fields.map(renderField)));

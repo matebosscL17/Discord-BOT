@@ -5,6 +5,33 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.39.0',
+    cim: 'Időre szóló moderátor és admin jelentkezés',
+    valtozasok: [
+      '+ A jelentkezés panelen látszik, hogy a moderátor és az admin jelentkezés nyitva van-e, és meddig lehet jelentkezni',
+      '! Határidő után a gomb lezárul 🔒, és ha még nem nyílt meg, a bot megmondja, mikor nyílik',
+    ],
+    privatValtozasok: [
+      '+ A moderátor és az admin jelentkezésnek külön megadható a kezdete és a határideje (vezérlőpult → Jelentkezések, vagy /jelentkezes-ido)',
+      '+ A panel magától frissül, amikor egy jelentkezés kinyílik vagy lezárul, a régi kint lévő panel is',
+      '+ Vezérlőpult: „Jelentkezések most” kártya az állapottal, és panel kirakása egy kattintással',
+      '- Javítva: a vezérlőpulton néhány soros mező (fizetés, szállítás, embed mezők) rosszul tördelődött',
+    ],
+    en: {
+      cim: 'Time-limited moderator and admin applications',
+      valtozasok: [
+        '+ The application panel shows whether moderator and admin applications are open, and until when',
+        '! After the deadline the button locks 🔒, and if it has not opened yet, the bot tells you when it opens',
+      ],
+      privatValtozasok: [
+        '+ Moderator and admin applications can each have a start and a deadline (dashboard → Applications, or /application-time)',
+        '+ The panel updates itself when applications open or close, the old posted panel too',
+        '+ Dashboard: "Applications right now" card with the status, and posting the panel in one click',
+        '- Fixed: some row fields on the dashboard (payment, delivery, embed fields) wrapped badly',
+      ],
+    },
+  },
+  {
     verzio: '2.38.0',
     cim: 'Shop igazi termékekhez: méret, szállítás, cím',
     valtozasok: [

@@ -61,6 +61,12 @@ module.exports = {
     adminRoleId: '',
     // Elutasítás után ennyi nap múlva jelentkezhet újra (0 = azonnal)
     cooldownDays: 7,
+    // Időre szóló jelentkezés (magyar idő szerint). open: false = zárva.
+    // from = mikor nyíljon, until = határidő, pl. '2026-12-31T20:00'. Üres = nincs.
+    windows: {
+      moderator: { open: true, from: '', until: '' },
+      admin: { open: true, from: '', until: '' },
+    },
   },
 
   // ===== Emeletek (szintrendszer) =====

@@ -1,5 +1,5 @@
 // A vezérlőpulton állítható beállítások. Minden mező: path (a settings.js-beli útvonal), type, label [hu, en].
-// Típusok: text, textarea, number, bool, select, channel, channels, role, roles, list, rewards, counters, pointrewards
+// Típusok: text, textarea, number, bool, select, channel, channels, role, roles, list, rewards, counters, pointrewards, datetime, paymethods, deliverymethods
 // hidden: true = nem külön menüpont, hanem a "page" oldalon jelenik meg.
 // live: true = a szakasz beállításai mentés után azonnal, újraindítás nélkül életbe lépnek.
 const sections = [
@@ -74,6 +74,12 @@ const sections = [
       { path: 'applications.resultsChannelId', type: 'channel', kind: 'text', label: ['Eredmények csatorna (elfogadott jelentkezők)', 'Results channel (accepted applicants)'] },
       { path: 'applications.moderatorRoleId', type: 'role', label: ['Sikeres TGF után ezt a rangot kapja a moderátor', 'Moderators get this role after a passed TGF'] },
       { path: 'applications.adminRoleId', type: 'role', label: ['Sikeres TGF után ezt a rangot kapja az admin', 'Admins get this role after a passed TGF'] },
+      { path: 'applications.windows.moderator.open', type: 'bool', live: true, label: ['🛡️ Moderátor jelentkezés nyitva', '🛡️ Moderator applications open'] },
+      { path: 'applications.windows.moderator.from', type: 'datetime', live: true, label: ['🛡️ Moderátor: mikor nyíljon (üres = most)', '🛡️ Moderator: opens at (empty = now)'] },
+      { path: 'applications.windows.moderator.until', type: 'datetime', live: true, label: ['🛡️ Moderátor: határidő (üres = nincs)', '🛡️ Moderator: deadline (empty = none)'] },
+      { path: 'applications.windows.admin.open', type: 'bool', live: true, label: ['👑 Admin jelentkezés nyitva', '👑 Admin applications open'] },
+      { path: 'applications.windows.admin.from', type: 'datetime', live: true, label: ['👑 Admin: mikor nyíljon (üres = most)', '👑 Admin: opens at (empty = now)'] },
+      { path: 'applications.windows.admin.until', type: 'datetime', live: true, label: ['👑 Admin: határidő (üres = nincs)', '👑 Admin: deadline (empty = none)'] },
       { path: 'applications.cooldownDays', type: 'number', min: 0, max: 365, label: ['Elutasítás után ennyi nap múlva jelentkezhet újra', 'Days before re-applying after a rejection'] },
     ],
   },
@@ -232,6 +238,8 @@ function validate(field, value) {
       if (!Array.isArray(value)) return null;
       return value.filter((item) => SNOWFLAKE.test(String(item?.roleId)) && Number(item?.count) > 0)
         .map((item) => ({ count: Math.min(100000, Math.round(Number(item.count))), roleId: String(item.roleId) })).slice(0, 20);
+    case 'datetime':
+      return value === '' || (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) ? value : null;
     case 'deliverymethods':
       if (!Array.isArray(value)) return null;
       return value.filter((item) => typeof item?.label === 'string' && item.label.trim())

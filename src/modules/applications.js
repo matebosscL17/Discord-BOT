@@ -36,6 +36,13 @@ const tr = translator({
     sent: '✅ Elküldtük a jelentkezésed! Az eredményről privát üzenetet kapsz.',
     notSet: 'A jelentkezések csatornája nincs beállítva. Szólj egy tulajnak!',
     disabled: 'A jelentkezések jelenleg ki vannak kapcsolva.',
+    winOpen: '🟢 Nyitva', winOpenUntil: '🟢 Nyitva · lezárul {rel} ({abs})', winNotYet: '⏳ Nyílik {rel} ({abs})', winEnded: '🔴 Lezárva', winOff: '🔴 Most zárva',
+    closedNotYet: '⏳ A(z) {position} jelentkezés még nem nyílt meg. Nyílik: {abs} ({rel}).',
+    closedEnded: '🔴 A(z) {position} jelentkezés lezárult. Figyeld a bejelentéseket, mikor nyílik újra!',
+    closedOff: '🔴 A(z) {position} jelentkezés most zárva van. Figyeld a bejelentéseket!',
+    winSet: '✅ {position} jelentkezés: {state}',
+    ownerOnly: 'Ezt csak a tulajok állíthatják.',
+    badDate: 'Nem értem a dátumot. Így írd: 2026-12-31 20:00',
     reviewTitle: '📋 {position} jelentkezés: {name}',
     applicant: '👤 Jelentkező',
     created: '📅 Fiók létrehozva',
@@ -101,6 +108,13 @@ const tr = translator({
     sent: '✅ Your application was sent! You will get a DM about the result.',
     notSet: 'The applications channel is not set. Tell an owner!',
     disabled: 'Applications are currently turned off.',
+    winOpen: '🟢 Open', winOpenUntil: '🟢 Open · closes {rel} ({abs})', winNotYet: '⏳ Opens {rel} ({abs})', winEnded: '🔴 Closed', winOff: '🔴 Closed for now',
+    closedNotYet: '⏳ {position} applications are not open yet. Opens: {abs} ({rel}).',
+    closedEnded: '🔴 {position} applications have closed. Watch the announcements for the next round!',
+    closedOff: '🔴 {position} applications are closed right now. Watch the announcements!',
+    winSet: '✅ {position} applications: {state}',
+    ownerOnly: 'Only the owners can change this.',
+    badDate: 'I do not understand the date. Write it like: 2026-12-31 20:00',
     reviewTitle: '📋 {position} application: {name}',
     applicant: '👤 Applicant',
     created: '📅 Account created',
@@ -166,6 +180,112 @@ const isOwner = (member) => member.guild.ownerId === member.id
   || (settings.ownerRoleIds ?? []).some((id) => member.roles.cache.has(id));
 const canReview = (member) => isOwner(member) || viewerRoles().some((id) => member.roles.cache.has(id));
 
+// ===== Időre szóló jelentkezés =====
+// applications.windows.<pozíció> = { open: igen/nem, from: '2026-12-20T18:00', until: '2026-12-31T20:00' } (magyar idő szerint)
+const TIME_ZONE = 'Europe/Budapest';
+function zoneOffset(ms) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: TIME_ZONE, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    .formatToParts(ms).map((part) => [part.type, part.value]));
+  return Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second) - Math.floor(ms / 1000) * 1000;
+}
+function localToMs(text) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})$/.exec(String(text ?? '').trim());
+  if (!m) return null;
+  const guess = Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5]);
+  const first = guess - zoneOffset(guess);
+  return guess - zoneOffset(first);
+}
+function windowOf(position, now = Date.now()) {
+  const w = cfg().windows?.[position] ?? {};
+  const from = localToMs(w.from);
+  const until = localToMs(w.until);
+  if (w.open === false) return { state: 'off', from, until };
+  if (from && now < from) return { state: 'notYet', from, until };
+  if (until && now >= until) return { state: 'ended', from, until };
+  return { state: 'open', from, until };
+}
+const stamp = (ms, style) => `<t:${Math.floor(ms / 1000)}:${style}>`;
+function windowLine(T, position) {
+  const w = windowOf(position);
+  if (w.state === 'open') return w.until ? T('winOpenUntil', { rel: stamp(w.until, 'R'), abs: stamp(w.until, 'f') }) : T('winOpen');
+  if (w.state === 'notYet') return T('winNotYet', { rel: stamp(w.from, 'R'), abs: stamp(w.from, 'f') });
+  return T(w.state === 'ended' ? 'winEnded' : 'winOff');
+}
+const windowSignature = () => Object.keys(POSITIONS).map((p) => windowOf(p).state + (cfg().windows?.[p]?.from ?? '') + (cfg().windows?.[p]?.until ?? '')).join('|') + enabled();
+
+function panelPayload() {
+  const hu = tr.as('hu');
+  const en = tr.as('en');
+  const status = Object.entries(POSITIONS).map(([id, position]) => `${position.emoji} **${hu(id)}** — ${windowLine(hu, id)}`).join('\n');
+  const statusEn = Object.entries(POSITIONS).map(([id, position]) => `${position.emoji} **${en(id)}** — ${windowLine(en, id)}`).join('\n');
+  const embed = new EmbedBuilder().setColor(0xa855f7)
+    .setTitle(`${hu('panelTitle')} / ${en('panelTitle').replace('📋 ', '')}`)
+    .setDescription(`🇭🇺 ${hu('panelBody')}\n${status}\n\n🌐 ${en('panelBody')}\n${statusEn}`);
+  const row = new ActionRowBuilder().addComponents(
+    ...Object.entries(POSITIONS).map(([id, position]) => {
+      const open = enabled() && windowOf(id).state === 'open';
+      return new ButtonBuilder().setCustomId(`app:apply:${id}`)
+        .setLabel(`${hu(id) === en(id) ? hu(id) : `${hu(id)} / ${en(id)}`}${open ? '' : ' 🔒'}`).setEmoji({ name: position.emoji })
+        .setStyle(id === 'admin' ? ButtonStyle.Danger : ButtonStyle.Primary).setDisabled(!open);
+    }),
+  );
+  return { embeds: [embed], components: [row] };
+}
+
+// A kint lévő panelek (a régit is megjegyzi, amikor valaki rányom) frissülnek, ha egy jelentkezés nyílik vagy zárul.
+function rememberPanel(message) {
+  if (!message?.id || !message.channelId) return;
+  const data = load();
+  data.panels = (data.panels ?? []).filter((p) => p.messageId !== message.id);
+  data.panels.push({ channelId: message.channelId, messageId: message.id });
+  data.panels = data.panels.slice(-5);
+  save(data);
+}
+let lastSignature = null;
+async function refreshPanels(client, force = false) {
+  const signature = windowSignature();
+  if (!force && signature === lastSignature) return;
+  lastSignature = signature;
+  const data = load();
+  const keep = [];
+  for (const panel of data.panels ?? []) {
+    const channel = await client.channels.fetch(panel.channelId).catch(() => null);
+    const message = await channel?.messages?.fetch(panel.messageId).catch(() => null);
+    if (!message) continue;
+    await message.edit(panelPayload()).catch((error) => console.error('Jelentkezés panel frissítés:', error.message));
+    keep.push(panel);
+  }
+  if (keep.length !== (data.panels ?? []).length) {
+    const fresh = load();
+    fresh.panels = keep;
+    save(fresh);
+  }
+}
+
+// /jelentkezes-ido: nyitás, zárás, kezdet és határidő Discordból.
+function parseDate(text) {
+  if (!text) return '';
+  const m = /^(\d{4})[.\-/ ]\s*(\d{1,2})[.\-/ ]\s*(\d{1,2})\.?(?:[ T]+(\d{1,2})[:.](\d{2}))?$/.exec(String(text).trim());
+  if (!m || Number(m[2]) > 12 || Number(m[3]) > 31 || Number(m[4] ?? 0) > 23) return null;
+  return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}T${(m[4] ?? '23').padStart(2, '0')}:${m[5] ?? '59'}`;
+}
+
+async function setWindow(interaction) {
+  const t = tr.user(interaction);
+  if (!isOwner(interaction.member)) return void (await interaction.reply(ephemeral(t('ownerOnly'))));
+  const position = interaction.options.getString('position', true);
+  const mode = interaction.options.getString('state', true);
+  const from = parseDate(interaction.options.getString('from'));
+  const until = parseDate(interaction.options.getString('until'));
+  if (from === null || until === null) return void (await interaction.reply(ephemeral(t('badDate'))));
+  // Nyitva: határidő nélkül. Időre: a megadott kezdet (üres = most) és határidő. Zárva: le van zárva.
+  const next = mode === 'timed' ? { open: true, from, until } : { open: mode === 'open', from: '', until: '' };
+  settings.applications.windows = { ...(cfg().windows ?? {}), [position]: next };
+  overrides.setValues({ [`applications.windows.${position}.open`]: next.open, [`applications.windows.${position}.from`]: next.from, [`applications.windows.${position}.until`]: next.until });
+  await refreshPanels(interaction.client, true);
+  await interaction.reply(ephemeral(t('winSet', { position: `${POSITIONS[position].emoji} ${t(position)}`, state: windowLine(t, position) })));
+}
+
 function readField(interaction, id) {
   try {
     return interaction.fields.getTextInputValue(id).trim();
@@ -202,24 +322,32 @@ async function syncChannel(guild) {
 async function postPanel(interaction) {
   const t = tr.user(interaction);
   if (!enabled()) return void (await interaction.reply(ephemeral(t('disabled'))));
-  const hu = tr.as('hu');
-  const en = tr.as('en');
-  const embed = new EmbedBuilder().setColor(0xa855f7)
-    .setTitle(`${hu('panelTitle')} / ${en('panelTitle').replace('📋 ', '')}`)
-    .setDescription(`🇭🇺 ${hu('panelBody')}\n\n🌐 ${en('panelBody')}`);
-  const row = new ActionRowBuilder().addComponents(
-    ...Object.entries(POSITIONS).map(([id, position]) => new ButtonBuilder().setCustomId(`app:apply:${id}`)
-      .setLabel(hu(id) === en(id) ? hu(id) : `${hu(id)} / ${en(id)}`).setEmoji({ name: position.emoji })
-      .setStyle(id === 'admin' ? ButtonStyle.Danger : ButtonStyle.Primary)),
-  );
-  await interaction.channel.send({ embeds: [embed], components: [row] });
+  const message = await interaction.channel.send(panelPayload());
+  rememberPanel(message);
   await interaction.reply(ephemeral(t('panelPosted')));
+}
+
+// A vezérlőpultról: panel kirakása egy csatornába.
+async function postPanelTo(client, channelId) {
+  const channel = await client.channels.fetch(channelId).catch(() => null);
+  if (!channel?.isTextBased?.() || channel.guildId !== config.guildId) throw new Error('channel');
+  const message = await channel.send(panelPayload());
+  rememberPanel(message);
+  return message;
 }
 
 async function showForm(interaction, [position]) {
   const t = tr.user(interaction);
   if (!enabled()) return void (await interaction.reply(ephemeral(t('disabled'))));
   if (!POSITIONS[position]) return;
+  if (interaction.message) rememberPanel(interaction.message);
+  const w = windowOf(position);
+  if (w.state !== 'open') {
+    if (interaction.message) await refreshPanels(interaction.client, true).catch(() => {});
+    const name = `${POSITIONS[position].emoji} ${t(position)}`;
+    const key = { notYet: 'closedNotYet', ended: 'closedEnded', off: 'closedOff' }[w.state];
+    return void (await interaction.reply(ephemeral(t(key, { position: name, rel: w.from ? stamp(w.from, 'R') : '', abs: w.from ? stamp(w.from, 'f') : '' }))));
+  }
   const data = load();
   if ([...Object.values(data.pending), ...Object.values(data.tgf)].some((app) => app.userId === interaction.user.id)) {
     return void (await interaction.reply(ephemeral(t('pending'))));
@@ -253,6 +381,11 @@ const reviewButtons = (id, disabled = false) => {
 async function submitForm(interaction, [position]) {
   const t = tr.user(interaction);
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+  // Ha közben lejárt a határidő, 2 perc türelmi idő jár (aki még az űrlapot töltötte).
+  const w = windowOf(position, Date.now() - 120000);
+  if (POSITIONS[position] && w.state !== 'open' && windowOf(position).state !== 'open') {
+    return void (await interaction.editReply(t(w.state === 'notYet' ? 'closedOff' : w.state === 'ended' ? 'closedEnded' : 'closedOff', { position: `${POSITIONS[position].emoji} ${t(position)}` })));
+  }
   const data = load();
   if ([...Object.values(data.pending), ...Object.values(data.tgf)].some((app) => app.userId === interaction.user.id)) {
     return void (await interaction.editReply(t('pending')));
@@ -563,10 +696,26 @@ async function changeViewers(interaction, add) {
 const roleOption = (option) => named(option, ['role', 'The role'], ['rang', 'A rang']).setRequired(true);
 
 module.exports = {
+  windowOf,
+  postPanelTo,
+  refreshPanels,
   commands: [
     named(new SlashCommandBuilder(), ['application-panel', 'Post the admin / moderator application panel'],
       ['jelentkezes-panel', 'Kirakja az admin / moderátor jelentkezés panelt'])
       .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+    named(new SlashCommandBuilder(), ['application-time', 'Owners: open, close or time-limit applications'],
+      ['jelentkezes-ido', 'Tulajok: jelentkezés nyitása, zárása vagy határideje'])
+      .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+      .addStringOption((o) => named(o, ['position', 'Which one'], ['pozicio', 'Melyik']).setRequired(true)
+        .addChoices({ name: 'Moderator', value: 'moderator', name_localizations: { hu: 'Moderátor' } }, { name: 'Admin', value: 'admin' }))
+      .addStringOption((o) => named(o, ['state', 'Open, closed or timed'], ['allapot', 'Nyitva, zárva vagy időre']).setRequired(true)
+        .addChoices(
+          { name: 'Open (no deadline)', value: 'open', name_localizations: { hu: 'Nyitva (határidő nélkül)' } },
+          { name: 'Timed (start / deadline)', value: 'timed', name_localizations: { hu: 'Időre (kezdet / határidő)' } },
+          { name: 'Closed', value: 'closed', name_localizations: { hu: 'Zárva' } },
+        ))
+      .addStringOption((o) => named(o, ['until', 'Deadline, e.g. 2026-12-31 20:00'], ['vege', 'Határidő, pl. 2026-12-31 20:00']).setMaxLength(20))
+      .addStringOption((o) => named(o, ['from', 'Opens at, e.g. 2026-12-20 18:00 (optional)'], ['kezdete', 'Mikor nyíljon, pl. 2026-12-20 18:00 (nem kötelező)']).setMaxLength(20)),
     named(new SlashCommandBuilder(), ['applications-viewer-add', 'Owners: let a role see the applications'],
       ['lapok-latja', 'Tulajok: egy rang láthatja a jelentkezési lapokat'])
       .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
@@ -578,6 +727,7 @@ module.exports = {
   ],
   handlers: {
     'application-panel': postPanel,
+    'application-time': setWindow,
     'applications-viewer-add': (interaction) => changeViewers(interaction, true),
     'applications-viewer-remove': (interaction) => changeViewers(interaction, false),
     'app:apply': showForm,
@@ -597,7 +747,10 @@ module.exports = {
       // Újraindulás után befejezi a félbemaradt TGF csatorna-törléseket, és fél percenként ellenőriz.
       await runPendingDeletes(client).catch(console.error);
       setInterval(() => runPendingDeletes(client).catch(console.error), 30000).unref?.();
+      // Percenként ellenőrzi, nyílt-e vagy zárult-e egy jelentkezés, és frissíti a panelt.
+      await refreshPanels(client, true).catch(console.error);
+      setInterval(() => refreshPanels(client).catch(console.error), 60000).unref?.();
     },
   },
-  _internal: { syncChannel, canReview, isOwner, runPendingDeletes },
+  _internal: { syncChannel, canReview, isOwner, runPendingDeletes, localToMs, parseDate, panelPayload },
 };
