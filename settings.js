@@ -243,9 +243,13 @@ module.exports = {
     panelText: '🛒 Válaszd ki lent, mit szeretnél, és rendelj egyből! / Pick below and order right away!',
     // Közvetlen rendelés ticket nélkül: az árlista panel alatt egy menüből lehet rendelni
     directOrder: true,
-    // Ezt kérdezi a bot rendeléskor (pl. Roblox név, méret)
-    noteLabel: 'Roblox neved / Megjegyzés · Note',
-    noteRequired: true,
+    // Szállítási módok. A vevő rendeléskor választ, az ára hozzáadódik a végösszeghez.
+    // needsAddress: false = nem kér címet (pl. személyes átvétel). Az árakat írd át a sajátjaitokra!
+    deliveryMethods: [
+      { emoji: '📦', label: 'Csomagautomata', price: 0, details: '', needsAddress: true, addressLabel: 'Melyik automata? (város, cím)', addressHint: 'pl. Foxpost, Budapest, Váci út 1.' },
+      { emoji: '🚚', label: 'Házhozszállítás', price: 0, details: '', needsAddress: true },
+      { emoji: '🤝', label: 'Személyes átvétel', price: 0, details: '', needsAddress: false },
+    ],
     // Ennyi kifizetetlen rendelése lehet egyszerre egy tagnak (spam ellen)
     maxOpenOrders: 3,
     // Fizetési lehetőségek: ezt látja a vevő rendelés után. A "url" nem kötelező (pl. PayPal link → gomb lesz belőle).

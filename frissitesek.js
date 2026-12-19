@@ -5,6 +5,39 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.38.0',
+    cim: 'Shop igazi termékekhez: méret, szállítás, cím',
+    valtozasok: [
+      '+ Rendeléskor kiválaszthatod a méretet vagy változatot (pl. S, M, L, XL) és a szállítási módot',
+      '+ Megadod a neved, az elérhetőséged és a szállítási címet (személyes átvételnél cím nem kell)',
+      '+ A végösszegben a szállítás ára is benne van, és rendelés előtt látod a termék képét',
+      '! A kuponkódot (PH-…) a megjegyzés mezőbe írd',
+    ],
+    privatValtozasok: [
+      '+ Termékeknél: méretek / változatok és kép linkje',
+      '+ Szállítási módok a Shop → Beállítás fülön (név, ár, címet kér-e)',
+      '+ A rendelés kártyán és a vezérlőpulton ott a méret, a szállítás és a vevő szállítási adatai',
+      '! A rendelések csatorna legyen zárt, mert ott vannak a vevők címei és telefonszámai',
+      '! Írd át a szállítási módok árait, alapból 0 Ft (ingyenes)',
+    ],
+    en: {
+      cim: 'Shop for real products: size, delivery, address',
+      valtozasok: [
+        '+ When ordering, pick the size or option (e.g. S, M, L, XL) and the delivery method',
+        '+ Enter your name, contact and shipping address (no address needed for pickup)',
+        '+ The total includes delivery, and you see the product picture before ordering',
+        '! Write the coupon code (PH-…) in the note field',
+      ],
+      privatValtozasok: [
+        '+ Products: sizes / options and an image link',
+        '+ Delivery methods on Shop → Settings (name, price, asks for address)',
+        '+ Order cards and the dashboard show the size, delivery and the buyer shipping details',
+        '! Keep the orders channel private, it holds buyer addresses and phone numbers',
+        '! Set the delivery prices, they are 0 Ft (free) by default',
+      ],
+    },
+  },
+  {
     verzio: '2.37.0',
     cim: 'Közvetlen rendelés a shopban, ticket nélkül',
     valtozasok: [

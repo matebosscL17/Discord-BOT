@@ -135,10 +135,9 @@ const sections = [
       { path: 'shop.staffRoleIds', type: 'roles', label: ['Ezek a rangok kezelhetik a rendeléseket (a tulajok és a support mindig)', 'These roles can manage orders (owners and support always)'] },
       { path: 'shop.directOrder', type: 'bool', label: ['Közvetlen rendelés ticket nélkül (menü az árlista panel alatt)', 'Direct ordering without a ticket (menu under the price list)'] },
       { path: 'shop.paymentMethods', type: 'paymethods', label: ['Fizetési lehetőségek (ezt látja a vevő rendelés után)', 'Payment methods (shown to the buyer after ordering)'] },
-      { path: 'shop.noteLabel', type: 'text', max: 45, label: ['Mit kérdezzen rendeléskor (pl. Roblox neved)', 'What to ask when ordering (e.g. Roblox name)'] },
-      { path: 'shop.noteRequired', type: 'bool', label: ['Ez a mező kötelező', 'This field is required'] },
+      { path: 'shop.deliveryMethods', type: 'deliverymethods', label: ['Szállítási módok (az ára hozzáadódik a végösszeghez)', 'Delivery methods (price is added to the total)'] },
       { path: 'shop.maxOpenOrders', type: 'number', min: 1, max: 20, label: ['Ennyi kifizetetlen rendelése lehet egyszerre egy tagnak', 'Max unpaid orders per member at once'] },
-      { path: 'shop.currency', type: 'text', max: 12, label: ['Pénznem (pl. Ft, Robux, €)', 'Currency (e.g. Ft, Robux, €)'] },
+      { path: 'shop.currency', type: 'text', max: 12, label: ['Pénznem (pl. Ft, €)', 'Currency (e.g. Ft, €)'] },
       { path: 'shop.panelTitle', type: 'text', max: 200, label: ['Árlista panel címe', 'Price list panel title'] },
       { path: 'shop.panelText', type: 'textarea', max: 1000, label: ['Árlista panel szövege', 'Price list panel text'] },
       { path: 'shop.pointsPerOrder', type: 'number', min: 0, max: 100000, label: ['Hűségpont minden kész rendelés után', 'Loyalty points per finished order'] },
@@ -233,6 +232,18 @@ function validate(field, value) {
       if (!Array.isArray(value)) return null;
       return value.filter((item) => SNOWFLAKE.test(String(item?.roleId)) && Number(item?.count) > 0)
         .map((item) => ({ count: Math.min(100000, Math.round(Number(item.count))), roleId: String(item.roleId) })).slice(0, 20);
+    case 'deliverymethods':
+      if (!Array.isArray(value)) return null;
+      return value.filter((item) => typeof item?.label === 'string' && item.label.trim())
+        .map((item) => ({
+          emoji: clean(item.emoji, 40).trim(),
+          label: clean(item.label, 60).trim(),
+          price: Math.max(0, Math.min(10000000, Math.round(Number(item.price) || 0))),
+          details: clean(item.details, 60).trim(),
+          needsAddress: item.needsAddress !== false,
+          addressLabel: clean(item.addressLabel, 45).trim(),
+          addressHint: clean(item.addressHint, 100).trim(),
+        })).slice(0, 10);
     case 'paymethods':
       if (!Array.isArray(value)) return null;
       return value.filter((item) => typeof item?.label === 'string' && item.label.trim())
