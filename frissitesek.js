@@ -5,6 +5,23 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.39.2',
+    cim: 'A bot jobban megtalálja a beállítás fájlt',
+    privatValtozasok: [
+      '+ A bot a beállítás fájlt (.env vagy env.txt) a szomszéd mappákban is megkeresi, pl. ha a zip kicsomagolásakor almappába került',
+      '+ Ha nem találja, a konzolba kiírja, melyik mappában kereste, és milyen fájlok vannak ott',
+      '- Javítva: a szóközös, idézőjeles vagy iPhone/Windows szerkesztővel mentett fájlt is jól olvassa',
+    ],
+    en: {
+      cim: 'The bot finds the settings file more reliably',
+      privatValtozasok: [
+        '+ The bot also looks for the settings file (.env or env.txt) in neighbouring folders, e.g. when the zip unpacked into a subfolder',
+        '+ If it is not found, the console shows which folder was searched and which files are there',
+        '- Fixed: files with spaces, quotes or saved by iPhone/Windows editors are read correctly',
+      ],
+    },
+  },
+  {
     verzio: '2.39.1',
     cim: 'A beállítás fájl env.txt néven is jó',
     privatValtozasok: [
