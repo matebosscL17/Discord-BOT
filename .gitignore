@@ -3,3 +3,6 @@ data/
 node_modules/
 discord-bot.zip
 discord-bot-v2.zip
+env.txt
+env
+.env.txt

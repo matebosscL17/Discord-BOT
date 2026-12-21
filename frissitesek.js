@@ -5,6 +5,19 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.39.1',
+    cim: 'A beállítás fájl env.txt néven is jó',
+    privatValtozasok: [
+      '+ A titkos beállításokat (token, szerver ID) a bot az env.txt vagy env nevű fájlból is beolvassa, mert iPhone-ról nem lehet .env nevű fájlt menteni',
+    ],
+    en: {
+      cim: 'The settings file also works as env.txt',
+      privatValtozasok: [
+        '+ The bot also reads the secret settings (token, server ID) from a file named env.txt or env, because iPhones cannot save a file named .env',
+      ],
+    },
+  },
+  {
     verzio: '2.39.0',
     cim: 'Időre szóló moderátor és admin jelentkezés',
     valtozasok: [

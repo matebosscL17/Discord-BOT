@@ -3,7 +3,10 @@ const settings = require('../settings');
 
 // A .env fájl betöltése. Ha a hosting panelen adod meg az értékeket, nem kell .env.
 // A bot mappájából tölti be, akkor is, ha máshonnan indítod (pl. PM2-vel).
-try { process.loadEnvFile(path.join(__dirname, '..', '.env')); } catch {}
+// iPhone-ról nem lehet .env nevű fájlt menteni, ezért env.txt vagy env néven is jó.
+for (const name of ['.env', 'env.txt', 'env', '.env.txt']) {
+  try { process.loadEnvFile(path.join(__dirname, '..', name)); break; } catch {}
+}
 
 const env = (name) => process.env[name]?.trim() || undefined;
 
