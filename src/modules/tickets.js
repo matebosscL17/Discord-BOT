@@ -27,6 +27,8 @@ const tr = translator({
     status: '📌 Állapot',
     waiting: '🟢 Válaszra vár',
     inWork: '🟡 Folyamatban\nÁtvette: <@{user}>',
+    inWorkShort: '🟡 Folyamatban',
+    inWorkShort: '🟡 Folyamatban',
     claimedBy: 'Átvette',
     footer: 'Ha megoldódott, zárd le a 🔒 gombbal',
     claim: 'Átveszem',
@@ -98,6 +100,7 @@ const tr = translator({
     status: '📌 Status',
     waiting: '🟢 Waiting for reply',
     inWork: '🟡 In progress\nClaimed by: <@{user}>',
+    inWorkShort: '🟡 In progress',
     claimedBy: 'Claimed by',
     footer: 'When it is solved, close it with the 🔒 button',
     claim: 'Claim',
@@ -164,6 +167,30 @@ const STATUS_FIELDS = both('status');
 const CLAIMED_FIELDS = both('claimedBy');
 const REMINDER_FOOTERS = both('reminderFooter');
 
+// Kétnyelvű szöveg: rövidnél "magyar / angol", hosszabbnál két sor zászlóval.
+// Ha mindkettő ugyanazzal az emojival kezdődik, az angolnál nem ismétli.
+function bi(key, vars = {}, { long = false } = {}) {
+  const hu = tr.lang('hu', key, vars);
+  let en = tr.lang('en', key, vars);
+  if (hu === en) return hu;
+  if (long || hu.includes('\n') || hu.length + en.length > 70) return `🇭🇺 ${hu}\n\n🇬🇧 ${en}`;
+  const lead = /^(\p{Extended_Pictographic}\uFE0F?\s*)/u.exec(hu)?.[1];
+  if (lead && en.startsWith(lead)) en = en.slice(lead.length);
+  return `${hu} / ${en}`;
+}
+// Kategória neve két nyelven (pl. "Hibajelentés / Bug report").
+STATUS_FIELDS.push(bi('status'));
+CLAIMED_FIELDS.push(bi('claimedBy'));
+REMINDER_FOOTERS.push(bi('reminderFooter'));
+const biLabel = (item, field = 'label') => {
+  const hu = pick(item, field, 'hu');
+  let en = pick(item, field, 'en');
+  if (hu === en) return hu;
+  const lead = /^(\p{Extended_Pictographic}\uFE0F?\s*)/u.exec(hu)?.[1];
+  if (lead && en.startsWith(lead)) en = en.slice(lead.length);
+  return `${hu} / ${en}`;
+};
+
 // A ticket adatai a csatorna leírásában vannak, olvasható formában:
 // "Ticket #0001 • Hibajelentés • Nyitotta: név (ID: 123)" vagy angolul "... • Opened by: név (ID: 123)"
 // A régebbi verziók "ticket-owner:<tag>|n:<sorszám>|cat:<kategória>" formát használtak, az is működik.
@@ -225,7 +252,7 @@ function formatDuration(ms, lang = serverLang()) {
 }
 
 function ticketButtons(lang, claimed = false) {
-  const T = tr.as(lang);
+  const T = (key) => bi(key);
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId('ticket:claim').setLabel(T(claimed ? 'claimed' : 'claim'))
       .setEmoji({ name: '🙋' }).setStyle(ButtonStyle.Success).setDisabled(claimed),
@@ -235,12 +262,13 @@ function ticketButtons(lang, claimed = false) {
 }
 
 async function postPanel(interaction) {
-  const lang = langOf(interaction.locale); // a panelt kirakó admin nyelvén
+  // A panel magyarul és angolul is.
+  const p = settings.ticketPanel;
   const embed = new EmbedBuilder().setColor(settings.color)
-    .setTitle(pick(settings.ticketPanel, 'title', lang))
-    .setDescription(pick(settings.ticketPanel, 'description', lang));
+    .setTitle(biLabel(p, 'title'))
+    .setDescription(`🇭🇺 ${pick(p, 'description', 'hu')}\n\n🇬🇧 ${pick(p, 'description', 'en')}`);
   const row = new ActionRowBuilder().addComponents(settings.ticketCategories.slice(0, 5).map((category) => (
-    new ButtonBuilder().setCustomId(`ticket:open:${category.id}`).setLabel(categoryLabel(category, lang))
+    new ButtonBuilder().setCustomId(`ticket:open:${category.id}`).setLabel(biLabel(category).slice(0, 80))
       .setEmoji({ name: category.emoji }).setStyle(ButtonStyle.Secondary)
   )));
   await interaction.channel.send({ embeds: [embed], components: [row] });
@@ -260,14 +288,14 @@ async function showOpenModal(interaction, [categoryId]) {
   const rows = questionsOf(category).map((question, index) => new ActionRowBuilder().addComponents(
     new TextInputBuilder()
       .setCustomId(`q${index}`)
-      .setLabel(pick(question, 'label', lang).slice(0, 45))
+      .setLabel((biLabel(question).length <= 45 ? biLabel(question) : pick(question, 'label', lang)).slice(0, 45))
       .setStyle(question.long ? TextInputStyle.Paragraph : TextInputStyle.Short)
       .setRequired(!question.optional)
       .setMaxLength(question.long ? 1000 : 200),
   ));
   await interaction.showModal(new ModalBuilder()
     .setCustomId(`ticket:modal:${category.id}`)
-    .setTitle(categoryLabel(category, lang).slice(0, 45))
+    .setTitle((biLabel(category).length <= 45 ? biLabel(category) : categoryLabel(category, lang)).slice(0, 45))
     .addComponents(rows));
 }
 
@@ -316,25 +344,25 @@ async function createTicket(interaction, [categoryId]) {
 
     // A ticket a nyitója nyelvén jelenik meg, a napló a szerver nyelvén.
     const lang = langOf(interaction.locale);
-    const T = tr.as(lang);
+    const T = (key, vars) => bi(key, vars);
     const embed = new EmbedBuilder().setColor(settings.color)
-      .setAuthor({ name: `${category.emoji} ${categoryLabel(category, lang)}` })
+      .setAuthor({ name: `${category.emoji} ${biLabel(category)}` })
       .setTitle(`Ticket #${pad(number)}`)
-      .setDescription(T('welcome', { user: user.id }))
+      .setDescription(bi('welcome', { user: user.id }, { long: true }))
       .setThumbnail(user.displayAvatarURL())
       .addFields(
         { name: T('fieldOpener'), value: `<@${user.id}>`, inline: true },
-        { name: T('fieldType'), value: categoryLabel(category, lang), inline: true },
+        { name: T('fieldType'), value: biLabel(category), inline: true },
         { name: T('status'), value: T('waiting'), inline: true },
       )
-      .setFooter({ text: T('footer') })
+      .setFooter({ text: `${tr.lang('hu', 'footer')} · ${tr.lang('en', 'footer')}` })
       .setTimestamp();
     // A régi panel gombjai még "reason" mezőt küldhetnek.
     const legacy = readAnswer(interaction, 'reason');
     if (legacy) embed.addFields({ name: `❔ ${T('defaultQuestion')}`, value: legacy.slice(0, 1024) });
     questionsOf(category).forEach((question, index) => {
       const answer = readAnswer(interaction, `q${index}`);
-      if (answer) embed.addFields({ name: `❔ ${pick(question, 'label', lang)}`, value: answer.slice(0, 1024) });
+      if (answer) embed.addFields({ name: `❔ ${biLabel(question)}`.slice(0, 256), value: answer.slice(0, 1024) });
     });
 
     await channel.send({
@@ -363,9 +391,9 @@ async function claimTicket(interaction) {
   if (!info) return void (await interaction.reply(ephemeral(t('notTicket'))));
   if (!isSupport(interaction)) return void (await interaction.reply(ephemeral(t('supportOnlyClaim'))));
 
-  const T = tr.as(ticketLang(interaction.channel));
+  const T = (key, vars) => bi(key, vars);
   const original = interaction.message.embeds[0];
-  const status = T('inWork', { user: interaction.user.id });
+  const status = `${bi('inWorkShort')}\n${bi('claimedBy')}: <@${interaction.user.id}>`;
   const embed = EmbedBuilder.from(original);
   const fields = Array.isArray(original?.fields) ? original.fields : [];
   if (fields.some((field) => STATUS_FIELDS.includes(field.name))) {
@@ -373,9 +401,9 @@ async function claimTicket(interaction) {
   } else {
     embed.addFields({ name: T('claimedBy'), value: `<@${interaction.user.id}>` }); // régi ticket
   }
-  await interaction.update({ embeds: [embed], components: [ticketButtons(ticketLang(interaction.channel), true)] });
+  await interaction.update({ embeds: [embed], components: [ticketButtons(null, true)] });
   await interaction.channel.send({
-    content: T('claimNotice', { owner: info.ownerId, staff: interaction.user.id }),
+    content: bi('claimNotice', { owner: info.ownerId, staff: interaction.user.id }, { long: true }),
     allowedMentions: { users: [info.ownerId] },
   });
   record({
@@ -394,9 +422,9 @@ async function showCloseModal(interaction) {
 
   await interaction.showModal(new ModalBuilder()
     .setCustomId('ticket:close-modal')
-    .setTitle(t('closeTitle'))
+    .setTitle(bi('closeTitle').slice(0, 45))
     .addComponents(new ActionRowBuilder().addComponents(
-      new TextInputBuilder().setCustomId('reason').setLabel(t('reasonLabel'))
+      new TextInputBuilder().setCustomId('reason').setLabel(bi('reasonLabel').slice(0, 45))
         .setStyle(TextInputStyle.Short).setRequired(false).setMaxLength(300),
     )));
 }
@@ -452,9 +480,8 @@ async function finishClose(channel, { closedById, reason, auto = false }) {
   });
 
   // A nyitó a saját nyelvén kapja az értesítést, a napló a szerver nyelvén készül.
-  const T = tr.as(ticketLang(channel));
-  const dm = [T('dmClosed', { ticket: ticketLabel(info), guild: guild.name })];
-  if (reason) dm.push(T('dmReason', { reason }));
+  const dm = [bi('dmClosed', { ticket: ticketLabel(info), guild: guild.name }, { long: true })];
+  if (reason) dm.push('', `📝 ${bi('dmReason', { reason })}`);
   await client.users.send(info.ownerId, { content: dm.join('\n'), allowedMentions: { parse: [] } })
     .catch(() => {}); // Sokaknál tiltva van a privát üzenet, ez nem hiba.
 
@@ -474,7 +501,7 @@ async function closeTicket(interaction) {
   closingChannels.add(channel.id);
   try {
     const reason = interaction.isModalSubmit?.() ? readAnswer(interaction, 'reason') : '';
-    await interaction.reply(tr.as(ticketLang(channel))('closedBy', { name: user.username }));
+    await interaction.reply(bi('closedBy', { name: user.username }, { long: true }));
     await finishClose(channel, { closedById: user.id, reason });
   } catch (error) {
     closingChannels.delete(channel.id);
@@ -489,7 +516,7 @@ async function keepOpen(interaction) {
   if (!canClose(interaction, ownerId)) return void (await interaction.reply(ephemeral(t('keepOpenDenied'))));
   await interaction.update({ components: [] });
   await interaction.channel.send({
-    content: tr.as(ticketLang(interaction.channel))('keptOpen', { name: interaction.user.username }), allowedMentions: { parse: [] },
+    content: bi('keptOpen', { name: interaction.user.username }, { long: true }), allowedMentions: { parse: [] },
   });
 }
 
@@ -499,22 +526,22 @@ async function checkInactive(channel) {
   const last = (await channel.messages.fetch({ limit: 1 })).first();
   const silentMs = Date.now() - (last?.createdTimestamp ?? channel.createdTimestamp);
   const { remindHours, closeHours } = settings.ticketInactivity;
-  const T = tr.as(ticketLang(channel));
+  const T = (key, vars) => bi(key, vars);
   const isReminder = last?.author.id === channel.client.user.id
     && REMINDER_FOOTERS.includes(last.embeds[0]?.footer?.text);
 
   if (isReminder && silentMs >= closeHours * HOUR_MS) {
     closingChannels.add(channel.id);
-    await channel.send(T('autoClosed'));
-    await finishClose(channel, { reason: T('inactivityReason', { hours: remindHours + closeHours }), auto: true })
+    await channel.send(bi('autoClosed', {}, { long: true }));
+    await finishClose(channel, { reason: tr.server('inactivityReason', { hours: remindHours + closeHours }), auto: true })
       .catch((error) => { closingChannels.delete(channel.id); throw error; });
     return;
   }
   if (!isReminder && silentMs >= remindHours * HOUR_MS) {
     const embed = new EmbedBuilder().setColor(settings.warningColor)
       .setTitle(T('reminderTitle'))
-      .setDescription(T('reminderBody', { remind: remindHours, close: closeHours }))
-      .setFooter({ text: T('reminderFooter') });
+      .setDescription(bi('reminderBody', { remind: remindHours, close: closeHours }, { long: true }))
+      .setFooter({ text: bi('reminderFooter') });
     await channel.send({
       content: `<@${info.ownerId}>`,
       embeds: [embed],
@@ -557,12 +584,12 @@ async function manageTicketMember(interaction) {
     await channel.permissionOverwrites.edit(user, {
       ViewChannel: true, SendMessages: true, ReadMessageHistory: true, AttachFiles: true,
     });
-    await interaction.reply({ content: tr.as(ticketLang(channel))('memberAdded', { user: user.id }), allowedMentions: { users: [user.id] } });
+    await interaction.reply({ content: bi('memberAdded', { user: user.id }, { long: true }), allowedMentions: { users: [user.id] } });
     return;
   }
   if (user.id === ownerId) return void (await interaction.reply(ephemeral(t('cannotRemoveOwner'))));
   await channel.permissionOverwrites.delete(user.id);
-  await interaction.reply({ content: tr.as(ticketLang(channel))('memberRemoved', { user: user.id }), allowedMentions: { parse: [] } });
+  await interaction.reply({ content: bi('memberRemoved', { user: user.id }, { long: true }), allowedMentions: { parse: [] } });
 }
 
 const PERIODS = ['7', '30', '0'];

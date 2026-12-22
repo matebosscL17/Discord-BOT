@@ -5,6 +5,27 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.40.0',
+    cim: 'Kétnyelvű ticket',
+    valtozasok: [
+      '+ A ticket panel, a gombok és a ticket csatorna üzenetei magyarul és angolul is megjelennek',
+      '+ Az átvétel, a lezárás, az emlékeztető és a privát értesítés is kétnyelvű',
+    ],
+    privatValtozasok: [
+      '! Rakd ki újra a ticket panelt a /ticket-panel paranccsal, és a régit töröld ki',
+    ],
+    en: {
+      cim: 'Bilingual tickets',
+      valtozasok: [
+        '+ The ticket panel, buttons and ticket channel messages show in Hungarian and English',
+        '+ Claiming, closing, reminders and the DM are bilingual too',
+      ],
+      privatValtozasok: [
+        '! Post the ticket panel again with /ticket-panel and delete the old one',
+      ],
+    },
+  },
+  {
     verzio: '2.39.2',
     cim: 'A bot jobban megtalálja a beállítás fájlt',
     privatValtozasok: [
