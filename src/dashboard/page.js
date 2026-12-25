@@ -880,9 +880,9 @@ const T = {
   histVia: [{ local: 'a bot telefonján', wifi: 'Wi-Fi-n', tailscale: 'Tailscale-en', internet: 'interneten' }, { local: 'on the bot phone', wifi: 'over Wi-Fi', tailscale: 'over Tailscale', internet: 'over the internet' }],
   yes: ['be', 'on'], no: ['ki', 'off'], empty: ['(üres)', '(empty)'], items: ['{n} elem', '{n} items'],
   liveSaved: ['Elmentve, már él ✓', 'Saved, already live ✓'], liveBadge: ['⚡ azonnal él', '⚡ instant'],
-  amTitle: ['🧹 Automod az elmúlt 7 napban', '🧹 Automod in the last 7 days'], amLinks: ['meghívó törölve', 'invites deleted'], amWords: ['csúnya szó törölve', 'bad words deleted'], amNew: ['gyanús új fiók', 'suspicious accounts'],
+  amTitle: ['🧹 Automod az elmúlt 7 napban', '🧹 Automod in the last 7 days'], amLinks: ['meghívó törölve', 'invites deleted'], amWords: ['csúnya szó törölve', 'bad words deleted'], amNew: ['gyanús új fiók', 'suspicious accounts'], amScam: ['átverős link', 'scam links'], amSpam: ['spam törölve', 'spam removed'],
   amRecent: ['Legutóbbi esetek', 'Recent cases'], amNone: ['Még nem volt automod eset. 👌', 'No automod cases yet. 👌'],
-  amTypes: [{ link: '🔗 Meghívó', word: '🧹 Csúnya szó', newAccount: '🕵️ Új fiók' }, { link: '🔗 Invite', word: '🧹 Bad word', newAccount: '🕵️ New account' }],
+  amTypes: [{ link: '🔗 Meghívó', word: '🧹 Csúnya szó', newAccount: '🕵️ Új fiók', scam: '🎣 Átverős link', mentions: '📣 Tömeges említés', caps: '🔠 Nagybetű', emoji: '😵 Emoji spam', duplicate: '🔁 Ismétlés' }, { link: '🔗 Invite', word: '🧹 Bad word', newAccount: '🕵️ New account', scam: '🎣 Scam link', mentions: '📣 Mass mention', caps: '🔠 All caps', emoji: '😵 Emoji spam', duplicate: '🔁 Repeat' }],
   amIntent: ['⚠️ A link- és szószűrőhöz be kell kapcsolni a MESSAGE CONTENT INTENT-et: discord.com/developers → az alkalmazásod → Bot fül → Message Content Intent. Utána nyomd meg ezt a gombot:', '⚠️ The link and word filters need MESSAGE CONTENT INTENT: discord.com/developers → your app → Bot tab → Message Content Intent. Then press this button:'],
   amRetry: ['Újrapróbálás (újraindítás)', 'Try again (restart)'],
   ntfySteps: ['Így kapsz értesítést a telefonodra: 1) Telepítsd az ingyenes ntfy appot (Play Áruház / App Store). 2) Az appban nyomd meg a + gombot, és írj be egy egyedi témanevet, pl. penthouse-x7k2q9 (ezt senki ne tudja kitalálni). 3) Írd be ugyanezt lent a „ntfy téma” mezőbe, kapcsold be, és ments. 4) Nyomd meg a Teszt gombot.', 'Get notifications on your phone: 1) Install the free ntfy app (Play Store / App Store). 2) In the app press + and type a unique topic name, e.g. penthouse-x7k2q9 (nobody should guess it). 3) Type the same in the "ntfy topic" field below, turn it on and save. 4) Press Test.'],
@@ -952,7 +952,7 @@ const T = {
   tlTickets: ['Ticketek', 'Tickets'], tlOrders: ['Rendelések', 'Orders'], tlSpent: ['Költött', 'Spent'], tlPoints: ['Hűségpont', 'Points'], tlAutomod: ['Automod eset', 'Automod hits'],
   tlApp: [{ pending: '📋 Jelentkezése elbírálásra vár', tgf: '🎤 TGF folyamatban', rejected: '❌ Legutóbbi jelentkezése elutasítva' }, { pending: '📋 Application waiting for review', tgf: '🎤 TGF in progress', rejected: '❌ Last application rejected' }],
   tlBirthday: ['🎂 Születésnap', '🎂 Birthday'], tlAfk: ['💤 Most AFK', '💤 AFK now'], tlEmpty: ['Még nincs róla esemény.', 'No events yet.'], tlEvents: ['Idővonal', 'Timeline'],
-  tlKinds: [{ ticket: '🎫 Ticket', order: '🛍️ Rendelés', 'automod-link': '🔗 Meghívó törölve', 'automod-word': '🧹 Csúnya szó', 'automod-newAccount': '🕵️ Gyanús új fiók' }, { ticket: '🎫 Ticket', order: '🛍️ Order', 'automod-link': '🔗 Invite deleted', 'automod-word': '🧹 Bad word', 'automod-newAccount': '🕵️ Suspicious account' }],
+  tlKinds: [{ ticket: '🎫 Ticket', order: '🛍️ Rendelés', 'automod-link': '🔗 Meghívó törölve', 'automod-word': '🧹 Csúnya szó', 'automod-newAccount': '🕵️ Gyanús új fiók', 'automod-scam': '🎣 Átverős link', 'automod-mentions': '📣 Tömeges említés', 'automod-caps': '🔠 Nagybetű', 'automod-emoji': '😵 Emoji spam', 'automod-duplicate': '🔁 Ismétlés' }, { ticket: '🎫 Ticket', order: '🛍️ Order', 'automod-link': '🔗 Invite deleted', 'automod-word': '🧹 Bad word', 'automod-newAccount': '🕵️ Suspicious account', 'automod-scam': '🎣 Scam link', 'automod-mentions': '📣 Mass mention', 'automod-caps': '🔠 All caps', 'automod-emoji': '😵 Emoji spam', 'automod-duplicate': '🔁 Repeat' }],
   theme: ['Téma', 'Theme'], themes: [{ neon: '💜 Lila neon', red: '❤️ Penthouse piros', light: '🤍 Fehér', rainbow: '🌈 Szivárvány' }, { neon: '💜 Purple neon', red: '❤️ Penthouse red', light: '🤍 White', rainbow: '🌈 Rainbow' }],
   statusPage: ['🌐 Nyilvános állapotoldal', '🌐 Public status page'], statusHint: ['Ezt bárki megnyithatja jelszó nélkül: látszik, hogy fut-e a bot, és hány tag van. A claude.ai-n lévő weboldal biztonsági okból nem tud élő adatot betölteni, ezért ez a bot saját oldala.', 'Anyone can open this without a password: it shows if the bot runs and the member count. The website on claude.ai cannot load live data for security reasons, so this is the bot\'s own page.'],
   caseNames: [{ kick: 'Kirúgás', ban: 'Kitiltás', unban: 'Feloldás', mute: 'Némítás', autoMute: 'Auto némítás', unmute: 'Némítás vége', warn: 'Figyelmeztetés' },
@@ -965,7 +965,7 @@ const SECTION_SUB = {
   general: ['Nyelv, napló, üdvözlés', 'Language, log, welcome'], channels: ['Hová posztol a bot', 'Where the bot posts'],
   tickets: ['Ticket, csapatkereső, figyelmeztetés', 'Tickets, group finder, warnings'], invites: ['Követés és jutalmak', 'Tracking and rewards'],
   security: ['Raid, spam, anti-nuke', 'Raid, spam, anti-nuke'], extras: ['Játszók és számlálók', 'Players and counters'],
-  automod: ['Linkszűrő, szavak, új fiókok, lépcső', 'Links, words, new accounts, ladder'], notify: ['ntfy push, akkumulátor', 'ntfy push, battery'],
+  automod: ['Átverős link, spam, szavak, új fiókok', 'Scams, spam, words, new accounts'], notify: ['ntfy push, akkumulátor', 'ntfy push, battery'],
 };
 const t = (key, vars) => { const v = T[key][LANG]; return typeof v === 'string' ? v.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m)) : v; };
 
@@ -2280,7 +2280,7 @@ function automodCard() {
     const num = (v, label, icon) => h('div', { class: 'number' }, h('i', { 'aria-hidden': 'true' }, icon), h('b', {}, String(v)), h('span', {}, label));
     const types = T.amTypes[LANG];
     panel.replaceChildren(h('h3', {}, t('amTitle')),
-      h('div', { class: 'numbers', style: 'margin:10px 0 14px' }, num(d.week.link, t('amLinks'), '🔗'), num(d.week.word, t('amWords'), '🧹'), num(d.week.newAccount, t('amNew'), '🕵️')),
+      h('div', { class: 'numbers', style: 'margin:10px 0 14px' }, num(d.week.scam || 0, t('amScam'), '🎣'), num(d.week.spam || 0, t('amSpam'), '🔁'), num(d.week.link, t('amLinks'), '🔗'), num(d.week.word, t('amWords'), '🧹'), num(d.week.newAccount, t('amNew'), '🕵️')),
       ...(d.recent.length ? [h('h4', {}, t('amRecent')), h('ul', { class: 'list' }, d.recent.slice(0, 8).map((x) => h('li', {}, h('b', {}, types[x.type] || x.type), h('span', {}, x.name), h('span', { class: 'dim' }, duration(Date.now() - x.time)))))]
         : [h('p', { class: 'hint' }, t('amNone'))]));
     animateIn(panel);

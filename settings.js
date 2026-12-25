@@ -224,6 +224,27 @@ module.exports = {
         'nigger', 'nigga', 'faggot', 'retard', 'whore', 'cunt', 'kys',
       ],
     },
+    scam: {
+      // Átverős link szűrő: hamis Discord / Steam / „free nitro” oldalak. Az igazi oldalakra nem szól.
+      enabled: true,
+      // Mit csináljon a küldővel (általában feltört fiók): 'timeout' = némítás, 'kick', 'ban', 'delete' = csak törlés
+      action: 'timeout',
+      timeoutHours: 24,
+      // Ide írhatsz plusz tiltott oldalakat (pl. 'valami-csalas.ru')
+      extraDomains: [],
+      // Ezekre az oldalakra soha ne szóljon (ha tévesen jelezne valamit)
+      allowDomains: [],
+    },
+    spam: {
+      // Tömeges említés: ennyi különböző tag/rang pingelése egy üzenetben (a @everyone 5-nek számít)
+      mentions: { enabled: true, max: 5, warn: true },
+      // Csupa nagybetű: legalább ennyi betűs üzenetnél, ha a betűk ennyi %-a nagybetű
+      caps: { enabled: true, minLength: 12, percent: 75 },
+      // Túl sok emoji egy üzenetben
+      emoji: { enabled: true, max: 10 },
+      // Ugyanaz az üzenet ennyiszer, ennyi másodpercen belül → törlés és rövid némítás
+      duplicates: { enabled: true, count: 3, seconds: 30, timeoutMinutes: 5, warn: false },
+    },
     newAccounts: {
       // Gyanús új fiók: ennél fiatalabb fiók belépésekor jelez
       enabled: true,

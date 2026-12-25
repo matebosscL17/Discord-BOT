@@ -5,6 +5,35 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.41.0',
+    cim: 'Átverős link szűrő és spam szűrők',
+    valtozasok: [
+      '+ A bot törli az átverős linkeket (hamis Discord, Steam, „free nitro” oldalak), és figyelmeztet, hogy ne kattints rájuk',
+      '+ Spam szűrők: túl sok említés, csupa nagybetű, túl sok emoji, ugyanaz az üzenet többször egymás után',
+      '! Ha a fiókodból átverős link ment ki, valaki belépett a fiókodba: azonnal változtass jelszót',
+    ],
+    privatValtozasok: [
+      '+ Az átverős linket küldőt a bot alapból 24 órára némítja (gyakran feltört fiók), és privátban szól neki. Kirúgásra vagy kitiltásra is állítható',
+      '+ Minden szűrő külön kapcsolható és állítható az Automod oldalon, mentés után azonnal él',
+      '+ Plusz tiltott oldalak és „soha ne szóljon” oldalak listája, ha valamit tévesen jelezne',
+      '+ Az Automod oldalon és a tagok idővonalán is látszanak az új esetek',
+    ],
+    en: {
+      cim: 'Scam link filter and spam filters',
+      valtozasok: [
+        '+ The bot deletes scam links (fake Discord, Steam, free nitro sites) and warns not to click them',
+        '+ Spam filters: too many mentions, all caps, too many emojis, the same message repeated',
+        '! If a scam link was sent from your account, someone got into it: change your password right away',
+      ],
+      privatValtozasok: [
+        '+ The scam sender is timed out for 24 hours by default (often a hacked account) and gets a DM. Can be set to kick or ban',
+        '+ Every filter can be switched and tuned on the Automod page, live right after saving',
+        '+ Extra blocked sites and a never-flag list, in case something is flagged by mistake',
+        '+ New cases show on the Automod page and on member timelines',
+      ],
+    },
+  },
+  {
     verzio: '2.40.0',
     cim: 'Kétnyelvű ticket',
     valtozasok: [

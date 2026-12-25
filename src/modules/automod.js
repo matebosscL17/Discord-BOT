@@ -13,6 +13,17 @@ const { notify } = require('../notify');
 const tr = translator({
   hu: {
     linkGone: '🔗 {user}, idegen szerver meghívóját csak a partner csatornában lehet küldeni. / Server invites are only allowed in the partner channel.',
+    scamGone: '🎣 {user} üzenetét töröltem: átverős (adathalász) linket tartalmazott. Ne kattints ilyenre! / Removed a scam link. Never click these!',
+    scamDm: '🎣 A(z) **{guild}** szerveren töröltem az üzenetedet, mert átverős linket tartalmazott. Ha nem te küldted, **valaki belépett a fiókodba**: azonnal változtass jelszót, és kapcsold be a kétlépcsős azonosítást.\n\n🎣 Your message on **{guild}** was removed because it had a scam link. If you did not send it, **your account was hacked**: change your password now and turn on 2FA.',
+    logScam: '🎣 Automod: átverős link',
+    mentionGone: '📣 {user}, egyszerre túl sok embert pingeltél meg. / Too many mentions at once.',
+    capsGone: '🔠 {user}, kérlek ne írj csupa nagybetűvel. / Please do not write in all caps.',
+    emojiGone: '😵 {user}, túl sok emoji volt az üzenetben. / Too many emojis in one message.',
+    dupGone: '🔁 {user}, ne küldd el ugyanazt többször. / Please do not repeat the same message.',
+    logSpam: '🧹 Automod: spam ({kind})',
+    warnScam: 'Átverős link (automod)',
+    warnMention: 'Tömeges említés (automod)',
+    warnDup: 'Ismételt üzenet, spam (automod)',
     wordGone: '🧹 {user}, ez a szó itt nem engedélyezett. / That word is not allowed here.',
     logLink: '🔗 Automod: meghívó törölve',
     logWord: '🧹 Automod: csúnya szó törölve',
@@ -29,6 +40,17 @@ const tr = translator({
   },
   en: {
     linkGone: '🔗 {user}, server invites are only allowed in the partner channel.',
+    scamGone: '🎣 Removed a message from {user}: it had a scam (phishing) link. Never click these!',
+    scamDm: '🎣 Your message on **{guild}** was removed because it had a scam link. If you did not send it, **your account was hacked**: change your password now and turn on 2FA.',
+    logScam: '🎣 Automod: scam link',
+    mentionGone: '📣 {user}, too many mentions at once.',
+    capsGone: '🔠 {user}, please do not write in all caps.',
+    emojiGone: '😵 {user}, too many emojis in one message.',
+    dupGone: '🔁 {user}, please do not repeat the same message.',
+    logSpam: '🧹 Automod: spam ({kind})',
+    warnScam: 'Scam link (automod)',
+    warnMention: 'Mass mention (automod)',
+    warnDup: 'Repeated messages, spam (automod)',
     wordGone: '🧹 {user}, that word is not allowed here.',
     logLink: '🔗 Automod: invite deleted',
     logWord: '🧹 Automod: bad word deleted',
@@ -173,11 +195,141 @@ async function checkWords(message) {
   return true;
 }
 
+// ===== Átverős (adathalász) linkek =====
+const scamCfg = () => cfg().scam ?? {};
+// Az igazi oldalak: ezekre nem szól.
+const OFFICIAL = [
+  'discord.com', 'discord.gg', 'discordapp.com', 'discordapp.net', 'discord.media', 'discord.new', 'discord.gift', 'discordstatus.com', 'dis.gd',
+  'steampowered.com', 'steamcommunity.com', 'steamstatic.com', 'steamgames.com', 'steam.tv', 'steamchina.com',
+  // Ismert, megbízható Discordos oldalak (szerverlisták, botok)
+  'discords.com', 'disboard.org', 'top.gg', 'discordbotlist.com', 'discord.me', 'discordlist.gg', 'discadia.com', 'dyno.gg', 'mee6.xyz', 'carl.gg', 'discordservers.com', 'discord.st',
+  'epicgames.com', 'roblox.com', 'twitch.tv', 'youtube.com', 'youtu.be', 'tiktok.com', 'instagram.com', 'x.com', 'twitter.com',
+];
+// Ismert csaló minták a domain nevében (pl. dlscord, disc0rd, steamcommunlty).
+const BAIT_WORDS = ['discord', 'nitro', 'steam', 'gift', 'airdrop', 'skins', 'cs2', 'csgo', 'robux'];
+const LOOKALIKE = /(d[il1!|][sz5]c[o0][rг]d|d[il1]scorcl|disc[o0]rd-?(app|gift|nitro)|dlscord|disoord|discrod|dicsord|steam(c[o0]mmun[il1]ty|communiity|commnunity|powered)|stearn|stean|ste[a4]m-?(gift|trade|offer)|free-?nitro|nitro-?(gift|free|drop))/i;
+const SCAM_TEXT = /(free\s*(discord\s*)?nitro|nitro\s*(for\s*)?free|ingyen(es)?\s*nitro|steam\s*(gift|ajándék)|claim\s*(your\s*)?(gift|nitro|reward)|i'?m\s*leaving\s*cs|giving\s*away\s*(my\s*)?(skins|inventory)|3\s*months?\s*(of\s*)?nitro)/i;
+const URL_RE = /\bhttps?:\/\/([^\s/<>)"']+)[^\s<>)"']*/gi;
+const domainOf = (host) => host.toLowerCase().replace(/^www\./, '').replace(/:\d+$/, '');
+const isOfficial = (domain) => [...OFFICIAL, ...(scamCfg().allowDomains ?? [])].some((good) => domain === good || domain.endsWith(`.${good}`));
+const editDistance = (a, b) => {
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i += 1) {
+    let prev = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      const tmp = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = tmp;
+    }
+  }
+  return row[b.length];
+};
+
+// Megmondja, miért gyanús a link (vagy null).
+function scamReason(text) {
+  const domains = [...String(text).matchAll(URL_RE)].map((m) => domainOf(m[1]));
+  // Álcázott link: [discord.com](valami-más.ru)
+  const masked = [...String(text).matchAll(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/gi)]
+    .find(([, label, url]) => /\b[\w-]+\.(com|gg|net|ru|xyz|gift)\b/i.test(label) && !isOfficial(domainOf(new URL(url).hostname)));
+  if (masked) return 'masked';
+  for (const domain of domains) {
+    if (isOfficial(domain)) continue;
+    if ((scamCfg().extraDomains ?? []).some((bad) => domain === bad || domain.endsWith(`.${bad}`))) return 'list';
+    if (domain.startsWith('xn--') || domain.includes('.xn--')) return 'punycode';
+    if (LOOKALIKE.test(domain)) return 'lookalike';
+    const base = domain.split('.').slice(-2, -1)[0] ?? '';
+    if (['discord', 'discordapp', 'steamcommunity', 'steampowered'].some((good) => base !== good && base.length >= 5 && editDistance(base, good) <= 2)) return 'lookalike';
+    if (BAIT_WORDS.some((word) => domain.includes(word)) && SCAM_TEXT.test(text)) return 'bait';
+  }
+  if (domains.some((d) => !isOfficial(d)) && SCAM_TEXT.test(text) && /@everyone|@here/.test(text)) return 'bait';
+  return null;
+}
+
+async function checkScam(message) {
+  if (scamCfg().enabled === false) return false;
+  const reason = scamReason(message.content);
+  if (!reason) return false;
+  await message.delete().catch(() => {});
+  await shortNotice(message.channel, tr.server('scamGone', { user: `<@${message.author.id}>` }));
+  remember('scam', message.author.id, { channelId: message.channel.id, text: reason });
+  await sendLog(message.guild, { title: tr.server('logScam'), description: tr.server('logBody', { user: message.author.id, channel: message.channel.id, text: `||${message.content.slice(0, 900)}||` }), color: settings.errorColor });
+  notify('automod', '🎣 Átverős link', `${message.author.username} • #${message.channel.name ?? ''}`, { tags: ['fishing_pole_and_fish'], priority: 4 });
+  // Általában feltört fiók küldi: némítás (vagy kirúgás / kitiltás), és szólunk neki privátban.
+  const action = scamCfg().action ?? 'timeout';
+  const member = message.member;
+  if (action === 'timeout' && member?.moderatable) await member.timeout(Math.min(672, Number(scamCfg().timeoutHours) || 24) * 3600000, 'Átverős link (automod)').catch(() => {});
+  if (action === 'kick' && member?.kickable) await member.kick('Átverős link (automod)').catch(() => {});
+  if (action === 'ban' && member?.bannable) await member.ban({ reason: 'Átverős link (automod)', deleteMessageSeconds: 3600 }).catch(() => {});
+  await message.author.send(tr.server('scamDm', { guild: message.guild.name })).catch(() => {});
+  return true;
+}
+
+// ===== Spam szűrők =====
+const spamCfg = () => cfg().spam ?? {};
+const recent = new Map(); // userId → [{ text, time, message }]
+const EMOJI_RE = /<a?:\w+:\d+>|\p{Extended_Pictographic}/gu;
+
+async function spamHit(message, kind, noticeKey, warnKey) {
+  await message.delete().catch(() => {});
+  await shortNotice(message.channel, tr.server(noticeKey, { user: `<@${message.author.id}>` }));
+  remember(kind, message.author.id, { channelId: message.channel.id, text: message.content.slice(0, 120) });
+  await sendLog(message.guild, { title: tr.server('logSpam', { kind }), description: tr.server('logBody', { user: message.author.id, channel: message.channel.id, text: message.content.slice(0, 900) }), color: settings.warningColor });
+  if (warnKey) await maybeWarn(message, tr.server(warnKey), true);
+  return true;
+}
+
+async function checkSpam(message) {
+  const c = spamCfg();
+  const text = message.content;
+  // Tömeges említés: különböző tagok és rangok, a @everyone is számít.
+  const m = c.mentions ?? {};
+  if (m.enabled !== false) {
+    const count = new Set([...message.mentions.users.keys(), ...message.mentions.roles.keys()]).size + (message.mentions.everyone ? 5 : 0);
+    if (count >= (Number(m.max) || 5)) return spamHit(message, 'mentions', 'mentionGone', m.warn !== false ? 'warnMention' : null);
+  }
+  // Csupa nagybetű: csak hosszabb üzenetnél, a betűk legalább X%-a nagy.
+  const caps = c.caps ?? {};
+  if (caps.enabled !== false) {
+    const letters = text.replace(/<[^>]+>|https?:\/\/\S+/g, '').match(/\p{L}/gu) ?? [];
+    const upper = letters.filter((ch) => ch !== ch.toLowerCase()).length;
+    if (letters.length >= (Number(caps.minLength) || 12) && (upper / letters.length) * 100 >= (Number(caps.percent) || 75)) {
+      return spamHit(message, 'caps', 'capsGone', null);
+    }
+  }
+  // Túl sok emoji.
+  const emoji = c.emoji ?? {};
+  if (emoji.enabled !== false && (text.match(EMOJI_RE) ?? []).length > (Number(emoji.max) || 10)) return spamHit(message, 'emoji', 'emojiGone', null);
+  // Ugyanaz az üzenet többször, rövid időn belül (akár más csatornákban is).
+  const dup = c.duplicates ?? {};
+  if (dup.enabled !== false) {
+    const key = text.toLowerCase().replace(/\s+/g, ' ').trim();
+    const windowMs = (Number(dup.seconds) || 30) * 1000;
+    const list = (recent.get(message.author.id) ?? []).filter((item) => Date.now() - item.time < windowMs);
+    list.push({ key, time: Date.now(), message });
+    recent.set(message.author.id, list.slice(-20));
+    if (recent.size > 5000) recent.delete(recent.keys().next().value);
+    const same = list.filter((item) => item.key === key);
+    // A rövid válaszok (ok, xd, igen) nem számítanak.
+    if (key.length >= 5 && same.length >= (Number(dup.count) || 3)) {
+      for (const item of same.slice(0, -1)) await item.message.delete().catch(() => {});
+      recent.set(message.author.id, list.filter((item) => item.key !== key));
+      const minutes = Number(dup.timeoutMinutes) || 0;
+      if (minutes && message.member?.moderatable) await message.member.timeout(minutes * 60000, 'Ismételt üzenet, spam (automod)').catch(() => {});
+      return spamHit(message, 'duplicate', 'dupGone', dup.warn ? 'warnDup' : null);
+    }
+  }
+  return false;
+}
+
 async function onMessage(message) {
   if (!message.guild || message.guild.id !== config.guildId || message.author?.bot || message.webhookId) return;
   if (!message.content || exempt(message.member)) return;
+  // Az átverős link a legfontosabb, az megy először.
+  if (await checkScam(message)) return;
   if (await checkLinks(message)) return;
-  await checkWords(message);
+  if (await checkWords(message)) return;
+  await checkSpam(message);
 }
 
 async function onEdit(oldMessage, newMessage) {
@@ -251,5 +403,5 @@ module.exports = {
   hits,
   contentBlocked,
   FALLBACK_FILE,
-  _internal: { findBadWord, normalize, linkAllowedHere, INVITE_RE },
+  _internal: { findBadWord, normalize, linkAllowedHere, INVITE_RE, scamReason, checkSpam },
 };

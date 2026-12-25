@@ -577,8 +577,14 @@ async function handleApi(req, res, client, path, url, by) {
     const list = automod.hits();
     const week = Date.now() - 7 * DAY_MS;
     return json(res, 200, {
-      week: { link: list.filter((h) => h.type === 'link' && h.time > week).length, word: list.filter((h) => h.type === 'word' && h.time > week).length, newAccount: list.filter((h) => h.type === 'newAccount' && h.time > week).length },
-      recent: list.slice(-25).reverse().map((h) => ({ ...h, name: nameOf(h.userId), text: h.type === 'word' ? '•••' : h.text })),
+      week: {
+        link: list.filter((h) => h.type === 'link' && h.time > week).length,
+        word: list.filter((h) => h.type === 'word' && h.time > week).length,
+        newAccount: list.filter((h) => h.type === 'newAccount' && h.time > week).length,
+        scam: list.filter((h) => h.type === 'scam' && h.time > week).length,
+        spam: list.filter((h) => ['mentions', 'caps', 'emoji', 'duplicate'].includes(h.type) && h.time > week).length,
+      },
+      recent: list.slice(-25).reverse().map((h) => ({ ...h, name: nameOf(h.userId), text: h.type === 'word' || h.type === 'scam' ? '•••' : h.text })),
       contentBlocked: automod.contentBlocked(),
     });
   }
