@@ -33,6 +33,7 @@ const shop = require('./shop');
 const embedMessage = require('../embedMessage');
 const roleMenus = require('./rolemenus');
 const applications = require('./applications');
+const autoUpdate = require('./autoupdate');
 
 // Webes vezérlőpult. Bekapcsolás: a .env fájlba (vagy a hosting panelre) írd be a DASHBOARD_PASSWORD sort.
 // Telefonon a böngészőben: http://localhost:3000  (a port a DASHBOARD_PORT-tal állítható)
@@ -570,6 +571,7 @@ async function handleApi(req, res, client, path, url, by) {
     return json(res, 200, shop.summary(nameOf));
   }
   if (req.method === 'GET' && path === '/api/rolemenus') return json(res, 200, { list: roleMenus.load() });
+  if (req.method === 'GET' && path === '/api/update') return json(res, 200, autoUpdate.status());
   if (req.method === 'GET' && path === '/api/phone') return json(res, 200, phone.status(client));
   if (req.method === 'GET' && path === '/api/automod') {
     const guild = await client.guilds.fetch(config.guildId).catch(() => null);
@@ -670,6 +672,14 @@ async function handleApi(req, res, client, path, url, by) {
     console.log('Vezérlőpult: MESSAGE CONTENT INTENT újrapróbálása, újraindítás...');
     setTimeout(() => process.exit(0), 800).unref?.();
     return undefined;
+  }
+  if (path === '/api/update/check') {
+    try { await autoUpdate.check(); } catch (error) { return json(res, 400, { error: 'failed', detail: error.message.slice(0, 200), ...autoUpdate.status() }); }
+    return json(res, 200, autoUpdate.status());
+  }
+  if (path === '/api/update/apply') {
+    const result = await autoUpdate.apply(client, { reason: 'manual' });
+    return json(res, result.ok ? 200 : 400, { ...result, ...autoUpdate.status() });
   }
   if (path === '/api/applications/panel') {
     if (!SNOWFLAKE.test(String(body.channelId ?? ''))) return json(res, 400, { error: 'invalid' });

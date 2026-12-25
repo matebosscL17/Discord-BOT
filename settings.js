@@ -450,6 +450,10 @@ module.exports = {
   // true = bárhonnan elérhető az interneten is, egy ingyenes Cloudflare alagúton (Termuxban: pkg install cloudflared).
   // Csak legalább 10 karakteres DASHBOARD_PASSWORD esetén indul. A cím minden indításkor új (a bot elküldi privátban).
   dashboardRemote: true,
+  // Automatikus frissítés a GitHubról (ugyanaz, mint az "npm run update", csak magától).
+  // mode: 'auto' = letölti és újraindul, 'notify' = csak szól, hogy van új verzió. hours = milyen gyakran nézze.
+  autoUpdate: { enabled: true, mode: 'auto', hours: 6 },
+
   // Nyilvános állapotoldal belépés nélkül: <cím>/allapot (és /status.json). Csak a bot állapota és a taglétszám látszik.
   publicStatus: true,
   // Tailscale: a bot telefonjának neve a Tailscale-ben (pl. 'penthouse'). Így az állandó link: http://penthouse:3000

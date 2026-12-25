@@ -24,6 +24,7 @@ const MODULES = {
   'counters.js': ['🔢', 'Számlálók', 'Counters', 'Számláló csatornanevek', 'Counter channel names'],
   'schedules.js': ['⏰', 'Időzített üzenetek', 'Scheduled messages', 'Heti és egyszeri bejelentések', 'Weekly and one-time announcements'],
   'rolemenus.js': ['🎛️', 'Rangmenük', 'Role menus', 'Gombos rangválasztó panelek', 'Button role pickers'],
+  'autoupdate.js': ['🔄', 'Automatikus frissítés', 'Auto update', 'Frissítés a GitHubról', 'Updates from GitHub'],
   'customcommands.js': ['⌨️', 'Egyedi parancsok', 'Custom commands', '/info válaszok', '/info replies'],
   'utility.js': ['🧰', 'Hasznos parancsok', 'Utility commands', 'Avatar, szerver infó, stb.', 'Avatar, server info, etc.'],
 };

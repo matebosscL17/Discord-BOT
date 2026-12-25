@@ -5,6 +5,25 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.42.0',
+    cim: 'Automatikus frissítés',
+    privatValtozasok: [
+      '+ A bot 6 óránként megnézi a GitHubot, és ha van új verzió, magától letölti és újraindul. Nem kell többé npm run update',
+      '+ Vezérlőpult → Általános: látszik a verzió, mikor nézte utoljára, mi az újdonság, és van „Ellenőrzés most” és „Frissítés most” gomb',
+      '+ Beállítható, hogy csak szóljon (push értesítés és napló), vagy magától frissítsen, és hogy milyen gyakran nézze',
+      '! Ha a bot mappájában kézzel átírtál egy fájlt, nem írja felül, hanem szól',
+    ],
+    en: {
+      cim: 'Automatic updates',
+      privatValtozasok: [
+        '+ Every 6 hours the bot checks GitHub, and if there is a new version it downloads it and restarts by itself. No more npm run update',
+        '+ Dashboard → General: shows the version, the last check, what is new, with Check now and Update now buttons',
+        '+ Choose whether it only tells you (push and log) or updates by itself, and how often it checks',
+        '! If you edited a file in the bot folder by hand, it does not overwrite it, it tells you instead',
+      ],
+    },
+  },
+  {
     verzio: '2.41.0',
     cim: 'Átverős link szűrő és spam szűrők',
     valtozasok: [

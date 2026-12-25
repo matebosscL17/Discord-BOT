@@ -9,6 +9,9 @@ const sections = [
     fields: [
       { path: 'language', type: 'select', options: [['hu', 'Magyar'], ['en', 'English']], label: ['Közös üzenetek nyelve', 'Language of shared messages'] },
       { path: 'tailscaleName', type: 'text', max: 60, label: ['Tailscale név (a bot telefonjának neve a Tailscale-ben, pl. penthouse)', 'Tailscale name (the bot phone name in Tailscale, e.g. penthouse)'] },
+      { path: 'autoUpdate.enabled', type: 'bool', label: ['🔄 Automatikus frissítés a GitHubról', '🔄 Automatic updates from GitHub'] },
+      { path: 'autoUpdate.mode', type: 'select', options: [['auto', 'Magától frissít és újraindul / Update and restart'], ['notify', 'Csak szól, ha van új / Only notify']], label: ['🔄 Mit csináljon, ha van új verzió', '🔄 What to do when there is a new version'] },
+      { path: 'autoUpdate.hours', type: 'number', min: 1, max: 48, label: ['🔄 Ennyi óránként nézze meg (újraindítás után él)', '🔄 Check every this many hours (after restart)'] },
       { path: 'dashboardRemote', type: 'bool', label: ['Vezérlőpult bárhonnan, interneten is (Cloudflare alagút)', 'Dashboard from anywhere, over the internet (Cloudflare tunnel)'] },
       { path: 'publicStatus', type: 'bool', label: ['Nyilvános állapotoldal (/allapot): bárki láthatja, hogy fut-e a bot és hány tag van', 'Public status page (/status): anyone can see if the bot runs and the member count'] },
       { path: 'dashboardLan', type: 'bool', label: ['Más eszközről is elérhető a vezérlőpult (ugyanazon a Wi-Fi-n)', 'Dashboard reachable from other devices (same Wi-Fi)'] },

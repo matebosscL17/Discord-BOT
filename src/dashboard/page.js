@@ -529,6 +529,9 @@ html[data-theme=rainbow] .osteps span.now{background:linear-gradient(180deg,hsl(
 @keyframes rbSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){html[data-theme=rainbow],html[data-theme=rainbow] *,.th-rainbow i{animation:none!important}}
 
+/* ===== 2.42.0: automatikus frissítés ===== */
+.upline{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 6px}.upver{font-size:26px;font-weight:800;background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+
 /* ===== 2.39.0: időre szóló jelentkezés ===== */
 input[type=datetime-local]{background:rgba(255,255,255,.06);border:1px solid var(--bub-edge);border-radius:20px;padding:10px 14px;width:100%;color:inherit;font:inherit;color-scheme:dark;margin:0}
 html[data-theme=light] input[type=datetime-local]{background:#fff;color-scheme:light}
@@ -916,6 +919,11 @@ const T = {
   sPanels: ['🚀 Panelek kirakása', '🚀 Post panels'], sPanelPrice: ['Árlista és készlet panel', 'Price list and stock panel'], sPanelWish: ['Kívánságlista panel', 'Wishlist panel'], sPanelPost: ['Kirakás', 'Post'], sPanelOk: ['A panel kikerült, és magától frissül!', 'Posted, and it updates by itself!'],
   sPanelHint: ['A panel magától frissül, ha változik a készlet vagy a kívánságlista. Ha újra kirakod, a régit a bot törli.', 'The panel updates itself when stock or the wishlist changes. Posting again deletes the old one.'],
   sPanelAt: ['Most itt van:', 'Currently in:'],
+  upTitle: ['🔄 Frissítés', '🔄 Updates'], upLatest: ['✓ A legújabb verzió fut', '✓ Running the latest version'], upAvailable: ['Új verzió: {v}', 'New version: {v}'], upUpdating: ['Frissítés…', 'Updating…'],
+  upBlocked: ['Kézzel módosított fájlok miatt nem frissít (git status)', 'Not updating because of hand-edited files (git status)'], upError: ['Nem sikerült elérni a GitHubot', 'Could not reach GitHub'],
+  upNoGit: ['Nem git-tel lett telepítve, ezért nem tud frissíteni', 'Not installed with git, cannot update'], upNotYet: ['Még nem nézte meg', 'Not checked yet'],
+  upRestart: ['✓ Frissítve, újraindul', '✓ Updated, restarting'], upCheck: ['Ellenőrzés most', 'Check now'], upNow: ['Frissítés most', 'Update now'], upDone: ['Frissítve: {v}! A bot újraindul…', 'Updated to {v}! Restarting…'],
+  upLast: ['Utoljára nézte: {d}', 'Last checked: {d}'], upModeAuto: ['{h} óránként magától frissít', 'updates itself every {h} hours'], upModeNotify: ['{h} óránként szól, ha van új', 'tells you every {h} hours if there is a new one'], upOff: ['Az automatikus frissítés ki van kapcsolva', 'Automatic updates are off'],
   awTitle: ['⏳ Jelentkezések most', '⏳ Applications right now'], awPost: ['🚀 Panel kirakása ide', '🚀 Post the panel here'], awPosted: ['A panel kikerült! Magától frissül, ha egy jelentkezés nyílik vagy zárul.', 'Posted! It updates itself when applications open or close.'],
   awHint: ['Az időpontok magyar idő szerint értendők. Határidő után a gomb a panelen magától lezárul 🔒, kezdéskor magától kinyílik (percenként ellenőrzi). Discordban: /jelentkezes-ido. A régi panel is frissül, ha valaki egyszer rányomott.', 'Times are Hungarian time. After the deadline the button locks itself 🔒, and opens at the start time (checked every minute). In Discord: /application-time. The old panel updates too once someone has pressed it.'],
   awStates: [{ open: '🟢 Nyitva', notYet: '⏳ Még nem nyílt meg', ended: '🔴 Lezárult', off: '🔴 Zárva' }, { open: '🟢 Open', notYet: '⏳ Not open yet', ended: '🔴 Ended', off: '🔴 Closed' }],
@@ -2347,6 +2355,40 @@ function appWindowCard() {
     h('div', { class: 'row' }, channelSelect('text', '', (v) => { target = v; }), btn));
 }
 
+// ---- Automatikus frissítés ----
+function updateCard() {
+  const box = h('div', { class: 'panel pad upd' }, h('h3', {}, t('upTitle')), h('p', { class: 'dim' }, '…'));
+  const fmt = new Intl.DateTimeFormat(LANG ? 'en-GB' : 'hu-HU', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const draw = (u) => {
+    const st = { uptodate: ['ok', t('upLatest')], available: ['new', t('upAvailable', { v: u.remoteVersion || '?' })], updating: ['new', t('upUpdating')], updated: ['ok', t('upRestart')], blocked: ['bad', t('upBlocked')], error: ['bad', t('upError')], nogit: ['bad', t('upNoGit')], idle: ['', t('upNotYet')] }[u.status] || ['', u.status];
+    const checkBtn = h('button', { class: 'btn ghost small', type: 'button', onclick: async () => {
+      checkBtn.disabled = true;
+      try { draw(await api('/api/update/check', {})); } catch (e) { toast(t('upError'), true); if (e.data) draw(e.data); }
+      checkBtn.disabled = false;
+    } }, '🔍 ' + t('upCheck'));
+    let armed = null;
+    const applyBtn = h('button', { class: 'btn small', type: 'button', onclick: async () => {
+      if (!armed) { applyBtn.textContent = t('sendSure'); armed = setTimeout(() => { armed = null; applyBtn.textContent = '⬇️ ' + t('upNow'); }, 3000); return; }
+      clearTimeout(armed); applyBtn.disabled = true; applyBtn.textContent = '⏳ ' + t('upUpdating');
+      try {
+        const r = await api('/api/update/apply', {});
+        if (r.updated) { toast(t('upDone', { v: r.to })); confetti(); if (r.restarting) setTimeout(() => location.reload(), 15000); }
+        else toast(t('upLatest'));
+        draw(r);
+      } catch (e) { toast(t('upError'), true); if (e.data) draw(e.data); }
+    } }, '⬇️ ' + t('upNow'));
+    box.replaceChildren(...[h('h3', {}, t('upTitle')),
+      h('div', { class: 'upline' }, h('span', { class: 'upver' }, 'v' + u.version), h('span', { class: 'aw aw-' + (st[0] === 'ok' ? 'open' : st[0] === 'new' ? 'notYet' : 'off') }, st[1])),
+      h('p', { class: 'hint' }, (u.lastCheck ? t('upLast', { d: fmt.format(u.lastCheck) }) + ' · ' : '') + (u.enabled ? (u.mode === 'notify' ? t('upModeNotify', { h: u.hours }) : t('upModeAuto', { h: u.hours })) : t('upOff'))),
+      u.commits && u.commits.length ? h('ul', { class: 'list' }, u.commits.slice(0, 5).map((c) => h('li', {}, '🆕', h('span', {}, c)))) : null,
+      u.error && u.status !== 'uptodate' ? h('p', { class: 'hint', style: 'color:#fda4af' }, u.error === 'local-changes' ? t('upBlocked') : u.error) : null,
+      h('div', { class: 'actions', style: 'margin:8px 0 0' }, checkBtn, u.status === 'available' ? applyBtn : null)].filter(Boolean));
+    animateIn(box);
+  };
+  api('/api/update').then(draw).catch(() => box.replaceChildren(h('h3', {}, t('upTitle')), h('p', { class: 'hint' }, t('error'))));
+  return box;
+}
+
 // ---- Nyilvános állapotoldal linkjei ----
 function statusCard() {
   const box = h('div', { class: 'panel pad' }, h('h3', {}, t('statusPage')), h('p', { class: 'hint' }, t('statusHint')));
@@ -2428,7 +2470,7 @@ function historyView() {
 function sectionView(sec) {
   const top = [];
   if (sec.id === 'automod') top.push(automodCard());
-  if (sec.id === 'general') top.push(statusCard());
+  if (sec.id === 'general') top.push(updateCard(), statusCard());
   if (sec.id === 'applications') top.push(appWindowCard());
   if (sec.id === 'notify') top.push(notifyCard(), phoneCard(STATS && STATS.phone));
   if (sec.live) top.push(h('p', { class: 'live-badge' }, t('liveBadge')));
