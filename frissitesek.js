@@ -5,6 +5,33 @@
 // Az "en" rész nem kötelező: ha a settings.js-ben language: 'en', ezt használja helyette.
 module.exports = [
   {
+    verzio: '2.43.0',
+    cim: 'Elérhető csapat panel és aktivitás hőtérkép',
+    valtozasok: [
+      '+ Új panel: látszik, ki segít most a csapatból (szolgálatban), és ki mikor írt utoljára',
+      '+ Ha senki sincs szolgálatban, a panel szól, hogy nyiss ticketet, és amint valaki ráér, válaszol',
+    ],
+    privatValtozasok: [
+      '+ A csapattagok a panel gombjával vagy a /szolgalat paranccsal lépnek szolgálatba és ki. 8 óra után magától kilépteti őket',
+      '+ /csapat-panel: kirakja a panelt. A vezérlőpulton (Emeletek és csapat) is kirakható, és ott ki is léptethetsz valakit',
+      '+ Áttekintő: hőtérkép, hogy a hét melyik napján, hány órakor a legaktívabb a szerver, és mikor a legjobb bejelentést kirakni',
+      '! A hőtérkép mostantól gyűjt adatot, pár nap után lesz igazán hasznos',
+    ],
+    en: {
+      cim: 'Team available panel and activity heatmap',
+      valtozasok: [
+        '+ New panel: shows who from the team is helping now (on duty), and when others last wrote',
+        '+ If nobody is on duty, the panel tells you to open a ticket, and someone will answer as soon as they can',
+      ],
+      privatValtozasok: [
+        '+ Team members go on and off duty with the panel button or /duty. After 8 hours they are set off duty automatically',
+        '+ /staff-panel posts the panel. You can also post it on the dashboard (Floors and team) and set someone off duty there',
+        '+ Overview: a heatmap of which day and hour the server is most active, and the best time for announcements',
+        '! The heatmap starts collecting now, it gets really useful after a few days',
+      ],
+    },
+  },
+  {
     verzio: '2.42.0',
     cim: 'Automatikus frissítés',
     privatValtozasok: [

@@ -93,6 +93,15 @@ module.exports = {
     staffRoleIds: [],
   },
 
+  // ===== Csapat online panel (/csapat-panel, /szolgalat) =====
+  staffPanel: {
+    enabled: true,
+    // Ennyi óra után magától kilépteti a szolgálatból azt, aki elfelejtette
+    autoOffHours: 8,
+    // A nem elérhető csapattagoknál látszódjon-e, mikor írtak utoljára
+    showLastSeen: true,
+  },
+
   // ===== AFK (/afk) =====
   afk: { enabled: true },
 

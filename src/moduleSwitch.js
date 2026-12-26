@@ -25,6 +25,7 @@ const MODULES = {
   'schedules.js': ['⏰', 'Időzített üzenetek', 'Scheduled messages', 'Heti és egyszeri bejelentések', 'Weekly and one-time announcements'],
   'rolemenus.js': ['🎛️', 'Rangmenük', 'Role menus', 'Gombos rangválasztó panelek', 'Button role pickers'],
   'autoupdate.js': ['🔄', 'Automatikus frissítés', 'Auto update', 'Frissítés a GitHubról', 'Updates from GitHub'],
+  'staffpanel.js': ['🛎️', 'Csapat online panel', 'Team online panel', 'Ki elérhető most a csapatból', 'Who from the team is available'],
   'customcommands.js': ['⌨️', 'Egyedi parancsok', 'Custom commands', '/info válaszok', '/info replies'],
   'utility.js': ['🧰', 'Hasznos parancsok', 'Utility commands', 'Avatar, szerver infó, stb.', 'Avatar, server info, etc.'],
 };

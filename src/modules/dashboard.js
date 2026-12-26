@@ -34,6 +34,8 @@ const embedMessage = require('../embedMessage');
 const roleMenus = require('./rolemenus');
 const applications = require('./applications');
 const autoUpdate = require('./autoupdate');
+const staffPanel = require('./staffpanel');
+const activity = require('../activity');
 
 // Webes vezérlőpult. Bekapcsolás: a .env fájlba (vagy a hosting panelre) írd be a DASHBOARD_PASSWORD sort.
 // Telefonon a böngészőben: http://localhost:3000  (a port a DASHBOARD_PORT-tal állítható)
@@ -571,6 +573,12 @@ async function handleApi(req, res, client, path, url, by) {
     return json(res, 200, shop.summary(nameOf));
   }
   if (req.method === 'GET' && path === '/api/rolemenus') return json(res, 200, { list: roleMenus.load() });
+  if (req.method === 'GET' && path === '/api/staff') return json(res, 200, staffPanel.snapshot(client));
+  if (req.method === 'GET' && path === '/api/heatmap') {
+    const days = [7, 28, 90].includes(Number(url.searchParams.get('days'))) ? Number(url.searchParams.get('days')) : 28;
+    activity.flush();
+    return json(res, 200, { ...activity.heatmap(days), range: days });
+  }
   if (req.method === 'GET' && path === '/api/update') return json(res, 200, autoUpdate.status());
   if (req.method === 'GET' && path === '/api/phone') return json(res, 200, phone.status(client));
   if (req.method === 'GET' && path === '/api/automod') {
@@ -680,6 +688,17 @@ async function handleApi(req, res, client, path, url, by) {
   if (path === '/api/update/apply') {
     const result = await autoUpdate.apply(client, { reason: 'manual' });
     return json(res, result.ok ? 200 : 400, { ...result, ...autoUpdate.status() });
+  }
+  if (path === '/api/staff/panel') {
+    if (!SNOWFLAKE.test(String(body.channelId ?? ''))) return json(res, 400, { error: 'invalid' });
+    const result = await staffPanel.postPanel(client, String(body.channelId));
+    return json(res, result.ok ? 200 : 400, result);
+  }
+  if (path === '/api/staff/duty') {
+    if (!SNOWFLAKE.test(String(body.userId ?? ''))) return json(res, 400, { error: 'invalid' });
+    staffPanel.setDuty(String(body.userId), Boolean(body.on));
+    await staffPanel.refresh(client, true).catch(() => {});
+    return json(res, 200, staffPanel.snapshot(client));
   }
   if (path === '/api/applications/panel') {
     if (!SNOWFLAKE.test(String(body.channelId ?? ''))) return json(res, 400, { error: 'invalid' });

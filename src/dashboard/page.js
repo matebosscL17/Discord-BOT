@@ -529,6 +529,18 @@ html[data-theme=rainbow] .osteps span.now{background:linear-gradient(180deg,hsl(
 @keyframes rbSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){html[data-theme=rainbow],html[data-theme=rainbow] *,.th-rainbow i{animation:none!important}}
 
+/* ===== 2.43.0: csapat panel, hőtérkép ===== */
+.strow{display:flex;align-items:center;gap:10px}.strow>span:nth-of-type(2){flex:1;min-width:0}.strow .btn{margin-left:auto}
+.stav{width:28px;height:28px;border-radius:50%;object-fit:cover}
+.stdot{width:10px;height:10px;border-radius:50%;flex:none;background:#4b5563}.st-on{background:#22c55e;box-shadow:0 0 10px #22c55e}.st-idle{background:#eab308}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--line,#ffffff22);background:transparent;color:inherit;border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:linear-gradient(135deg,#a855f7,#6366f1);border-color:transparent;color:#fff}
+.hmgrid{display:grid;grid-template-columns:30px repeat(24,1fr);gap:2px;align-items:center}
+.hmctl{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.hmbest{margin-top:12px;font-weight:700;font-size:16px}
+.hmh{font-size:9px;opacity:.6;text-align:left}.hmd{font-size:11px;opacity:.75}
+.hmc{aspect-ratio:1;border-radius:3px;background:color-mix(in srgb,#a855f7 calc(var(--k)*100%),#ffffff0d);box-shadow:0 0 calc(var(--k)*8px) color-mix(in srgb,#e879f9 calc(var(--k)*70%),transparent)}
+.hmscale{display:flex;align-items:center;gap:8px;font-size:11px;opacity:.75;margin-top:8px}.hmscale i{flex:1;max-width:140px;height:8px;border-radius:4px;background:linear-gradient(90deg,#ffffff0d,#a855f7)}
+
 /* ===== 2.42.0: automatikus frissítés ===== */
 .upline{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 6px}.upver{font-size:26px;font-weight:800;background:var(--grad-text);-webkit-background-clip:text;background-clip:text;color:transparent}
 
@@ -919,6 +931,20 @@ const T = {
   sPanels: ['🚀 Panelek kirakása', '🚀 Post panels'], sPanelPrice: ['Árlista és készlet panel', 'Price list and stock panel'], sPanelWish: ['Kívánságlista panel', 'Wishlist panel'], sPanelPost: ['Kirakás', 'Post'], sPanelOk: ['A panel kikerült, és magától frissül!', 'Posted, and it updates by itself!'],
   sPanelHint: ['A panel magától frissül, ha változik a készlet vagy a kívánságlista. Ha újra kirakod, a régit a bot törli.', 'The panel updates itself when stock or the wishlist changes. Posting again deletes the old one.'],
   sPanelAt: ['Most itt van:', 'Currently in:'],
+  hmDays: [['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'], ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']],
+  hmDaysLong: [['Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap'], ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']],
+  stTitle: ['🛎️ Csapat online panel', '🛎️ Team online panel'], stCount: ['{on} szolgálatban a {all} csapattagból', '{on} of {all} team members on duty'],
+  stNone: ['Nincs csapattag. Állítsd be lent a csapat rangokat.', 'No team members. Set the team roles below.'],
+  stSince: ['szolgálatban {t} óta', 'on duty since {t}'], stSeen: ['utoljára írt {t} ideje', 'last wrote {t} ago'], stNever: ['még nem írt', 'no messages yet'],
+  stKick: ['Kiléptetés', 'Set off duty'], stKicked: ['{n} kiléptetve a szolgálatból', '{n} set off duty'],
+  stHint: ['A tagok a panelen látják, ki segít most. A csapattagok a panel gombjával vagy a /szolgalat paranccsal lépnek be és ki. {h} óra után magától kilépteti őket.', 'Members see on the panel who helps right now. Team members use the panel button or /duty. After {h} hours they are set off duty automatically.'],
+  stNoPresence: ['(Az online/offline jelzéshez a jelenlét kell, ez most ki van kapcsolva, ezért csak a szolgálat látszik.)', '(Online/offline needs presence, which is off now, so only duty is shown.)'],
+  stPost: ['Panel kirakása', 'Post panel'], stPosted: ['Kint van a csapat panel!', 'Team panel posted!'],
+  hmTitle: ['🔥 Mikor a legaktívabb a szerver', '🔥 When the server is most active'], hm7: ['7 nap', '7 days'], hm28: ['4 hét', '4 weeks'], hm90: ['3 hónap', '3 months'],
+  hmAll: ['Minden', 'All'], hmLow: ['csendes', 'quiet'], hmHigh: ['pörgős', 'busy'],
+  hmBest: ['Legjobb időpont bejelentéshez: {d} {h}:00', 'Best time for announcements: {d} {h}:00'], hmAlso: ['Még jó:', 'Also good:'],
+  hmEmpty: ['Még nincs elég adat. A bot mostantól óránként gyűjti, pár nap múlva megtelik.', 'Not enough data yet. The bot collects it hourly from now; it fills up in a few days.'],
+  hmHint: ['Üzenetek és hangcsatornás percek óránként, magyar idő szerint. Nem látszik, ki írt, csak az, hogy mikor.', 'Messages and voice minutes per hour, Hungarian time. It does not show who wrote, only when.'],
   upTitle: ['🔄 Frissítés', '🔄 Updates'], upLatest: ['✓ A legújabb verzió fut', '✓ Running the latest version'], upAvailable: ['Új verzió: {v}', 'New version: {v}'], upUpdating: ['Frissítés…', 'Updating…'],
   upBlocked: ['Kézzel módosított fájlok miatt nem frissít (git status)', 'Not updating because of hand-edited files (git status)'], upError: ['Nem sikerült elérni a GitHubot', 'Could not reach GitHub'],
   upNoGit: ['Nem git-tel lett telepítve, ezért nem tud frissíteni', 'Not installed with git, cannot update'], upNotYet: ['Még nem nézte meg', 'Not checked yet'],
@@ -1670,6 +1696,7 @@ function overview() {
     st.invites.length ? h('ul', { class: 'list' }, st.invites.map((x, i) => h('li', {}, medals[i], x.name, h('span', { class: 'dim' }, String(x.count)))))
       : h('p', { class: 'hint' }, t('noInvites')));
   parts.push(h('div', { class: 'duo', style: 'margin-bottom:14px' }, memberTrend(st.history), ticketTrend(st.ticketDays)));
+  parts.push(h('div', { style: 'margin-bottom:14px' }, heatmapCard()));
   if (st.floors) parts.push(h('div', { class: 'duo', style: 'margin-bottom:14px' }, ...penthousePanels(st)));
   parts.push(h('div', { class: 'duo' }, ticketPanel, bumpPanel, modPanel, invitePanel));
   return h('div', {}, parts);
@@ -2355,6 +2382,81 @@ function appWindowCard() {
     h('div', { class: 'row' }, channelSelect('text', '', (v) => { target = v; }), btn));
 }
 
+// ---- Csapat online panel ----
+function staffCard() {
+  const box = h('div', { class: 'panel pad' }, h('h3', {}, t('stTitle')), h('p', { class: 'dim' }, '…'));
+  const clock = new Intl.DateTimeFormat('hu-HU', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Budapest' });
+  let target = '';
+  const draw = (d) => {
+    const row = (p) => {
+      const dot = p.onDuty ? 'on' : p.online ? 'idle' : 'off';
+      const extra = p.onDuty ? t('stSince', { t: clock.format(p.since) }) : p.lastSeen ? t('stSeen', { t: duration(Date.now() - p.lastSeen) }) : t('stNever');
+      const kick = p.onDuty ? h('button', { class: 'btn ghost small', type: 'button', onclick: async () => {
+        try { draw(await api('/api/staff/duty', { userId: p.id, on: false })); toast(t('stKicked', { n: p.name })); } catch (e) { toast(t('error'), true); }
+      } }, t('stKick')) : null;
+      return h('li', { class: 'strow' }, h('span', { class: 'stdot st-' + dot }), p.avatar ? h('img', { src: p.avatar, alt: '', class: 'stav' }) : null,
+        h('span', {}, h('b', {}, p.name), h('span', { class: 'dim' }, ' · ' + extra)), kick);
+    };
+    const on = d.people.filter((p) => p.onDuty).length;
+    const btn = h('button', { class: 'btn small', type: 'button', onclick: async () => {
+      if (!target) { toast(t('annMissing'), true); return; }
+      btn.disabled = true;
+      try { await api('/api/staff/panel', { channelId: target }); toast(t('stPosted')); confetti(); } catch (e) { toast(t('sendFail'), true); }
+      btn.disabled = false;
+    } }, t('stPost'));
+    box.replaceChildren(...[h('h3', {}, t('stTitle')),
+      h('p', { class: 'big' }, d.people.length ? t('stCount', { on, all: d.people.length }) : t('stNone')),
+      d.people.length ? h('ul', { class: 'list', style: 'margin:10px 0' }, d.people.slice(0, 20).map(row)) : null,
+      h('p', { class: 'hint' }, t('stHint', { h: d.autoOffHours }) + (d.presence ? '' : ' ' + t('stNoPresence'))),
+      h('div', { class: 'row' }, channelSelect('text', '', (v) => { target = v; }), btn)].filter(Boolean));
+    animateIn(box);
+  };
+  api('/api/staff').then(draw).catch(() => box.replaceChildren(h('h3', {}, t('stTitle')), h('p', { class: 'hint' }, t('error'))));
+  return box;
+}
+
+// ---- Aktivitás hőtérkép: mikor a legaktívabb a szerver ----
+function heatmapCard() {
+  const box = h('div', { class: 'panel pad heat' }, h('h3', {}, t('hmTitle')), h('p', { class: 'dim' }, '…'));
+  let range = 28; let mode = 'all'; let data = null;
+  const days = T.hmDays[LANG];
+  const draw = () => {
+    const cell = (wd, hr) => mode === 'm' ? data.m[wd][hr] : mode === 'v' ? data.v[wd][hr] / 10 : data.m[wd][hr] + data.v[wd][hr] / 10;
+    let max = 0; let best = null; let total = 0;
+    for (let wd = 0; wd < 7; wd += 1) for (let hr = 0; hr < 24; hr += 1) {
+      const v = cell(wd, hr); total += v;
+      if (v > max) { max = v; best = [wd, hr]; }
+    }
+    const chips = (list, cur, set) => h('div', { class: 'chips' }, list.map(([v, label]) => h('button', { type: 'button', class: 'chip' + (cur === v ? ' on' : ''), onclick: () => set(v) }, label)));
+    const grid = h('div', { class: 'hmgrid', role: 'img', 'aria-label': t('hmTitle') });
+    grid.append(h('span', {}));
+    for (let hr = 0; hr < 24; hr += 1) grid.append(h('span', { class: 'hmh' }, hr % 3 === 0 ? String(hr) : ''));
+    for (let wd = 0; wd < 7; wd += 1) {
+      grid.append(h('span', { class: 'hmd' }, days[wd]));
+      for (let hr = 0; hr < 24; hr += 1) {
+        const v = cell(wd, hr); const k = max ? v / max : 0;
+        grid.append(h('span', { class: 'hmc', title: days[wd] + ' ' + hr + ':00 · ' + Math.round(v), style: '--k:' + k.toFixed(3) }));
+      }
+    }
+    // A 3 legjobb idősáv bejelentéshez
+    const slots = [];
+    for (let wd = 0; wd < 7; wd += 1) for (let hr = 0; hr < 24; hr += 1) slots.push([cell(wd, hr), wd, hr]);
+    const top = slots.sort((a, b) => b[0] - a[0]).filter((x) => x[0] > 0).slice(0, 3);
+    box.replaceChildren(...[h('h3', {}, t('hmTitle')),
+      h('div', { class: 'hmctl' },
+        chips([[7, t('hm7')], [28, t('hm28')], [90, t('hm90')]], range, (v) => { range = v; load(); }),
+        chips([['all', t('hmAll')], ['m', '💬'], ['v', '🎙️']], mode, (v) => { mode = v; draw(); })),
+      total ? grid : h('p', { class: 'hint' }, t('hmEmpty')),
+      total ? h('div', { class: 'hmscale' }, h('span', {}, t('hmLow')), h('i', {}), h('span', {}, t('hmHigh'))) : null,
+      top.length ? h('p', { class: 'hmbest' }, t('hmBest', { d: T.hmDaysLong[LANG][top[0][1]], h: top[0][2] })) : null,
+      top.length > 1 ? h('p', { class: 'hint' }, t('hmAlso') + ' ' + top.slice(1).map((x) => T.hmDaysLong[LANG][x[1]] + ' ' + x[2] + ':00').join(', ')) : null,
+      h('p', { class: 'hint' }, t('hmHint'))].filter(Boolean));
+  };
+  const load = () => api('/api/heatmap?days=' + range).then((d) => { data = d; draw(); }).catch(() => box.replaceChildren(h('h3', {}, t('hmTitle')), h('p', { class: 'hint' }, t('error'))));
+  load();
+  return box;
+}
+
 // ---- Automatikus frissítés ----
 function updateCard() {
   const box = h('div', { class: 'panel pad upd' }, h('h3', {}, t('upTitle')), h('p', { class: 'dim' }, '…'));
@@ -2470,6 +2572,7 @@ function historyView() {
 function sectionView(sec) {
   const top = [];
   if (sec.id === 'automod') top.push(automodCard());
+  if (sec.id === 'levels') top.push(staffCard());
   if (sec.id === 'general') top.push(updateCard(), statusCard());
   if (sec.id === 'applications') top.push(appWindowCard());
   if (sec.id === 'notify') top.push(notifyCard(), phoneCard(STATS && STATS.phone));
